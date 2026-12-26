@@ -4,6 +4,28 @@
 
 Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。
 
+## #9 GPU 对照实验
+
+查看 [实验预案](results/experiment_plan.md)、[消融报告](results/ablation.md) 和 [复现 Notebook](notebooks/02_predict_eval.ipynb)。选定的权重和暂用验证阈值见 [候选索引](results/selected_models.json)。测试集仍封存。
+
+从仓库根目录使用 Python 3.12.8，沿用 #6 的 issue6_v2 和基础科学计算依赖。#9 的训练环境使用 torch 2.8.0+cu128、NumPy 2.2.6、scikit-learn 1.8.0、SciPy 1.13.1、joblib 1.5.3、Matplotlib 3.8.4。使用具备相同版本的环境即可。本机 CUDA 版 torch 已在独立目录，避免与 #8 的 CPU 版本混用。其他机器可在独立环境通过 PyTorch 官方 cu128 源安装 torch 2.8.0。
+
+~~~powershell
+$env:PYTHONPATH = 'model_training/local_outputs/issue8_cuda;model_training/local_outputs/issue6_deps'
+py -3.12 -m unittest discover -s model_training/tests -v
+py -3.12 model_training/scripts/03_train_experiment.py --prefix issue9
+py -3.12 model_training/scripts/ablation_report.py --prefix issue9 --out model_training/local_outputs/issue9_report
+py -3.12 model_training/scripts/replay_validation.py --run issue9_log_2026 --product 3h_8 --head 1
+~~~
+
+每个运行名为前缀、方案和种子用下划线拼接。复验时换用新前缀，同配置完整运行会跳过，残缺目录不覆盖。重放其他候选时改用索引中该产品线的 run 和 product。log 方案重载后先变换前 8 列，再用本次训练段参数标准化。重放脚本按训练设备执行。GPU 权重请保持 CUDA 环境，跨设备输出有浮点差异。相同种子固定初始参数和样本顺序，硬件、算子及驱动差异可能引入数值波动。
+
+只看结果时无需 GPU 或本地权重。Notebook 默认读取已提交的摘要，也可以直接用以下命令重绘。
+
+~~~powershell
+py -3.12 model_training/scripts/ablation_report.py --summary model_training/results/ablation_summary.json --out model_training/local_outputs/replot9
+~~~
+
 ## 复现训练输入
 
 使用 Python 3.10+，本次验证为 Python 3.12.8。按需在独立环境安装下列依赖。已配置本机项目依赖时，只需设置 PYTHONPATH 并运行测试和构建命令。

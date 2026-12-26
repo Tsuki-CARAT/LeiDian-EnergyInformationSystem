@@ -24,14 +24,20 @@ def replay(out, product, head, origin=None):
     train.require(source == cfg["source"], "训练输入版本不符")
     with archive:
         stamp = str(archive["frame_times"][origin])
-    model = train.RiskNet(len(train.WINDOWS[product]))
+    variant = cfg.get("variant", "base")
+    model = train.RiskNet(len(train.WINDOWS[product]), dense=variant == "dense")
     model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
-    model.eval()
+    device = torch.device("cpu" if cfg.get("device", "cpu") == "cpu" else "cuda")
+    train.require(device.type == "cpu" or torch.cuda.is_available(),
+                  "该权重在 CUDA 环境生成，严格复现需要 CUDA 版 PyTorch")
+    torch.backends.cudnn.deterministic = True
+    model.to(device).eval()
     stats = cfg["normalization"]
-    history = torch.tensor(x[origin-3:origin+1])
-    history = (history - torch.tensor(stats["mean"])) / torch.tensor(stats["std"])
+    history = torch.tensor(train.transform(x[origin-3:origin+1], variant))
+    history = history.to(device)
+    history = (history - torch.tensor(stats["mean"], device=device)) / torch.tensor(stats["std"], device=device)
     with torch.no_grad():
-        logits, count, peak, _, _ = model(history.permute(0, 3, 1, 2)[None])
+        logits, count, peak, _, _ = model(history.permute(0, 3, 1, 2).contiguous()[None])
     prob = logits[0, head-1].sigmoid().tolist()
     frame = train.make_frame(stamp, product, prob, model_version=record["version"])
     if origin == lo and head == 1:
@@ -41,7 +47,7 @@ def replay(out, product, head, origin=None):
         np.testing.assert_allclose(prob, saved["probability_grid"], rtol=1e-4, atol=1e-5)
         with np.load(out/(product+"_preview.npz")) as preview:
             for name, pred in (("conditional_count", count), ("conditional_peak_ka", peak)):
-                np.testing.assert_allclose(pred[0].expm1().numpy(), preview[name], rtol=1e-4, atol=1e-5)
+                np.testing.assert_allclose(pred[0].expm1().cpu().numpy(), preview[name], rtol=1e-4, atol=1e-5)
     dest = out/f"replay_{product}_{origin}_head{head}.json"
     train.save(dest, frame)
     print(product, head, stamp, record["version"], dest.name)

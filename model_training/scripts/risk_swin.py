@@ -73,7 +73,7 @@ class TopTwo(nn.Module):
 
 
 class RiskNet(nn.Module):
-    def __init__(self, heads):
+    def __init__(self, heads, dense=False):
         super().__init__()
         self.stem = nn.Sequential(nn.Conv3d(25, 16, (4, 2, 2), stride=(1, 2, 2)),
                                   nn.GELU())
@@ -85,6 +85,10 @@ class RiskNet(nn.Module):
         self.skip = nn.Conv2d(50, 16, 1)
         self.decoder = nn.Sequential(nn.GELU(), nn.Conv2d(16, 3*heads, 1))
 
+        if dense:
+            # Initialize after shared layers so paired runs start identically.
+            self.moe = ffn()
+
     def forward(self, history):
         # B,T,C,H,W. Each snapshot is itself strictly causal at its origin.
         x = F.pad(history, (0, 1, 0, 7))
@@ -92,7 +96,11 @@ class RiskNet(nn.Module):
         z = z + self.norm[0](self.attn[0](z))
         z = z + self.norm[1](self.dense(z))
         z = z + self.norm[2](self.attn[1](z))
-        mixture, load, aux = self.moe(z[:, :17])
+        if isinstance(self.moe, TopTwo):
+            mixture, load, aux = self.moe(z[:, :17])
+        else:
+            mixture = self.moe(z[:, :17])
+            load, aux = z.new_empty(0), z.new_zeros(())
         z = z + F.pad(self.norm[3](mixture), (0, 0, 0, 0, 0, 1))
         skip = self.skip(torch.cat((x[:, -1], x.mean(1)), dim=1))
         grid = self.decoder(self.up(z.permute(0, 3, 1, 2)) + skip)

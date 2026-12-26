@@ -117,3 +117,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:195px;font-size:15px;
 .prompts button{height:54px}
 .risk{grid-template-columns:144px 20px 1fr 64px}
 nav button{padding-inline:22px}
+.symbol-key{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;color:#c4def3;font-size:15px;line-height:1.55}
+.symbol-key span{display:inline-flex;align-items:center;gap:7px}
+.symbol-key i{display:inline-block;width:11px;height:11px;border:2px solid white;border-radius:50%}
+.symbol-key .line-cell{border-radius:1px;width:10px;height:10px}
+.symbol-key .exposed{border-color:#ff6479}
+.symbol-key .strike{background:#f1903b}

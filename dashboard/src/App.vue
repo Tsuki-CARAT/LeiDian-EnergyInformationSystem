@@ -108,11 +108,16 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
   </aside>
   <article class="box map">
    <CourseMap :frame="frame" :line="selected?.line_id||''" :cell="cell" :threshold="threshold" :sigma="sigma" :opacity="opacity" :layers="layers" @select="select"/>
-   <div class="key">0%<i/>100%</div><small>橙点 · 本帧模拟落雷</small>
+   <div class="key">0%<i/>100%</div><small v-if="layers[4]">橙点 · 本帧模拟落雷</small>
   </article>
   <aside class="box settings">
    <h2>显示参数</h2>
    <div class="toggles"><label v-for="(v,i) in ['预测热力','线路走向','重点线路','风险塔格','落雷点']" :key="v"><input type="checkbox" v-model="layers[i]" :disabled="example&&i>0&&i<4"/> {{v}}</label></div>
+   <div class="symbol-key" aria-label="地图图例">
+    <span v-if="layers[4]"><i class="strike"/>橙点 · 模拟落雷</span>
+    <span v-if="!example&&layers[2]"><i class="line-cell"/>白方块 · 重点线路格</span>
+    <span v-if="!example&&layers[3]"><i class="exposed"/>红圈 · 模拟风险塔格</span>
+   </div>
    <label class="slider">显示阈值<input type="range" min=".05" max=".95" step=".05" v-model.number="threshold"/>{{pct(threshold)}}</label>
    <label class="slider">热力浓度<input type="range" min="0" max="1" step=".05" v-model.number="opacity"/>{{pct(opacity)}}</label>
    <label class="slider">图像平滑<input type="range" min="0" max="3" step=".1" v-model.number="sigma"/>{{sigma.toFixed(1)}}</label>

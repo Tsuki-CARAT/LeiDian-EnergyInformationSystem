@@ -30,6 +30,36 @@ const samples=computed(()=>{
 })
 const input=ref(''),busy=ref(false),turns=ref<Reply[]>([]),selected=ref(-1),scroll=ref<HTMLElement>(),pending=ref('')
 const evidence=ref<HTMLElement>()
+function observation(s:Step){
+ const d=s.result.data
+ if(!s.result.ok)return s.result.error||'调用失败，未取得结果'
+ if(s.tool==='query_lightning'&&Number.isFinite(d?.total_strokes)){
+  const period=d.frame_time&&d.end_time?d.frame_time.slice(11,16)+'–'+d.end_time.slice(11,16)+' ':''
+  return period+(s.args.line_id||'全域')+' 落雷 '+d.total_strokes+' 次'
+ }
+ if(s.tool==='assess_line_risk'&&Number.isFinite(d?.risk_score)){
+  const exposure=Number.isFinite(d.exposed_towers)&&d.tower_count>0?'，暴露杆塔 '+d.exposed_towers+'/'+d.tower_count+' 基':''
+  return (d.line_id||'该线路')+' 风险分 '+d.risk_score.toFixed(4)+exposure
+ }
+ if(s.tool==='query_grid_probability'&&Number.isFinite(d?.prob_max)){
+  const hot=d.top_cells?.[0]
+  const id=hot?.probability===d.prob_max?'（格点 '+hot.cell_id+'）':''
+  return (Number.isFinite(d.prob_mean)?'平均概率 '+(100*d.prob_mean).toFixed(1)+'%，':'')+'峰值 '+(100*d.prob_max).toFixed(1)+'%'+id
+ }
+ if(s.tool==='rank_risk_lines'&&d?.rank?.length)return '按风险分排序，首位为 '+d.rank[0].line_id
+ if(s.tool==='build_report'&&d?.top_line?.line_id)return '汇总报告依据，首位线路为 '+d.top_line.line_id
+ return s.result.summary||'已返回结果，点击核对详情'
+}
+async function revealStep(turn:number,index:number){
+ selected.value=turn
+ await nextTick()
+ const panel=evidence.value
+ const detail=panel?.querySelectorAll('details')[index]
+ if(!panel||!detail)return
+ detail.open=true
+ const row=detail.closest<HTMLElement>('.trace-step')
+ if(row)panel.scrollTop=row.offsetTop-10
+}
 const current=computed(()=>turns.value[selected.value])
 const context=computed(()=>turns.value.at(-1)?.context||{})
 let controller:AbortController|undefined
@@ -88,7 +118,18 @@ onBeforeUnmount(()=>controller?.abort())
       <div class="user">{{r.query}}</div>
       <div class="answer" :class="{active:i===selected}" @click="selected=i">
         <div class="top"><b>研判助手</b><button v-if="r.trace.length" @click="selected=i">{{r.trace.length}} 步工具记录 →</button></div>
-         <TraceCharts :steps="r.trace"/>
+        <details v-if="r.trace.length" open class="method">
+          <summary>研判过程 <span>点击步骤查看右侧依据</span></summary>
+          <ol>
+            <li v-for="(s,k) in r.trace" :key="k">
+              <button type="button" :class="{failed:!s.result.ok}" @click.stop="revealStep(i,k)">
+                <span>{{k+1}}</span><strong>{{labels[s.tool]||s.tool}}</strong>
+                <span>{{observation(s)}}</span><span aria-hidden="true">↗</span>
+              </button>
+            </li>
+          </ol>
+        </details>
+        <TraceCharts :steps="r.trace"/>
         <div v-if="r.trace.at(-1)?.result.data?.markdown" class="report">
           <template v-for="(lineText,k) in r.answer.split('\n')" :key="k">
             <h4 v-if="lineText.startsWith('## ')">{{lineText.slice(3)}}</h4>
@@ -147,4 +188,15 @@ onBeforeUnmount(()=>controller?.abort())
 .trace-step summary{overflow-wrap:anywhere}
 .reply{font-size:17px;line-height:1.65}
 .evidence .primary,.evidence .minor{flex:none}
+.evidence{position:relative}
+.method{margin-top:10px;border-block:1px solid #34516c;padding:9px 0;font-size:16px;line-height:1.5}
+.method summary{font-weight:600;color:#c3edff}
+.method summary span{font-size:14px;font-weight:400;color:#99b6ce;margin-left:12px}
+.method ol{list-style:none;padding:0;margin:5px 0 0}
+.method li button{display:grid;grid-template-columns:24px 145px 1fr 20px;gap:10px;text-align:left;align-items:center;width:100%;padding:5px;border-radius:6px;color:#d5e8f8}
+.method li button:hover{background:#1a405e}
+.method li button span:first-child{border-radius:50%;text-align:center;background:#164766;color:#95ecff}
+.method strong,.method li button span:last-child{color:#80e2f7}
+.method li button.failed,.method li button.failed strong{color:#ffb1a6}
+.method li button span:nth-child(3){overflow-wrap:anywhere}
 </style>

@@ -49,6 +49,13 @@ VS Code 命令面板“任务: 运行任务”也可选择“课设｜Issue 4 �
 | POST /api/chat | 提交 message，按需传入上次的 context、当前展示帧 current_frame、max_iterations。返回 answer、status、outcome、context、trace、sources |
 | GET /api/replay | SSE 流。参数 speed 为 0.1–100，start 为 0–95，loop 为 0 或 1。默认 1、0、0 |
 
+聊天接口用 `outcome` 判断答复类型。`status=answered` 仅表示 LangGraph 已生成最终回复，错误提示和拒答也会结束本轮对话。下面三个问句可用 `python -m pytest -q tests/test_chat.py` 复核。
+
+| 问句（均以 `2026-06-01 08:00` 开头） | 预期结果 | 工具轨迹 |
+|---|---|---|
+| 格点 1.5 概率、格点 abc 概率 | `ok=false`，`outcome=error` | `query_grid_probability` 保留原编号，入参校验失败。读取 `trace[0].result.error`，无概率数据 |
+| MOCK-LINE-001 哪座杆塔风险最高 | `ok=true`，`outcome=refused` | 只调用 `get_data_capabilities`，说明 2 km 格点无法定位单塔，建议查询这条线路的走廊风险 |
+
 ```powershell
 $body = @{ message = '2026-06-01 08:00 联合研判 MOCK-LINE-001 风险' } | ConvertTo-Json
 Invoke-RestMethod -Uri http://127.0.0.1:8765/api/chat -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))

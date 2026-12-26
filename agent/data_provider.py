@@ -17,6 +17,7 @@ TOWERS = "agent/demo_towers.json"
 LOCAL = timezone(timedelta(hours=8))
 STEP = timedelta(minutes=15)
 COUNT = 96
+MAX_CELL_ID = 4614
 DAY = datetime(2026, 6, 1, tzinfo=LOCAL)
 END = DAY + timedelta(days=1)
 LIMIT = "纯模拟历史回放，空间场复用共享样例。2 km 格点仅供教学，不能定位单塔或用于生产。"
@@ -91,7 +92,7 @@ class FrameProvider:
                 raise ValueError()
             for line in self.lines.values():
                 if not line["cells"] or any(
-                    type(c) is not int or not 0 <= c <= 4614 for c in line["cells"]
+                    type(c) is not int or not 0 <= c <= MAX_CELL_ID for c in line["cells"]
                 ):
                     raise ValueError()
                 if line["voltage_kv"] != 10 or not 0 <= line["historical_fault_count"]:

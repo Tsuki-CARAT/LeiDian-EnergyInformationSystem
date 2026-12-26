@@ -15,6 +15,7 @@ from agent.data_provider import (
     DAY,
     END,
     LIMIT,
+    MAX_CELL_ID,
     ROOT,
     SAMPLE,
     STEP,
@@ -29,7 +30,7 @@ from agent.data_provider import (
 
 Top = Annotated[int, Field(ge=1, le=20)]
 Text = Annotated[str, Field(min_length=1, max_length=100)]
-Cell = Annotated[int, Field(ge=0, le=4614)]
+Cell = Annotated[int, Field(ge=0, le=MAX_CELL_ID)]
 Level = Literal["红", "橙", "黄", "蓝"]
 CORE_TOOLS = {}
 TOOL_SCHEMAS = {}
@@ -69,9 +70,11 @@ def register(outputs):
                     sig.bind_partial(*args, **kwargs).arguments
                 ).model_dump()
             except ValidationError as exc:
-                field = exc.errors()[0]["loc"][0]
+                # Reject an explicit bad scope even if the question also lacks a time.
+                fields = [error["loc"][0] for error in exc.errors()]
+                field = "cell_id" if "cell_id" in fields else fields[0]
                 reasons = {
-                    "cell_id": "格点 cell_id 必须是 0 到 4614 之间的整数。",
+                    "cell_id": f"格点编号 cell_id 必须是 0 到 {MAX_CELL_ID} 之间的整数。",
                     "top_n": "top_n 必须为 1 到 20 的整数。",
                     "top_k": "top_k 必须为 1 到 20 的整数。",
                     "time": "请提供有效起报时间。",

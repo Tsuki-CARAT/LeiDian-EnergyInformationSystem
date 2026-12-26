@@ -4,6 +4,19 @@
 
 Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。
 
+## PR #27 后续训练与空报复验
+
+| 顺序 | 实验报告与复现命令 | 本地运行目录 |
+|---|---|---|
+| 1 | [延长训练与分散组批](experiments/precision_followup/README.md) | `pr27_followup` |
+| 2 | [历史空间偏置与强雷暴降权](experiments/storm_balance/README.md) | `storm_v1` |
+| 3 | [雷暴位移、概率校准与阈值迁移](experiments/validation_motion/README.md) | `motion_probe_v1`、`calibration_validation_v1` |
+| 4 | [困难负样本、端到端解码与等权融合](experiments/edge_refinement/README.md) | `edge_v1`、`edge_joint_v1`、`edge_blend_v1`、`edge_review_v1` |
+
+先准备下文 #25 的数据和本地权重。完整复现请在独立工作副本按顺序运行，使用表中目录名。前两份报告中的 `_repeat` 示例适合单阶段复跑，串联各阶段时分别将 `$run` 设为 `pr27_followup` 和 `storm_v1`，下游脚本按这两个名字读取产物。各报告的 `local_outputs/` 路径均相对于 `model_training/`，图表、逐帧预测和权重仅在本地生成。
+
+3h×8 等权融合仅作为探索候选。验证后段的检出率下降，仍需新时段复验。另两线保留第二阶段方案。原 #25 交接索引保持不变，#10 校准仅在验证集预演，尚未冻结部署阈值或开展测试集终评。
+
 ## #25 高空报率优化与 #10 交接
 
 查看 [训练前预案](results/issue25/plan.md)、[验证报告](results/issue25/report.md)、[实验配置](results/issue25/config.json) 和 [候选索引](results/issue25/selected_models.json)。本轮保留 #9 的所有结果，按任务书 §4.1–4.7 和扩展要求第 4 条执行。未使用测试集选型或终评。

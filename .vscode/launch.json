@@ -1,0 +1,55 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "课设｜启动智能体与 SSE 联调页",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["realtime.replay_gateway:app", "--host", "127.0.0.1", "--port", "8765"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "课设｜三轮联合研判并保存轨迹",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.lightning_agent",
+            "args": ["--save"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "课设｜检查开发环境",
+            "module": "pytest",
+            "args": [
+                "-v",
+                "tests/test_environment.py"
+            ],
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env",
+            "justMyCode": true
+        },
+        {
+            "name": "课设｜调试当前 Python 文件",
+            "program": "${file}",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env",
+            "justMyCode": true
+        }
+    ]
+}

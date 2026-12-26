@@ -1,0 +1,33 @@
+# Local Python environments and caches
+.venv/
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.coverage
+*.egg-info/
+
+# Credentials and per-machine settings
+.env
+.env.*
+!.env.example
+*.log
+
+# Course records, derived data and local reports
+02_原始数据/
+data/
+results/
+*.csv
+*.parquet
+*.duckdb*
+*.sqlite*
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.safetensors

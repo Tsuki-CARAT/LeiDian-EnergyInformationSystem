@@ -1,0 +1,143 @@
+"""Loopback-only FastAPI entry point for the M5/M6 integration demo."""
+
+import asyncio
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+from sse_starlette.sse import EventSourceResponse
+
+from agent.data_provider import COUNT, DataError, ToolInputError, provider
+from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
+from scripts.lightning_agent import run_agent
+
+app = FastAPI(title="雷电研判 · 本地模拟联调", version="1.0.0")
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "ok": False,
+            "error": "参数错误。请检查问题、上下文、倍速 0.1–100、起始帧 0–95 和循环开关 0/1。",
+        },
+    )
+
+
+@app.exception_handler(DataError)
+@app.exception_handler(ToolInputError)
+async def unavailable(request, exc):
+    return JSONResponse(
+        status_code=503 if isinstance(exc, DataError) else 422,
+        content={"ok": False, "error": str(exc)},
+    )
+
+
+@app.get("/", include_in_schema=False)
+def page():
+    return FileResponse(Path(__file__).with_name("demo.html"))
+
+
+@app.get("/api/tools")
+def schemas():
+    return {
+        "tools": TOOL_SCHEMAS,
+        "output_scope": "工具成功返回的 data 字段",
+        "success_fields": ["ok", "tool", "query", "data", "sources", "caveats", "summary"],
+        "error_fields": ["ok", "tool", "error"],
+    }
+
+
+@app.get("/api/capabilities")
+def capabilities():
+    return execute_tool("get_data_capabilities", {})
+
+
+class Context(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    intent: Literal["", "line", "grid", "joint", "measures", "rank", "report", "lightning"] = ""
+    time: str | None = Field(None, max_length=100)
+    end_time: str | None = Field(None, max_length=100)
+    line_id: str | None = Field(None, max_length=100)
+    cell_id: int | None = None
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    message: str = Field(min_length=1, max_length=500)
+    context: Context = Field(default_factory=Context)
+    current_frame: str | None = Field(None, max_length=100)
+    max_iterations: int = Field(6, ge=1, le=20)
+
+
+@app.post("/api/chat")
+def chat(body: Question):
+    return run_agent(
+        body.message,
+        context=body.context.model_dump(),
+        current_frame=body.current_frame,
+        max_iterations=body.max_iterations,
+    )
+
+
+@app.get("/api/tools/{name}")
+def schema(name: str):
+    if name not in TOOL_SCHEMAS:
+        return JSONResponse(
+            status_code=404, content={"ok": False, "tool": name, "error": "工具未注册。"}
+        )
+    return TOOL_SCHEMAS[name]
+
+
+@app.post("/api/tools/{name}")
+def call(name: str, args: dict):
+    return execute_tool(name, args)
+
+
+def event(kind: str, payload: dict):
+    return {"event": kind, "data": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}
+
+
+async def replay_events(request: Request, source, start: int, speed: float, loop: bool):
+    """Each connection owns its cursor. A repeated pass restarts at frame zero."""
+    index = start
+    while not await request.is_disconnected():
+        frame = source.frame(index)
+        common = dict(
+            mode="replay",
+            is_mock=True,
+            frame_index=index,
+            frame_count=COUNT,
+            frame_time=frame["frame_time"],
+            progress=(index + 1) / COUNT,
+            replay_ts=datetime.now(timezone.utc).isoformat(),
+        )
+        yield event("frame", dict(common, status="playing", frame=frame))
+        index += 1
+        if index == COUNT:
+            if not loop:
+                yield event("end", dict(common, status="ended"))
+                return
+            index = 0
+        await asyncio.sleep(0.8 / speed)
+
+
+@app.get("/api/replay", response_class=EventSourceResponse)
+async def replay(
+    request: Request,
+    speed: float = Query(1, ge=0.1, le=100, allow_inf_nan=False),
+    start: int = Query(0, ge=0, lt=COUNT),
+    loop: int = Query(0, ge=0, le=1),
+):
+    source = provider()
+    return EventSourceResponse(
+        replay_events(request, source, start, speed, bool(loop)),
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        send_timeout=15,
+    )

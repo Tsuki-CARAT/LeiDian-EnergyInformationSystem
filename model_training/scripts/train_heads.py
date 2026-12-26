@@ -22,7 +22,7 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from taskbook_split import leakage_safe_start_ranges  # noqa: E402
+from taskbook_split import training_ranges  # noqa: E402
 
 CELL_COUNT = 65 * 71
 VALID_STARTS = 2784
@@ -132,7 +132,7 @@ def main() -> int:
     if features.ndim != 3 or features.shape[0] < VALID_STARTS or features.shape[1] != CELL_COUNT or features.shape[2] != len(feature_names):
         parser.error(f"feature tensor shape must be (>=2784,4615,{len(feature_names)}), got {features.shape}")
     archive = np.load(label_path, allow_pickle=False)
-    ranges = leakage_safe_start_ranges()
+    ranges = training_ranges()
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     manifest = {

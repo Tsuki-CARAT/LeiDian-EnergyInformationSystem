@@ -22,8 +22,13 @@ def leakage_safe_start_ranges():
 
 
 def split_summary():
-    safe = leakage_safe_start_ranges()
+    labels = leakage_safe_start_ranges()
+    safe = training_ranges()
     return {
+        "history_frames": HISTORY,
+        "label_only_ranges_half_open": {name: list(bounds) for name, bounds in labels.items()},
+        "label_only_counts": {name: end - start for name, (start, end) in labels.items()},
+        "effective_origin_count": sum(end - start for start, end in safe.values()),
         "raw_segment_counts_from_task_book": RAW_SEGMENT_COUNTS,
         "raw_segment_sum": RAW_SEGMENT_SUM,
         "full_month_frames": FRAME_COUNT,
@@ -31,5 +36,14 @@ def split_summary():
         "raw_boundaries_half_open": {name: list(bounds) for name, bounds in BOUNDARIES.items()},
         "leakage_safe_start_ranges_half_open": {name: list(bounds) for name, bounds in safe.items()},
         "leakage_safe_start_counts": {name: end - start for name, (start, end) in safe.items()},
-        "policy": "chronological; purge starts whose full 96-frame target crosses a split boundary",
+        "policy": "chronological; require 24 past frames and a 96-frame target inside the split",
     }
+
+
+HISTORY = 24  # 6 hours before the origin
+
+
+def training_ranges():
+    """Observations before a split are available, labels must stay within it."""
+    return {name: (max(HISTORY, first), stop)
+            for name, (first, stop) in leakage_safe_start_ranges().items()}

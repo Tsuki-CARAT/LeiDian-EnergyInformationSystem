@@ -2,7 +2,11 @@
 
 ## 当前实现
 
-`realtime/observations.py` 从 `LIGHTNING_DATA_DIR/lightning_points_202606.csv` 读取事件，按 15 分钟事件时间聚合，保留事件时间、格点、`current_ka`、`stroke_type` 和 `in_grid`。它与 `agent/data_provider.py` 的预测概率帧分开，不给观测事件补造预测值。
+`realtime/observations.py` 使用 `agent.data_provider.data_dir()` 的共享路径配置，读取 `LIGHTNING_DATA_DIR/lightning_points_202606.csv`，按 15 分钟事件时间聚合。配置优先读取进程环境变量，再读取仓库根目录 `.env`，相对路径相对于仓库根目录。`.env.example` 示例为 `02_原始数据`。
+
+观测事件保留事件时间、格点、带符号的 `current_ka`、`stroke_type` 和 `in_grid`，与预测概率帧分开，不给观测补造预测值。`current_ka > 0` 计正闪，`current_ka < 0` 计负闪，零电流只计总数。
+
+生产 provider 校验 `model_training/csv_v2_sha256.json` 中 `lightning_points_202606.csv` 的规范化 SHA-256，版本号为 `csv-v2-202606`。缓存键包含数据文件和版本清单的路径、大小、修改时间及文件标识。文件变化时重新加载并校验，校验失败或读取期间文件变化均返回中文错误，不复用旧帧。
 
 ```powershell
 $env:LIGHTNING_DATA_DIR = '02_原始数据'
@@ -21,18 +25,25 @@ GET /api/observations/capabilities
 GET /api/observations/replay?day=2026-06-01&start=0&speed=1&loop=0
 ```
 
-每个 `frame` 事件包含 `mode=observation_replay`、事件时间 `frame_time`、本机推送时间 `replay_ts` 和独立的 `observation` 对象。观测对象中的 `forecast` 为 `null`。结束事件为 `end`，停止或断流时由客户端清空当前观测帧。
+每个 `frame` 事件包含 `mode=observation_replay`、事件时间 `frame_time`、本机推送时间 `replay_ts` 和独立的 `observation` 对象。观测帧 schema 为 `observation.frame.v2`，其中 `forecast` 为 `null`。结束事件为 `end`，停止或断流时由客户端清空当前观测帧。日期格式错误或超出来源日期范围时，路由在建立 SSE 连接前返回 HTTP 422 和中文错误。
+
+## 统计口径
+
+- `event_count`、`all_positive_count`、`all_negative_count`、`all_zero_current_count` 和 `all_max_abs_current_ka` 统计该时间窗内全部事件，包括 `in_grid=0`。
+- `in_grid_count`、`out_of_grid_count`、`positive_count`、`negative_count`、`zero_current_count` 和 `max_abs_current_ka` 明确区分入格范围。正负闪和入格峰值只统计 `in_grid=1`，与 #17 的历史查询一致。
+- 大屏地图使用 `in_grid_count`、`positive_count`、`negative_count` 和 `max_abs_current_ka`。全量事件保留给来源核对，不能替代地图指标。
+- `polarity_available` 表示源中存在可用的带符号电流。事件缺少电流值时仍计入事件总数，不参与正负或电流峰值统计。
 
 ## 重要边界
 
 - 当前 CSV 是本机历史教学数据。接口不把它称作在线实况。
-- `current_ka` 和回击类型按原字段保留，CSV 没有正负极性字段，因此正闪和负闪保持空值。
 - `in_grid=0` 的事件保留在原始观测流中，但不强行塞入 65×71 的网格范围。
 - 真实地图瓦片、生产线路身份、供应商流和授权 GIS 尚未配置。它们应作为新的适配器接入，不能从脱敏坐标或 `FDR-*` 编号推断。
 - 原始 CSV、真实线路台账、密钥和派生帧不得提交到公开仓库。
 
 ## 验收
 
-- `tests/test_observations.py` 使用临时 CSV 验证字段保留、15 分钟窗口和 SSE 与预测帧分离。
-- 在完整开发环境中运行 `pytest -q tests/test_observations.py tests/test_replay.py`。
+- `tests/test_observations.py` 和 `tests/test_observation_regressions.py` 验证字段保留、正负极性、全量与入格峰值、日期拒绝、版本校验和缓存失效。
+- `test_every_full_month_window_reconciles_with_csv` 通过独立 CSV 计算逐窗统计，覆盖全月 2,880 个 15 分钟窗口。
+- 在完整开发环境中运行 `pytest -q tests/test_observations.py tests/test_observation_regressions.py tests/test_replay.py`。
 - 接入生产源时增加供应商连接、断线重连、事件去重、延迟、时间窗对账和坐标系审计记录。

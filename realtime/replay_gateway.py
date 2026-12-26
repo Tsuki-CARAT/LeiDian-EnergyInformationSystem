@@ -195,7 +195,7 @@ async def replay(
 @app.get("/api/observations/replay", response_class=EventSourceResponse)
 async def observations_replay(
     request: Request,
-    day: str = Query("2026-06-01", min_length=10, max_length=10),
+    day: str = Query("2026-06-01"),
     speed: float = Query(1, ge=0.1, le=100, allow_inf_nan=False),
     start: int = Query(0, ge=0, lt=96),
     loop: int = Query(0, ge=0, le=1),
@@ -204,6 +204,10 @@ async def observations_replay(
         source = observation_provider()
     except ObservationDataError as exc:
         return JSONResponse(status_code=503, content={"ok": False, "status": "not_configured", "error": str(exc)})
+    try:
+        source.validate_day(day)
+    except ObservationDataError as exc:
+        return JSONResponse(status_code=422, content={"ok": False, "status": "invalid_request", "error": str(exc)})
     return EventSourceResponse(
         observation_replay_events(request, source, day, start, speed, bool(loop)),
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},

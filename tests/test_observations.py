@@ -1,7 +1,9 @@
+import hashlib
 import json
 
 from fastapi.testclient import TestClient
 
+import realtime.observations as observations_module
 from realtime.observations import CsvObservationProvider, observation_provider
 from realtime.replay_gateway import app
 
@@ -22,20 +24,32 @@ def write_source(tmp_path):
     return data
 
 
+def write_manifest(tmp_path, data_dir):
+    raw = (data_dir / "lightning_points_202606.csv").read_bytes()
+    digest = hashlib.sha256(raw.replace(bytes([13, 10]), bytes([10]))).hexdigest()
+    manifest = tmp_path / "csv_v2_sha256.json"
+    manifest.write_text(json.dumps({"lightning_points_202606.csv": digest}), encoding="utf-8")
+    return manifest
+
+
 def test_csv_provider_keeps_event_fields_and_15_minute_windows(tmp_path):
     provider = CsvObservationProvider(data_dir=write_source(tmp_path))
     assert provider.frame_count == 2
     frame = provider.day_frame("2026-06-01", 32)
     assert frame["summary"]["event_count"] == 2
     assert frame["summary"]["max_abs_current_ka"] == 12.5
-    assert frame["summary"]["positive_count"] is None
+    assert frame["summary"]["positive_count"] == 1
+    assert frame["summary"]["negative_count"] == 1
+    assert frame["summary"]["polarity_available"] is True
     assert frame["events"][0]["cell_id"] == 145
     next_frame = provider.day_frame("2026-06-01", 33)
     assert next_frame["summary"]["event_count"] == 1
 
 
 def test_observation_capabilities_and_sse_are_separate_from_forecast(tmp_path, monkeypatch):
-    monkeypatch.setenv("LIGHTNING_DATA_DIR", str(write_source(tmp_path)))
+    data_dir = write_source(tmp_path)
+    monkeypatch.setenv("LIGHTNING_DATA_DIR", str(data_dir))
+    monkeypatch.setattr(observations_module, "MANIFEST", write_manifest(tmp_path, data_dir))
     observation_provider.cache_clear()
     try:
         with TestClient(app) as client:

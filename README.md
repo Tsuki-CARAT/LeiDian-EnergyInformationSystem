@@ -14,15 +14,18 @@
 
 ### 历史雷电观测链路
 
-`realtime/observations.py` 读取 `LIGHTNING_DATA_DIR/lightning_points_202606.csv`，按 15 分钟事件时间输出独立的历史观测 SSE。它保留事件时间、格点、`current_ka`、`stroke_type` 和 `in_grid`，不把观测事件和预测概率帧混为一个数据对象。
+`realtime/observations.py` 通过项目共用的 `LIGHTNING_DATA_DIR` 配置读取 `lightning_points_202606.csv`，按 15 分钟事件时间输出独立的历史观测 SSE。配置优先读取环境变量，再读取仓库根目录的 `.env`，相对路径以仓库根目录为准。`.env.example` 已给出 `02_原始数据` 示例。
+
+每帧保留原始事件，并将观测与预测概率帧分开。`current_ka` 的正负号表示极性，正值计正闪，负值计负闪，零值只计总数。全量事件与 `in_grid=1` 的格点统计分开返回。地图应使用 `in_grid_count`、`positive_count`、`negative_count` 和 `max_abs_current_ka`，后者是入格事件的最大绝对电流。全量峰值另由 `all_max_abs_current_ka` 返回。
 
 ```powershell
-$env:LIGHTNING_DATA_DIR = '02_原始数据'
 python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765
 ```
 
-- `GET /api/observations/capabilities` 查看来源、时间范围和字段能力。
+- `GET /api/observations/capabilities` 查看来源、时间范围、数据版本和字段能力。
 - `GET /api/observations/replay?day=2026-06-01&start=0&speed=1&loop=0` 播放某一天的 96 个 15 分钟观测帧。
+- 回放日期必须是数据覆盖范围内的 `YYYY-MM-DD`。无效格式或越界日期在 SSE 建连前返回中文 JSON 错误。
+- CSV 通过 `model_training/csv_v2_sha256.json` 校验版本。源文件或清单变化会触发重新加载，版本不匹配时拒绝继续提供缓存帧。
 - 当前数据为本机历史教学文件，接口不将其称为在线实况。真实供应商、地图服务和授权线路身份需通过独立适配器配置，不能从脱敏坐标或 `FDR-*` 编号推断。
 - 详细字段和验收边界见 [Issue 34 说明](docs/issue34.md)。
 

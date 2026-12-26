@@ -12,7 +12,7 @@ from openai import APITimeoutError
 from pydantic import ValidationError
 
 from agent.data_provider import DAY, END, MAX_CELL_ID, DataError, data_source, parse_time, provider
-from agent.planner import TIME, RulePlanner
+from agent.planner import TIME, RulePlanner, offered_step, render_evidence
 from scripts.agent_tools import TOOL_INPUTS, TOOL_SCHEMAS
 
 
@@ -29,7 +29,10 @@ SYSTEM = """你是教学模拟雷电研判规划器。只处理结构化任务�
 缺参须追问。带电作业、跳闸概率、单塔定位、超范围逐小时预报先核对能力再拒答。
 2 km 格点不能定位单塔，数据仅供教学，不用于生产。数字、时间、线路、等级、概率仅来自本轮工具。
 措施必须来自 search_measures 并逐项带出处，报告只能来自 build_report。
-全部完成后停止调用工具，仅按顺序回复全部证据编号，以空格分隔。正文由本地核验后生成。"""
+如有 optional 目标，根据已核验的 has_exposure 判断是否补查走廊概率。有暴露时优先补查，
+否则可仅用现有证据结束。未显式标为 optional 的目标全部必做。
+结束时按顺序回复全部证据编号，以空格分隔。实况、线路、格点的多项结果可选分段组织，
+例如“分段 E1 E2”，否则用“E1 E2”。正文由本地核验后生成。"""
 
 GOALS = {
     "query_lightning": "统计时段内的实况落雷",
@@ -114,7 +117,7 @@ def safe_tasks(steps):
 
 
 def model_messages(state, tasks):
-    # Rebuild the protocol from trusted slots and synthetic completion markers.
+    # Rebuild the protocol from trusted slots and a minimal synthetic observation.
     # Even in mock mode a report or a measure can contain text from the local library.
     messages = [
         SystemMessage(content=SYSTEM),
@@ -124,8 +127,11 @@ def model_messages(state, tasks):
         identifier = row["tool_call_id"]
         call = dict(name=row["tool"], args=tasks[index - 1]["args"], id=identifier)
         messages.append(AIMessage(content="", tool_calls=[call]))
+        observation = {"ref": f"E{index}", "verified": True}
+        if row["tool"] == "assess_line_risk" and offered_step(state):
+            observation["has_exposure"] = row["result"]["data"]["exposed_towers"] > 0
         messages.append(
-            ToolMessage(content=f"E{index} 已核验", name=row["tool"], tool_call_id=identifier)
+            ToolMessage(content=json.dumps(observation), name=row["tool"], tool_call_id=identifier)
         )
     return messages
 
@@ -171,6 +177,10 @@ class OpenAIPlanner:
         if data_source() != "mock":
             raise PlannerError("数据不可用，外部规划仅开放模拟模式。本地历史请使用 RulePlanner。")
         tasks = safe_tasks(plan.steps)
+        option = offered_step(state)
+        if option:
+            (extra,) = safe_tasks([option])
+            tasks.append(dict(extra, optional=True))
         reply = self.invoke(model_messages(state, tasks))
         if (
             not isinstance(reply, AIMessage)
@@ -185,12 +195,27 @@ class OpenAIPlanner:
             raise PlannerError("数据不可用，模型工具调用格式不完整。")
         if len(reply.tool_calls) > 1:
             raise PlannerError("每轮只允许一个工具调用，已停止执行。")
-        if not state["remaining"]:
+        if not state["remaining"] and not (option and reply.tool_calls):
             if reply.tool_calls:
                 raise PlannerError("工具计划已完成，拒绝追加调用。")
             if not isinstance(reply.content, str) or not reply.content.strip():
                 raise PlannerError("数据不可用，模型未返回有效的结束消息。")
             refs = " ".join(f"E{i + 1}" for i in range(len(state["evidence"])))
+            if (
+                reply.content.strip() == f"分段 {refs}"
+                and len(state["evidence"]) > 1
+                and all(
+                    ev["tool"] in {"query_lightning", "assess_line_risk", "query_grid_probability"}
+                    for ev in state["evidence"]
+                )
+            ):
+                self.render = "verified_sections"
+                return AIMessage(content=render_evidence(state["evidence"], sections=True))
+            if option:
+                if reply.content.strip() != refs:
+                    raise PlannerError("按需取证须选择补查或引用已核验证据结束。")
+                self.render = "verified_refs"
+                return AIMessage(content=render_evidence(state["evidence"]))
             self.render = "verified_refs" if reply.content.strip() == refs else "discarded_draft"
             # Do not try to validate free prose with a bag of numbers. Even real values
             # can be assigned to the wrong line. Never forward the provider's text.
@@ -198,7 +223,7 @@ class OpenAIPlanner:
         if not reply.tool_calls:
             raise PlannerError("尚未完成取证，已拦截模型提前给出的答复。")
         call = reply.tool_calls[0]
-        name, expected = state["remaining"][0]
+        name, expected = option or state["remaining"][0]
         if call["name"] not in TOOL_INPUTS:
             raise PlannerError("模型请求了未注册工具，拒绝执行。")
         if call["name"] != name:

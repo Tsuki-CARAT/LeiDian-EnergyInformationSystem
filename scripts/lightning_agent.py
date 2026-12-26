@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from dataclasses import replace
 from functools import lru_cache
 from time import perf_counter
 from typing import Annotated, TypedDict
@@ -20,7 +21,7 @@ from agent.data_provider import (
 )
 from agent.evidence import PREDICTIONS, field_key
 from agent.openai_planner import OpenAIPlanner, PlannerError, configured_planner
-from agent.planner import Plan, RulePlanner, make_plan
+from agent.planner import Plan, RulePlanner, make_plan, offered_step
 from scripts.agent_tools import execute_tool
 
 MODE = "RulePlanner · 离线规则验证，未调用大模型"
@@ -187,7 +188,20 @@ def build_graph(planner=None):
                 "decision": "stop",
                 "problem": "并行工具请求超出单轮预算。",
             }
+        update = {}
+        if option := offered_step(state):
+            plan = state["plan"]
+            if reply.tool_calls:
+                update["plan"] = replace(plan, steps=[*plan.steps, option], optional_step=None)
+                update["remaining"] = [option]
+            last = dict(
+                state["trace"][-1],
+                decision="continue" if reply.tool_calls else "finish",
+                reason="按需补查走廊概率" if reply.tool_calls else "已完成线路研判，无需补查",
+            )
+            update["trace"] = [*state["trace"][:-1], last]
         return {
+            **update,
             "messages": [reply],
             "iterations": state["iterations"] + 1,
             "status": "tool_calls" if reply.tool_calls else "answered",

@@ -66,7 +66,9 @@ def capabilities():
 
 class Context(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    intent: Literal["", "line", "grid", "joint", "measures", "rank", "report", "lightning"] = ""
+    intent: Literal[
+        "", "line", "adaptive_line", "grid", "joint", "measures", "rank", "report", "lightning"
+    ] = ""
     time: str | None = Field(None, max_length=100)
     start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)

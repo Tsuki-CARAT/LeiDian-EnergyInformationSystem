@@ -52,8 +52,13 @@ TOWER = re.compile(
     r"|杆塔.{0,6}(?:落雷|雷击|风险最高|风险排[名行])|风险最高的?杆塔",
     re.I,
 )
+ENERGIZED = re.compile(r"带电|不停电|未停电|不断电|通电状态|有电状态")
+FIELD_WORK = re.compile(r"作业|操作|检修|施工|维修|抢修|维护|巡检|消缺|更换|登杆|登塔")
+OPTIONAL_GRID = re.compile(
+    r"(?:按需|视情况|必要时)(?:再)?(?:补查|补充|查询)(?:该线路)?(?:走廊|格点|走廊格点)?概率"
+)
 OUTSIDE = re.compile(
-    r"带电\s*(?:施工作业|作业|操作|检修|施工)|跳\s*闸|逐小?时|每小时|按小时"
+    r"跳\s*闸|逐小?时|每小时|按小时"
     r"|未来\s*(?!(?:1|3|一|三)\s*(?:小时|h))[\d一二三四五六七八九十]|第\s*\d+\s*(?:小时|h)|24\s*(?:小时|h).{0,8}(?:预报|预测|巡检)",
     re.I,
 )
@@ -65,6 +70,14 @@ class Plan:
     steps: list
     prompt: str = ""
     refuse: str = ""
+    optional_step: tuple[str, dict] | None = None
+
+
+def offered_step(state):
+    """Offer an additional action only after all mandatory evidence was verified."""
+    if state["remaining"] or state["problem"] or not state["evidence"]:
+        return None
+    return state["plan"].optional_step
 
 
 def parse_cell(query: str) -> int | str | None:
@@ -204,6 +217,15 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     """Collect explicit slots, ask before guessing, and plan only supported actions."""
     q = query.strip()
     local = data_source() == "local"
+    # The work may precede the operating condition, or be separated by modifiers.
+    compact = re.sub(r"\s+", "", q)
+    if ENERGIZED.search(compact) and FIELD_WORK.search(compact):
+        return Plan(
+            {},
+            [("get_data_capabilities", {})],
+            refuse="已核对能力边界。无法判断带电作业或检修是否安全，不能据此安排作业。"
+            "可改问“指定时段内该线路走廊的落雷次数是多少？”",
+        )
     if TOWER.search(q):
         line = LINE.search(q)
         target = line[0].upper() if line else previous.get("line_id") or "该线路"
@@ -249,6 +271,12 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan({}, [], "单格点和线路走廊是不同查询范围，请只指定一种。")
     elif cell is not None:
         intent = "grid"
+    elif (
+        OPTIONAL_GRID.search(compact)
+        and re.search("风险|研判", q)
+        and not re.search("全域|联合|实况|落雷", q)
+    ):
+        intent = "adaptive_line"
     elif "联合" in q or (
         re.search("落雷|实况", q)
         and (
@@ -333,7 +361,9 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     if intent == "measures":
         key = next((x for x in ("接地", "避雷器", "绝缘", "巡视") if x in q), None)
         return Plan(context, [("search_measures", {"line_id": line_id, "query": key})])
-    if (intent in ("line", "joint") or context.get("pending_scope") == "line") and not line_id:
+    if (
+        intent in ("line", "joint", "adaptive_line") or context.get("pending_scope") == "line"
+    ) and not line_id:
         return Plan(
             context,
             [],
@@ -352,8 +382,13 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
                 {"time": when, "cell_id": cell, "line_id": context["line_id"], **options},
             )
         ]
-    elif intent == "line":
+    elif intent in ("line", "adaptive_line"):
         steps = [("assess_line_risk", {"time": when, "line_id": line_id, **options})]
+        if intent == "adaptive_line":
+            context["intent"] = "line"
+            return Plan(
+                context, steps, optional_step=("query_grid_probability", steps[0][1].copy())
+            )
     elif intent == "rank":
         steps = [("rank_risk_lines", {"time": when, **options})]
     elif intent == "joint":
@@ -382,6 +417,21 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     return Plan(context, steps)
 
 
+def render_evidence(observations, *, sections=False):
+    """Only approved labels and checked facts may appear in a composed reply."""
+    labels = {
+        "query_lightning": "实况落雷",
+        "assess_line_risk": "线路研判",
+        "query_grid_probability": "格点概率",
+    }
+    summaries = []
+    for i, obs in enumerate(observations, 1):
+        title = f"【{labels[obs['tool']]} E{i}】\n" if sections else ""
+        summaries.append(title + obs["summary"])
+    notes = dict.fromkeys(n for obs in observations for n in obs["caveats"] if n != usage_note())
+    return "\n".join([*summaries, *notes])
+
+
 class RulePlanner:
     """Review each observation before allowing the next tool to run."""
 
@@ -394,15 +444,11 @@ class RulePlanner:
             lines = []
             if state["decision"] == "partial":
                 lines.append("仅有部分证据，无法完成联合研判。")
-                lines.extend(obs["summary"] for obs in observations)
-                lines.extend(
-                    dict.fromkeys(
-                        n for obs in observations for n in obs["caveats"] if n != usage_note()
-                    )
-                )
+                lines.append(render_evidence(observations))
             return AIMessage(content="\n".join([*lines, state["problem"]]))
-        if state["remaining"]:
-            tool, args = state["remaining"][0]
+        step = state["remaining"][0] if state["remaining"] else offered_step(state)
+        if step and (state["remaining"] or observations[-1]["data"]["exposed_towers"] > 0):
+            tool, args = step
             return AIMessage(
                 content="", tool_calls=[{"name": tool, "args": args, "id": uuid4().hex}]
             )
@@ -419,7 +465,4 @@ class RulePlanner:
             return AIMessage(content=plan.refuse)
         if observations and observations[-1]["tool"] == "build_report":
             return AIMessage(content=observations[-1]["data"]["markdown"])
-        notes = dict.fromkeys(
-            n for obs in observations for n in obs["caveats"] if n != usage_note()
-        )
-        return AIMessage(content="\n".join([x["summary"] for x in observations] + list(notes)))
+        return AIMessage(content=render_evidence(observations))

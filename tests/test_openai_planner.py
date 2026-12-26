@@ -383,3 +383,176 @@ def test_secret_free_errors_and_saved_trace(monkeypatch, tmp_path, scripted):
     save_results(r)
     saved = (tmp_path / "results/agent_trace.json").read_text(encoding="utf-8")
     assert secret not in saved and "example.invalid" not in saved and "OpenAIPlanner" in saved
+
+
+@pytest.fixture(params=["rule", "openai"])
+def ask(request, monkeypatch, scripted):
+    monkeypatch.setenv("LIGHTNING_AGENT_PLANNER", request.param)
+
+    def decide(messages):
+        scripted.messages.append(messages)
+        tasks = json.loads(messages[1].content)
+        index = (len(messages) - 2) // 2
+        if index == len(tasks):
+            refs = " ".join(f"E{i + 1}" for i in range(index))
+            return AIMessage(
+                content="分段 " + refs
+                if index == 2 and tasks[0]["goal"] == external.GOALS[RISK]
+                else refs
+            )
+        task = tasks[index]
+        if task.get("optional"):
+            observation = json.loads(messages[-1].content)
+            if not observation["has_exposure"]:
+                return AIMessage(content="E1")
+        name = next(n for n, goal in external.GOALS.items() if goal == task["goal"])
+        return call(name, task["args"], f"action-{index}")
+
+    monkeypatch.setattr(scripted, "invoke", decide)
+    with TestClient(app) as client:
+
+        def send(message, context=None):
+            response = client.post("/api/chat", json=dict(message=message, context=context or {}))
+            response.raise_for_status()
+            return response.json()
+
+        yield send
+
+
+@pytest.mark.parametrize(
+    "work",
+    [
+        "带电进行检修风险如何？",
+        "带 电 状态下可以开展线路检修吗？",
+        "操作时设备仍带电，安全吗？",
+        "检修时能否不停电？",
+        "带电进行现场施工作业",
+    ],
+)
+def test_work_refusal_precedes_slots_and_inherited_risk(ask, work):
+    first = ask(Q)
+    assert first["outcome"] == "answered" and first["trace"][0]["tool"] == RISK
+    for result in (ask(f"{T} {LINE} {work}"), ask(work, first["context"])):
+        assert result["outcome"] == "refused" and result["model_attempts"] == 0
+        assert [row["tool"] for row in result["trace"]] == ["get_data_capabilities"]
+        assert "可改问" in result["answer"] and "风险分" not in result["answer"]
+
+
+@pytest.mark.parametrize(
+    "tool,question,outcome",
+    [
+        (RISK, Q, "error"),
+        (RISK, Q + " 联合研判", "partial"),
+        ("query_grid_probability", Q + " 联合研判", "partial"),
+        ("rank_risk_lines", T + " 排行", "error"),
+        ("build_report", T + " 报告", "error"),
+    ],
+)
+def test_window_claims_checked_before_trace(ask, monkeypatch, tool, question, outcome):
+    original = CORE_TOOLS[tool]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        if tool == "build_report":
+            result["data"]["evidence"][0]["caveats"].append("2099 错误说明")
+        else:
+            result["caveats"][-1] = "第 1 头，2099 年窗口"
+        return result
+
+    q = question + " 双头未来 3 小时"
+    clean = ask(q)
+    assert clean["outcome"] == "answered" and "第 2 头" in clean["answer"]
+    monkeypatch.setitem(CORE_TOOLS, tool, corrupt)
+    r = ask(q)
+    assert r["outcome"] == outcome and "2099" not in str(r)
+    assert not r["trace"][-1]["result"]["ok"]
+    if tool == "query_grid_probability":
+        assert "第 2 头" in r["answer"] and "11:00:00+08:00" in r["answer"]
+
+
+@pytest.mark.parametrize(
+    "change", ["missing", "extra", "order", "line", "score", "level", "exposure"]
+)
+def test_report_rejects_table_disagreement(ask, monkeypatch, change):
+    original = CORE_TOOLS["build_report"]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        lines = result["summary"].splitlines()
+        i = next(i for i, line in enumerate(lines) if line.startswith("|MOCK-LINE-"))
+        if change == "missing":
+            lines.pop(i)
+        elif change == "extra":
+            lines.insert(i, lines[i])
+        elif change == "order":
+            lines[i], lines[i + 1] = lines[i + 1], lines[i]
+        else:
+            fields = lines[i].split("|")
+            col, value = {
+                "line": (1, "MOCK-LINE-999"),
+                "score": (2, "0.9999"),
+                "level": (3, "红" if fields[3] != "红" else "蓝"),
+                "exposure": (4, "999/999"),
+            }[change]
+            fields[col] = value
+            lines[i] = "|".join(fields)
+        result["summary"] = result["data"]["markdown"] = "\n".join(lines)
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
+    r = ask(Q + " 生成报告")
+    assert r["outcome"] == "error" and "## 三、" not in str(r)
+    assert [e["tool"] for e in r["evidence"]] == ["get_data_capabilities"]
+
+
+def test_observation_drives_optional_action_and_section_choice(ask, scripted):
+    pending = ask(LINE + " 风险，按需补查走廊概率")
+    assert pending["outcome"] == "clarify" and not scripted.messages
+    stop = ask(T, pending["context"])
+    more = ask(Q + " 双头未来3小时，按需补查走廊概率 私有文字")
+    assert stop["outcome"] == more["outcome"] == "answered"
+    assert [s["tool"] for s in stop["plan"]] == [RISK]
+    assert [s["tool"] for s in more["plan"]] == [RISK, JOINT[-1]]
+    assert more["completed_steps"] == [1, 2]
+    assert more["trace"][0]["args"] == more["trace"][1]["args"]
+    assert more["trace"][0]["decision"] == "continue"
+    assert stop["trace"][0]["decision"] == "finish"
+    if more["planner"] == "openai":
+        assert more["rendering"] == "verified_sections"
+        assert "【线路研判 E1】" in more["answer"] and "【格点概率 E2】" in more["answer"]
+        for messages, exposed in zip(scripted.messages[1::2], [False, True], strict=True):
+            assert json.loads(messages[-1].content) == dict(
+                ref="E1", verified=True, has_exposure=exposed
+            )
+            assert json.loads(messages[1].content)[1]["optional"] is True
+        assert all(
+            x not in str(scripted.messages)
+            for x in ("私有文字", "exposed_towers", "risk_score", "LOCAL_ONLY")
+        )
+    switched = ask("那 MOCK-LINE-002 呢", more["context"])
+    assert [s["tool"] for s in switched["trace"]] == [RISK]
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        call(JOINT[-1], dict(ARGS, line_id="MOCK-LINE-002"), "second"),
+        call("build_report", dict(time=T), "second"),
+        AIMessage(content="E2"),
+    ],
+)
+def test_optional_step_has_no_extra_authority(scripted, action):
+    scripted.queue = [call(), action]
+    result = run_agent(Q + " 按需补查走廊概率")
+    assert result["outcome"] == "error" and len(result["trace"]) == 1
+
+
+def test_optional_step_is_a_model_choice_not_a_forced_rule(scripted):
+    # Same verified observation, different legal proposals.
+    query = Q + " 按需补查走廊概率"
+    scripted.queue = [call(), AIMessage(content="E1")]
+    stop = run_agent(query)
+    scripted.queue = [call(), call(JOINT[-1], ARGS, "second"), AIMessage(content="E1 E2")]
+    more = run_agent(query)
+    assert stop["ok"] and more["ok"] and len(stop["trace"]) == 1 and len(more["trace"]) == 2
+    assert stop["trace"][0]["result"] == more["trace"][0]["result"]

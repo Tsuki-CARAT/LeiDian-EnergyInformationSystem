@@ -12,11 +12,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
-from agent.data_provider import COUNT, DataError, ToolInputError, provider
+from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
 
-app = FastAPI(title="雷电研判 · 本地模拟联调", version="1.0.0")
+app = FastAPI(title="雷电研判 · 本地联调", version="1.0.0")
 
 
 @app.exception_handler(RequestValidationError)
@@ -47,6 +47,7 @@ def page():
 @app.get("/api/tools")
 def schemas():
     return {
+        "data_source": data_source(),
         "tools": TOOL_SCHEMAS,
         "output_scope": "工具成功返回的 data 字段",
         "success_fields": ["ok", "tool", "query", "data", "sources", "caveats", "summary"],

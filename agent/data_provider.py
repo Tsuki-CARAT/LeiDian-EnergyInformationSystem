@@ -1,12 +1,14 @@
-"""Read the shared contract without adding fields to its payload or loading training code."""
+"""Select the configured observation source without loading training code."""
 
 import json
 import math
+import os
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import dotenv_values
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import SchemaError, ValidationError
 
@@ -21,6 +23,7 @@ MAX_CELL_ID = 4614
 DAY = datetime(2026, 6, 1, tzinfo=LOCAL)
 END = DAY + timedelta(days=1)
 LIMIT = "纯模拟历史回放，空间场复用共享样例。2 km 格点仅供教学，不能定位单塔或用于生产。"
+LOCAL_LIMIT = "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
 
 
 class ToolInputError(ValueError):
@@ -28,7 +31,28 @@ class ToolInputError(ValueError):
 
 
 class DataError(RuntimeError):
-    """The local dataset does not satisfy this demo's assumptions."""
+    """The requested data source is unavailable or failed verification."""
+
+
+def data_source() -> str:
+    """A process-level switch. A request cannot choose a local path or change modes."""
+    mode = os.getenv("LIGHTNING_DATA_SOURCE", "mock").strip().lower()
+    if mode not in {"mock", "local"}:
+        raise DataError("LIGHTNING_DATA_SOURCE 配置错误，请选择 mock 或 local。")
+    return mode
+
+
+def data_dir() -> Path:
+    location = os.getenv("LIGHTNING_DATA_DIR")
+    if location is None:
+        location = dotenv_values(ROOT / ".env").get("LIGHTNING_DATA_DIR")
+    if not location or not location.strip():
+        raise DataError("数据不可用，请配置本地 LIGHTNING_DATA_DIR。")
+    return ROOT / location
+
+
+def usage_note():
+    return LIMIT if data_source() == "mock" else LOCAL_LIMIT
 
 
 def parse_time(value: str) -> datetime:
@@ -66,6 +90,10 @@ def read_json(path: Path):
 
 class FrameProvider:
     """A fixed mock day generated lazily, never represented as measured observations."""
+
+    start, end = DAY, END
+    is_mock = True
+    sources = (SAMPLE, TOWERS)
 
     def __init__(self, root: Path = ROOT):
         source = read_json(root / SAMPLE)
@@ -124,7 +152,31 @@ class FrameProvider:
         result.update(frame_time=utc(DAY + index * STEP), lightning_points=points)
         return result
 
+    def events(self, start: datetime, end: datetime):
+        cur = align(start)
+        while cur < end:
+            for point in self.points(index_at(cur)):
+                dt = parse_time(point["event_time"])
+                if start <= dt < end:
+                    yield dict(point, event_time=dt)
+            cur += STEP
+
 
 @lru_cache(maxsize=1)
-def provider() -> FrameProvider:
+def _mock() -> FrameProvider:
     return FrameProvider()
+
+
+def provider() -> FrameProvider:
+    """Prediction frames are still mock-only. Never mix them into local results."""
+    if data_source() != "mock":
+        raise DataError("本地历史模式尚未接入预测帧，格点预测、线路风险、报告和模拟回放不可用。")
+    return _mock()
+
+
+def observations():
+    if data_source() == "mock":
+        return _mock()
+    from agent.local_observations import load_local
+
+    return load_local(data_dir())

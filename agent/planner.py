@@ -7,7 +7,15 @@ from uuid import uuid4
 
 from langchain_core.messages import AIMessage
 
-from agent.data_provider import LIMIT, MAX_CELL_ID, STEP, ToolInputError, align, parse_time
+from agent.data_provider import (
+    MAX_CELL_ID,
+    STEP,
+    ToolInputError,
+    align,
+    data_source,
+    parse_time,
+    usage_note,
+)
 
 # Require a real boundary after a value. A decimal point is part of the token.
 DELIMITERS = r"\s，。！？、,;；?!（）()\u4e00-\u9fff~～—–"
@@ -76,7 +84,7 @@ def parse_line(query: str) -> str | None:
     identifiers = {line.upper() for line in lines}
     if len(identifiers) > 1:
         raise ToolInputError("请指定一条要查询的线路。")
-    if not identifiers and "线路编号" in query:
+    if not identifiers and ("线路编号" in query or re.search(r"\bFDR\b", query, re.I)):
         raise ToolInputError("无法识别线路编号，请提供完整编号，例如 MOCK-LINE-001。")
     return next(iter(identifiers), None)
 
@@ -114,6 +122,7 @@ def parse_times(query: str) -> list[str]:
 def make_plan(query: str, previous: dict, current_frame: str | None = None) -> Plan:
     """Collect explicit slots, ask before guessing, and plan only supported actions."""
     q = query.strip()
+    local = data_source() == "local"
     if TOWER.search(q):
         line = LINE.search(q)
         date = TIME.search(q)
@@ -123,13 +132,13 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
             {},
             [("get_data_capabilities", {})],
             refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。"
-            f"可以改问“{prefix}{target} 的走廊风险如何？”",
+            f"可以改问“{prefix}{target} 的走廊{'落雷次数是多少' if local else '风险如何'}？”",
         )
     if OUTSIDE.search(q):
         return Plan(
             {},
             [("get_data_capabilities", {})],
-            refuse="已核对能力边界。当前无法提供此类判断。可改问模拟时刻的线路走廊风险或实况落雷。",
+            refuse="已核对能力边界。当前无法提供此类判断。可改问指定时段的实况落雷。",
         )
     if re.search(r"能力|数据范围|能做什么|支持什么", q):
         return Plan({}, [("get_data_capabilities", {})])
@@ -158,11 +167,13 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         intent = "grid"
     elif "联合" in q or ("落雷" in q and re.search("风险|研判|概率", q)):
         intent = "joint"
+    elif "概率" not in q and re.search(r"活跃格|热点格点|正闪|负闪|雷电流", q):
+        intent = "lightning"
     elif re.search("格点|概率|网格", q):
         intent = "grid"
     elif re.search(r"风险|研判", q):
         intent = "line"
-    elif re.search(r"落雷|实况|历史", q) or live:
+    elif re.search(r"落雷|实况|历史|热点", q) or live:
         intent = "lightning"
     elif not (dates or line or "全域" in q):
         return Plan({}, [], "请说明要查询的落雷、格点、线路、措施或报告。")
@@ -181,7 +192,25 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         key = next((x for x in ("接地", "避雷器", "绝缘", "巡视") if x in q), None)
         return Plan(context, [("search_measures", {"line_id": line_id, "query": key})])
     if intent in ("line", "joint") and not line_id:
-        return Plan(context, [], "请提供线路编号，例如 MOCK-LINE-001。")
+        return Plan(
+            context,
+            [],
+            "请提供线路编号，例如 FDR-05。" if local else "请提供线路编号，例如 MOCK-LINE-001。",
+        )
+    if intent == "lightning" and "走廊" in q and not line_id:
+        if len(dates) == 2:
+            context["end_time"] = dates[1]
+        elif not dates and not live and previous.get("end_time"):
+            context["end_time"] = previous["end_time"]
+        elif when:
+            try:
+                dt = parse_time(when)
+                context["end_time"] = (
+                    align(dt) + STEP if live else dt + timedelta(hours=1)
+                ).isoformat()
+            except (ToolInputError, OverflowError):
+                return Plan({}, [], "请提供有效的落雷查询时间。")
+        return Plan(context, [], "请提供要查询的走廊线路编号。")
     if not when:
         if cell is not None:
             context["cell_id"] = cell
@@ -254,5 +283,7 @@ class RulePlanner:
             return AIMessage(content=plan.refuse)
         if observations and observations[-1]["tool"] == "build_report":
             return AIMessage(content=observations[-1]["data"]["markdown"])
-        notes = dict.fromkeys(n for obs in observations for n in obs["caveats"] if n != LIMIT)
+        notes = dict.fromkeys(
+            n for obs in observations for n in obs["caveats"] if n != usage_note()
+        )
         return AIMessage(content="\n".join([x["summary"] for x in observations] + list(notes)))

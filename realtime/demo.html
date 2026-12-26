@@ -24,15 +24,15 @@ input{flex:1;min-width:150px}summary{cursor:pointer;color:#06665e}pre{font-size:
 </style>
 <main>
 <header><div><h1>雷电研判 · 本地联调</h1><div class="sub">历史回放与智能体工具验证</div></div>
-<div class="row"><span id="tag">模拟数据 · 离线规则规划</span><a href="/docs">接口文档 ↗</a></div></header>
+<div class="row"><span id="tag">检查数据源…</span><a href="/docs">接口文档 ↗</a></div></header>
 <div class="layout">
-<section><h2>历史回放</h2>
+<section><h2 id="panel-title">历史回放</h2>
 <div id="status" role="status">等待播放</div><div id="time">--:--:--</div>
 <small id="date">北京时间 · 每帧 15 分钟</small><progress id="progress" value="0" max="96"></progress>
 <div class="row" style="margin:16px 0"><button class="primary" id="play">开始回放</button>
 <select id="speed" aria-label="回放速度"><option value="0.25">0.25 倍</option><option selected value="1">1 倍</option><option value="4">4 倍</option></select>
 </div>
-<small>复用单帧模拟空间场。仅演示事件时间推进，未接入实时监测。</small><hr>
+<small id="boundary">复用单帧模拟空间场。仅演示事件时间推进，未接入实时监测。</small><hr>
 <h2>试一试</h2><div class="examples">
 <button data-q="2026-06-01 08:00 格点 2307 概率">单格概率</button>
 <button data-q="2026-06-01 08:00 联合研判 MOCK-LINE-001 风险">联合研判 · 三轮工具调用</button>
@@ -75,7 +75,34 @@ function play(){
   stream.onerror=()=>{if(source===stream)stop("已断流 · 请检查服务或参数")};
 }
 el("play").onclick=play;
-if(params.get("live")==="1")play();
+async function configure(){
+  el("play").disabled=true;
+  try{
+    const res=await fetch("/api/tools");
+    if(!res.ok)throw Error();
+    const {data_source:mode}=await res.json();
+    if(mode==="mock"){
+      el("tag").textContent="模拟数据 · 离线规则规划";
+      el("play").disabled=false;
+      if(params.get("live")==="1")play();
+    }else if(mode==="local"){
+      el("tag").textContent="本地历史观测 · 离线规则规划";
+      el("panel-title").textContent="历史查询";
+      el("status").textContent="北京时间 · 15 分钟分帧";
+      for(const id of ["time","date","progress","play","speed"])el(id).hidden=true;
+      el("boundary").textContent="仅查询历史观测。预测、报告和实时推送尚未接入。";
+      el("speed").disabled=true;
+      const query="查询 2026-06-15 11:45 至 12:45 全域实况落雷，并统计 FDR-05 走廊落雷";
+      el("messages").textContent="先查全域落雷，再问“那 FDR-05 呢？”以复用同一时段。";
+      const examples=document.querySelector(".examples");
+      examples.replaceChildren();
+      for(const [label,q] of [["AQ3 · 全域与走廊",query],["查询全域落雷","2026-06-15 11:45 至 12:45 全域落雷"],["切换走廊","那 FDR-05 呢？"],["查看可用数据","数据范围"]]){
+        const btn=document.createElement("button");btn.textContent=label;btn.onclick=()=>ask(q);examples.append(btn);
+      }
+    }else throw Error();
+  }catch{el("tag").textContent="数据源不可用，请检查配置"}
+}
+configure();
 const box=el("messages");
 function append(kind,text){
   const node=document.createElement("div");node.className=kind;node.textContent=text;box.appendChild(node);

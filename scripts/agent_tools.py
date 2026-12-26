@@ -1,31 +1,29 @@
 """Seven typed, deterministic M6 tools. Only execute_tool is exposed to the graph."""
 
 import csv
-import os
 from collections import Counter
 from datetime import timedelta
 from functools import wraps
 from inspect import signature
 from typing import Annotated, Literal, get_type_hints
 
-from dotenv import dotenv_values
 from pydantic import ConfigDict, Field, ValidationError, create_model
 
 from agent.data_provider import (
-    DAY,
-    END,
     LIMIT,
     MAX_CELL_ID,
-    ROOT,
     SAMPLE,
     STEP,
     TOWERS,
     DataError,
     ToolInputError,
     align,
+    data_dir,
     index_at,
+    observations,
     parse_time,
     provider,
+    usage_note,
 )
 
 Top = Annotated[int, Field(ge=1, le=20)]
@@ -93,7 +91,7 @@ def register(outputs):
                 query=query,
                 data=data,
                 sources=sources,
-                caveats=[LIMIT, *notes],
+                caveats=[usage_note(), *notes],
                 summary=summary,
             )
 
@@ -117,12 +115,13 @@ def execute_tool(tool: str, args: dict) -> dict:
 
 
 def stamp(time):
+    src = provider()
     dt = parse_time(time)
     index_at(dt)
     return {
         "requested_time": time,
         "frame_time": align(dt).isoformat(),
-        "product": provider().product,
+        "product": src.product,
         "is_mock": True,
     }
 
@@ -134,6 +133,9 @@ def stamp(time):
         "max_current_ka": ["number", "null"],
         "positive": ["integer", "null"],
         "negative": ["integer", "null"],
+        "current_unit": "string",
+        "is_mock": "boolean",
+        "data_version": "string",
         "frames": "array",
         "hotspots": "array",
     }
@@ -142,50 +144,82 @@ def query_lightning(
     start_time: Text, end_time: Text | None = None, line_id: Text | None = None, top_n: Top = 5
 ):
     """查询左闭右开事件窗口，默认一小时，可按线路走廊去重筛选。"""
-    meta = stamp(start_time)
+    src = observations()
     start = parse_time(start_time)
+    if not src.start <= start < src.end:
+        raise ToolInputError("开始时间越界，请核对可用历史时段。")
     end = parse_time(end_time) if end_time is not None else start + timedelta(hours=1)
     if end <= start or end - start > timedelta(hours=24):
         raise ToolInputError("结束时间必须晚于开始时间，单次查询跨度不能超过 24 小时。")
-    if end > END:
-        raise ToolInputError("结束时间越界，模拟数据只覆盖北京时间 2026-06-01。")
-    src = provider()
+    if end > src.end:
+        raise ToolInputError("结束时间越界，请核对可用历史时段。")
+
     cells = set(src.line(line_id)["cells"]) if line_id else None
+    first = align(start)
     counts = Counter()
     frames = []
-    cur = align(start)
+    cur = first
     while cur < end:
-        hits = [
-            p["cell_id"]
-            for p in src.points(index_at(cur))
-            if start <= parse_time(p["event_time"]) < end
-            and (cells is None or p["cell_id"] in cells)
-        ]
-        counts.update(hits)
-        frames.append({"frame_time": cur.isoformat(), "count": len(hits)})
+        frames.append(
+            dict(
+                frame_time=cur.isoformat(),
+                count=0,
+                max_abs_ka=None,
+                positive=None if src.is_mock else 0,
+                negative=None if src.is_mock else 0,
+            )
+        )
         cur += STEP
+    for event in src.events(start, end):
+        cell = event["cell_id"]
+        if cells is not None and cell not in cells:
+            continue
+        counts[cell] += 1
+        frame = frames[(event["event_time"] - first) // STEP]
+        frame["count"] += 1
+        if not src.is_mock:
+            current = event["current_ka"]
+            frame["max_abs_ka"] = max(frame["max_abs_ka"] or 0, abs(current))
+            frame["positive"] += int(current > 0)
+            frame["negative"] += int(current < 0)
+
+    peak = max((f["max_abs_ka"] for f in frames if f["max_abs_ka"] is not None), default=None)
+    positive = None if src.is_mock else sum(f["positive"] for f in frames)
+    negative = None if src.is_mock else sum(f["negative"] for f in frames)
+    best = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top_n]
     data = dict(
-        meta,
+        requested_time=start_time,
+        frame_time=first.isoformat(),
+        product=src.product,
+        is_mock=src.is_mock,
+        data_version=src.version,
+        line_id=line_id,
         start_time=start.isoformat(),
         end_time=end.isoformat(),
         total_strokes=counts.total(),
         active_cells=len(counts),
-        max_current_ka=None,
-        positive=None,
-        negative=None,
+        max_current_ka=peak,
+        current_unit="kA",
+        positive=positive,
+        negative=negative,
         frames=frames,
-        hotspots=[dict(cell_id=k, count=v) for k, v in counts.most_common(top_n)],
+        hotspots=[dict(cell_id=k, count=v) for k, v in best],
     )
     summary = (
-        f"{line_id or '全域'} [{start:%m-%d %H:%M:%S}, {end:%m-%d %H:%M:%S}) "
-        f"模拟落雷 {counts.total()} 次，活跃格 {len(counts)} 个。"
+        f"{line_id or '全域'} 北京时间 [{start.isoformat(' ')}, {end.isoformat(' ')}) "
+        f"{'模拟' if src.is_mock else '入格'}落雷 {counts.total()} 次，活跃格 {len(counts)} 个。"
     )
-    return (
-        data,
-        summary,
-        [SAMPLE] + ([TOWERS] if line_id else []),
-        ["样例没有雷电流，强度及极性不可用。"],
-    )
+    notes = ["按事件时间左闭右开统计，走廊按杆塔所在格去重。"]
+    if src.is_mock:
+        notes.append("样例没有雷电流，强度及极性不可用。")
+    else:
+        summary += f"正闪 {positive} 次，负闪 {negative} 次。"
+        summary += f"最大绝对电流 {peak:g} kA。" if peak is not None else "无落雷，无电流峰值。"
+        if best:
+            summary += (
+                "热点格点（编号与次数）" + "、".join(f"{k}（{v} 次）" for k, v in best) + "。"
+            )
+    return data, summary, list(src.sources if line_id else src.sources[:1]), notes
 
 
 @register(
@@ -295,11 +329,7 @@ def rank_risk_lines(time: Text, top_n: Top = 5):
 
 
 def library():
-    location = os.getenv("LIGHTNING_DATA_DIR") or dotenv_values(ROOT / ".env").get(
-        "LIGHTNING_DATA_DIR"
-    )
-    if not location:
-        raise DataError("措施库数据不可用，请配置本地 LIGHTNING_DATA_DIR。")
+    location = data_dir()
     tables = []
     for filename, keys in zip(
         MEASURES,
@@ -316,7 +346,7 @@ def library():
         ],
     ):
         try:
-            with (ROOT / location / filename).open(encoding="utf-8-sig", newline="") as handle:
+            with (location / filename).open(encoding="utf-8-sig", newline="") as handle:
                 rows = list(csv.DictReader(handle))
             if not rows or not all(all(row.get(k) for k in keys) for row in rows):
                 raise ValueError()
@@ -335,7 +365,7 @@ def search_measures(
 ):
     """从本地措施库检索 10 kV 通用建议，保留原文出处，仅关联可核对的规程。"""
     if line_id:
-        provider().line(line_id)
+        observations().line(line_id)
     measures, regs = library()
     selected = []
     for row in measures:
@@ -377,33 +407,52 @@ def search_measures(
 )
 def get_data_capabilities():
     """检查实际可用的产品、时段、线路和限制。"""
-    src = provider()
+    src = observations()
     try:
         library()
         available = True
     except DataError:
         available = False
-    supported = ["模拟落雷", "格点概率", "模拟线路风险", "模拟预警报告"]
+    supported = (
+        ["模拟落雷", "格点概率", "模拟线路风险", "模拟预警报告"]
+        if src.is_mock
+        else ["本地历史落雷"]
+    )
+    tools = ["get_data_capabilities", "query_lightning"]
+    unsupported = [
+        "指定预测头或累计预报时段",
+        "24 小时逐小时预报",
+        "带电作业",
+        "跳闸概率",
+        "单塔定位",
+        "真实在线监测",
+    ]
+    if src.is_mock:
+        tools.extend(
+            ["query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"]
+        )
+    else:
+        unsupported.extend(["格点预测", "线路风险", "线路排行", "预警报告"])
     if available:
         supported.append("本地措施检索")
+        tools.append("search_measures")
     data = dict(
-        registered_products=[src.product],
-        schema_version=src.version,
-        is_mock=True,
-        time=dict(start=DAY.isoformat(), end_exclusive=END.isoformat(), step_minutes=15),
-        line_ids=list(src.lines),
+        registered_products=[src.product] if src.is_mock else [],
+        schema_version=src.version if src.is_mock else None,
+        data_version=src.version,
+        available_tools=tools,
+        is_mock=src.is_mock,
+        time=dict(start=src.start.isoformat(), end_exclusive=src.end.isoformat(), step_minutes=15),
+        line_ids=sorted(src.lines),
         supported=supported,
-        unsupported=[
-            "指定预测头或累计预报时段",
-            "24 小时逐小时预报",
-            "带电作业",
-            "跳闸概率",
-            "单塔定位",
-            "真实在线监测",
-        ],
+        unsupported=unsupported,
     )
-    summary = f"北京时间 {DAY:%Y-%m-%d}，{src.product} 模拟帧，可查询" + "、".join(supported) + "。"
-    return data, summary, [SAMPLE, TOWERS] + (MEASURES if available else []), [PRODUCT_NOTE]
+    summary = (
+        f"北京时间 [{src.start:%Y-%m-%d}, {src.end:%Y-%m-%d})，"
+        f"数据版本 {src.version}，可查询" + "、".join(supported) + "。"
+    )
+    notes = [PRODUCT_NOTE] if src.is_mock else ["当前仅接入历史观测，未接入预测和风险表。"]
+    return data, summary, list(src.sources) + (MEASURES if available else []), notes
 
 
 @register({"markdown": "string", "evidence": "array", "top_line": "object"})
@@ -411,7 +460,7 @@ def build_report(time: Text, top_n: Top = 3):
     """使用工具观测生成五段式模拟预警，缺失知识库时保留缺项。"""
     meta = stamp(time)
     dt = align(parse_time(time))
-    if dt - DAY < timedelta(hours=1):
+    if dt - provider().start < timedelta(hours=1):
         raise ToolInputError("起报前一小时数据不足，请选择 01:00 或之后的时刻。")
     grid = query_grid_probability(time)
     rank = rank_risk_lines(time, top_n)

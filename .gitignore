@@ -21,6 +21,7 @@ data/
 results/
 *.frame.json
 *.sidecar.json
+*.verification.json
 forecast_exports/
 *.csv
 *.parquet

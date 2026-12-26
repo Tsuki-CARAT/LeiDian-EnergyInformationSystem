@@ -34,7 +34,9 @@ def caveats(name, data):
         notes.extend(
             [
                 forecast_note(data),
-                "阈值仅供演示。" if data["is_mock"] else "走廊按格点去重，查询阈值仅影响格点计数。",
+                "阈值仅供演示。未提供次数与强度预测。"
+                if data["is_mock"]
+                else "走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。",
             ]
         )
     elif name in {"assess_line_risk", "rank_risk_lines"}:

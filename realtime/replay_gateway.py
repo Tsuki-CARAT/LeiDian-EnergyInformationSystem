@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
-from agent import local_forecasts
+from agent import forecast_verification, local_forecasts
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
 from agent.forecast import Product
 from agent.openai_planner import configured_planner
@@ -60,16 +60,31 @@ def schemas():
     }
 
 
-@app.get("/api/capabilities")
-def capabilities():
-    return execute_tool("get_data_capabilities", {})
-
-
 @app.get("/api/forecast")
 def forecast_frame(response: Response, time: str, product: Product, head: int = Query(ge=1, le=24)):
     """One verified local field. Never expose legacy risk_probability as an M4 score."""
     response.headers["Cache-Control"] = "no-store"
     return local_forecasts.dashboard(time, {"product": product, "head": head})
+
+
+@app.get("/api/forecast/verification")
+def forecast_audit(
+    response: Response,
+    time: str,
+    product: Product,
+    head: int = Query(ge=1, le=24),
+    sidecar_sha256: str | None = Query(None, pattern="^[0-9a-f]{64}$"),
+):
+    """Post-event comparison only. Keep observations out of the planner's seven tools."""
+    response.headers["Cache-Control"] = "no-store"
+    return forecast_verification.verify_window(
+        time, {"product": product, "head": head}, sidecar_sha256
+    )
+
+
+@app.get("/api/capabilities")
+def capabilities():
+    return execute_tool("get_data_capabilities", {})
 
 
 class Context(BaseModel):

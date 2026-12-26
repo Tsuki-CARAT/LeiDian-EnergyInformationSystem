@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import struct
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from agent import local_observations as local
 from agent import summaries
 from agent.data_provider import (
+    DAY,
     ROOT,
     SCHEMA,
     STEP,
@@ -31,6 +33,7 @@ from agent.data_provider import (
 from agent.forecast import Product, validity
 
 INDEX = "index.json"
+LOCK_FILE = "model_training/experiments/issue10/frozen/manifest.json"
 Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$")]
 Digest = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
 Number = Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -107,10 +110,67 @@ def decode(raw):
     return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
 
 
+def float32(value):
+    """Match the published threshold and peak-current precision in #33."""
+    return struct.unpack("f", struct.pack("f", value))[0]
+
+
+@lru_cache(maxsize=1)
+def _manifest(raw):
+    lock = decode(raw)
+    key = lock.pop("freeze_id")
+    payload = json.dumps(
+        lock, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    )
+    if hashlib.sha256(payload.encode()).hexdigest() != key:
+        raise DataError("冻结清单摘要不符，请还原 #10 的正式版本。")
+    return dict(lock, freeze_id=key)
+
+
+def manifest():
+    try:
+        return _manifest((ROOT / LOCK_FILE).read_bytes())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        raise DataError("模型冻结清单不可用，请检查 #10 的交付文件。") from None
+
+
+def check_frozen(meta, dt):
+    """An export cannot declare itself frozen without matching the repository lock."""
+    lock = manifest()
+    try:
+        spec = lock["products"][meta.product]
+        head = spec["heads"][meta.head - 1]
+        method = spec["method"]
+        policy = head["methods"][method]
+        lo, hi = lock["split"]["leakage_safe_start_ranges_half_open"]["validation"]
+        start, end = timestamp(meta.valid_start), timestamp(meta.valid_end)
+        if not (
+            lo <= (dt - DAY) // STEP < hi
+            and head["head"] == meta.head
+            and head["window"] == [(start - dt) // STEP, (end - dt) // STEP]
+            and meta.model_version == spec["version"]
+            and meta.calibration_version == method + "-" + policy["parameter_sha256"]
+            and meta.calibration_source == "val-" + lock["freeze_id"]
+            and meta.threshold_source == "maxCSI-" + spec["scan_sha256"]
+            and meta.threshold == float32(policy["threshold"])
+        ):
+            raise DataError("模型版本、起报范围、预测头、校准或阈值与 #10 冻结清单不一致。")
+    except (IndexError, KeyError, ValueError, TypeError, OverflowError):
+        raise DataError("模型冻结清单的产品或预测头配置不完整。") from None
+
+
 def catalog(directory):
+    try:
+        return _catalog((directory / INDEX).read_bytes())
+    except OSError:
+        raise DataError("预测索引不可用，请检查 index.json。") from None
+
+
+@lru_cache(maxsize=1)
+def _catalog(raw):
     """Normalize equivalent timezone spellings before checking for ambiguous keys."""
     try:
-        index = Index.model_validate(decode((directory / INDEX).read_bytes()))
+        index = Index.model_validate(decode(raw))
         entries = {}
         stems = set()
         for item in index.entries:
@@ -212,6 +272,9 @@ def parse_pair(frame_bytes, side_bytes):
 
 def load_entry(directory: Path, entry: Entry):
     identity = entry.identity
+    dt = timestamp(identity.frame_time)
+    if identity.stage == "frozen":
+        check_frozen(identity, dt)
     frame_file = entry.stem + ".frame.json"
     side_file = entry.stem + ".sidecar.json"
     try:
@@ -219,7 +282,6 @@ def load_entry(directory: Path, entry: Entry):
             checked_bytes(directory / frame_file, identity.frame_sha256),
             checked_bytes(directory / side_file, entry.sidecar_sha256),
         )
-        dt = timestamp(identity.frame_time)
         if (
             side.identity != identity
             or timestamp(frame["frame_time"]) != dt
@@ -238,10 +300,13 @@ def load_entry(directory: Path, entry: Entry):
         **validity(dt.isoformat(), identity.product, identity.head),
     )
     meta["window_kind"] = "累计" if identity.product == "1h_3h" else "逐段"
-    return meta, probs, rows, side, [INDEX, frame_file, side_file, local.LINES, local.TOWERS], frame
+    sources = [INDEX, frame_file, side_file, local.LINES, local.TOWERS]
+    if identity.stage == "frozen":
+        sources.append(LOCK_FILE)
+    return meta, probs, rows, side, sources, frame
 
 
-def lookup(time, forecast):
+def locate(time, forecast):
     directory = root()
     if directory is None:
         raise DataError("本地预测不可用，请配置 LIGHTNING_FORECAST_DIR 和同版风险表。")
@@ -252,6 +317,11 @@ def lookup(time, forecast):
     item = catalog(directory).get((dt, forecast["product"], forecast["head"]))
     if not item:
         raise DataError("该起报帧、产品或预测头不可用，请查询可用预测范围。")
+    return directory, item
+
+
+def lookup(time, forecast):
+    directory, item = locate(time, forecast)
     meta, probs, rows, side, sources, frame = load_entry(directory, item)
     return dict(meta, requested_time=time), probs, rows, side, sources, frame
 

@@ -2,15 +2,19 @@
 
 import hashlib
 import json
+import struct
 from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from agent import local_observations as local
+from agent.data_provider import DAY, ROOT, STEP, DataError
+from agent.forecast import HEAD_COUNTS
 from model_training.lei_dian_contract import make_frame
 from realtime.replay_gateway import app
 from scripts.agent_tools import CORE_TOOLS, execute_tool
+from scripts.verify_issue20 import verify
 
 TIME = "2026-06-15T12:45:00+08:00"
 LINE = "FDR-91"
@@ -195,9 +199,6 @@ def test_threshold_and_gap(bundle):
 
 
 def test_local_acceptance_and_frozen_gate(bundle):
-    from agent.data_provider import DataError
-    from scripts.verify_issue20 import verify
-
     assert "各两帧" in verify()
     with pytest.raises(DataError, match="连续两帧"):
         verify(frozen=True)
@@ -372,3 +373,229 @@ def test_frame_floor_mock_isolation_and_explicit_forecast(bundle, monkeypatch):
             == 503
         )
         assert not call()["ok"]
+
+
+@pytest.mark.parametrize("scope,line", [("全域", None), ("FDR-91 走廊", LINE)])
+@pytest.mark.parametrize("quantity", ["落雷次数和强度", "雷电流强度", "会落雷几次"])
+def test_future_quantities_do_not_run_history(bundle, scope, line, quantity):
+    with TestClient(app) as client:
+        r = client.post(
+            "/api/chat", json=dict(message=f"{TIME} 双头未来3小时 {scope}{quantity}")
+        ).json()
+        assert r["outcome"] == "answered"
+        assert [row["tool"] for row in r["trace"]] == [GRID]
+        assert r["trace"][0]["args"]["line_id"] == line
+        assert "2.5 次" in r["answer"] and "17 kA" in r["answer"] and "999" not in r["answer"]
+        follow = client.post(
+            "/api/chat", json=dict(message="那强度呢？", context=r["context"])
+        ).json()
+        assert [row["tool"] for row in follow["trace"]] == [GRID]
+        actual = client.post(
+            "/api/chat", json=dict(message=TIME + " 实况落雷次数", context=r["context"])
+        ).json()
+        assert [row["tool"] for row in actual["trace"]] == ["query_lightning"]
+        prior = client.post(
+            "/api/chat", json=dict(message="那前一小时实况落雷次数呢？", context=r["context"])
+        ).json()
+        assert [row["tool"] for row in prior["trace"]] == ["query_lightning"]
+        assert prior["trace"][0]["args"]["start_time"] == "2026-06-15T11:45:00+08:00"
+        assert prior["trace"][0]["args"]["end_time"] == TIME
+
+
+def field(x):
+    return [[x] * 71 for _ in range(65)]
+
+
+def publish_fixture(root, product, head, origin, *, change=None, points=False):
+    """Temporary synthetic values exercising #33's exact wire format and #10's metadata."""
+    lock = json.loads(
+        (ROOT / "model_training/experiments/issue10/frozen/manifest.json").read_bytes()
+    )
+    spec = lock["products"][product]
+    method = spec["method"]
+    h = spec["heads"][head - 1]
+    policy = h["methods"][method]
+    start, end = h["window"]
+    dt = DAY + STEP * origin
+    # All model thresholds are below 0.19. Seven active cells, five fictitious lines.
+    frame = json.loads((root / f"{product}-0.frame.json").read_bytes())
+    frame.update(frame_time=dt.isoformat(), model_version=spec["version"], line_risks=[])
+    side = json.loads((root / f"{product}-0.sidecar.json").read_bytes())
+    side["risks"].sort(key=lambda r: -r["risk_score"])
+    raw = json.dumps(frame).encode()
+    identity = dict(
+        frame_time=dt.isoformat(),
+        product=product,
+        head=head,
+        valid_start=(dt + start * STEP).isoformat(),
+        valid_end=(dt + end * STEP).isoformat(),
+        stage="frozen",
+        model_version=spec["version"],
+        calibration_version=method + "-" + policy["parameter_sha256"],
+        calibration_source="val-" + lock["freeze_id"],
+        threshold_source="maxCSI-" + spec["scan_sha256"],
+        threshold=struct.unpack("f", struct.pack("f", policy["threshold"]))[0],
+        data_version="csv-v2-202606",
+        frame_sha256=hashlib.sha256(raw).hexdigest(),
+    )
+    side.update(identity=identity, conditional_count=field(2), conditional_peak_ka=field(30))
+    side_bytes = json.dumps(side).encode()
+    digest = hashlib.sha256(side_bytes).hexdigest()
+    grades = field(1)
+    grades[0][:5] = [3, 4, 2, 1, 3]
+    grades[-1][-1] = grades[2][1] = 4
+    audit = dict(
+        identity=identity.copy(),
+        sidecar_sha256=digest,
+        grade_lower_bounds=dict(
+            probability=[0.2, 0.35, 0.5],
+            conditional_count=[2, 5, 10],
+            conditional_peak_ka=[10, 30, 60],
+        ),
+        grades=dict(probability=grades, conditional_count=field(2), conditional_peak_ka=field(3)),
+        actual_count=field(0),
+        actual_peak_ka=field(0.0),
+        lightning_points=[],
+        metrics=dict(tp=0, fp=7, fn=0, tn=4608, POD=None, FAR=1.0, CSI=0.0),
+    )
+    if points:
+        point = dict(event_time=dt.isoformat(), row=0, col=0, cell_id=0, current_ka=-7.5)
+        audit["lightning_points"] = [point, point.copy()]
+        audit["actual_count"][0][0] = 2
+        audit["actual_peak_ka"][0][0] = 7.5
+        audit["metrics"].update(tp=1, fp=6, POD=1.0, FAR=6 / 7, CSI=1 / 7)
+    if change:
+        change(audit)
+    audit_bytes = json.dumps(audit).encode()
+    stem = f"{product}-{origin}-h{head:02d}-{digest[:16]}-{hashlib.sha256(audit_bytes).hexdigest()[:12]}"
+    for suffix, content in [("frame", raw), ("sidecar", side_bytes), ("verification", audit_bytes)]:
+        (root / f"{stem}.{suffix}.json").write_bytes(content)
+    return dict(stem=stem, identity=identity, sidecar_sha256=digest)
+
+
+def publish_summary(root, entries):
+    digest = write(root / "index.json", dict(schema_version="m6-index-1", entries=entries))
+    ref = json.loads((ROOT / "model_training/results/metrics.json").read_bytes())
+    report = dict(
+        freeze_id=ref["freeze_id"],
+        validation=[2006, 2340],
+        exported=[2006, 2008],
+        index_sha256=digest,
+        products={},
+    )
+    for product in HEAD_COUNTS:
+        spec = ref["splits"]["validation"][product]
+        heads = []
+        for row in spec["heads"]:
+            point = row["methods"][spec["method"]]["point"]
+            heads.append(
+                dict(
+                    head=row["head"],
+                    threshold=point["threshold"],
+                    metrics={k: point[k] for k in ("tp", "fp", "fn", "tn", "POD", "FAR", "CSI")},
+                )
+            )
+        report["products"][product] = dict(heads=heads)
+    path = root / f"validation-{digest}.json"
+    write(path, report)
+    return path
+
+
+def test_strict_all_heads_and_missing_pair(bundle):
+    entries = [
+        publish_fixture(bundle, p, h, i)
+        for p, n in HEAD_COUNTS.items()
+        for h in range(1, n + 1)
+        for i in (2006, 2007)
+    ]
+    report = publish_summary(bundle, entries)
+    assert "68 份" in verify(frozen=True)
+    data = json.loads(report.read_bytes())
+    data["products"]["1h_24"]["heads"][-1]["metrics"]["tp"] += 1
+    write(report, data)
+    with pytest.raises(DataError, match="指标"):
+        verify(frozen=True)
+    publish_summary(bundle, entries[:-1])
+    with pytest.raises(DataError, match="缺头"):
+        verify(frozen=True)
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("model_version", "test-only"),
+        ("calibration_version", "none"),
+        ("threshold", 0.8),
+        ("threshold_source", "other"),
+        ("calibration_source", "old"),
+    ],
+)
+def test_frozen_label_alone_is_not_evidence(bundle, key, value):
+    item = publish_fixture(bundle, "1h_3h", 2, 2006)
+    sidepath = bundle / (item["stem"] + ".sidecar.json")
+    side = json.loads(sidepath.read_bytes())
+    item["identity"][key] = value
+    side["identity"] = item["identity"]
+    item["sidecar_sha256"] = write(sidepath, side)
+    write(bundle / "index.json", dict(schema_version="m6-index-1", entries=[item]))
+    result = call(time=item["identity"]["frame_time"])
+    assert not result["ok"] and "冻结清单" in result["error"]
+    assert not execute_tool("get_data_capabilities", {})["data"]["registered_products"]
+
+
+def test_verification_is_separate_and_window_is_half_open(bundle):
+    item = publish_fixture(bundle, "1h_3h", 2, 2006, points=True)
+    write(bundle / "index.json", dict(schema_version="m6-index-1", entries=[item]))
+    start = item["identity"]["frame_time"]
+    end = item["identity"]["valid_end"]
+    events = "time,in_grid,row,col,cell_id,current_ka\n"
+    for stamp in [start, start, end]:
+        events += stamp[:19].replace("T", " ") + ".000,1,0,0,0,-7.5\n"
+    (bundle / local.POINTS).write_bytes(events.encode())
+    hashes = json.loads(local.MANIFEST.read_bytes())
+    hashes[local.POINTS] = hashlib.sha256(events.encode()).hexdigest()
+    write(local.MANIFEST, hashes)
+    args = dict(time=start, product="1h_3h", head=2)
+    with TestClient(app) as c:
+        frame = c.get("/api/forecast", params=args).json()
+        assert not frame["frame"]["lightning_points"] and "actual_count" not in frame
+        args["sidecar_sha256"] = frame["meta"]["sidecar_sha256"]
+        result = c.get("/api/forecast/verification", params=args)
+        assert result.status_code == 200 and result.headers["cache-control"] == "no-store"
+        body = result.json()
+        assert len(body["lightning_points"]) == body["actual_count"][0][0] == 2
+        assert body["actual_peak_ka"][0][0] == 7.5 and body["metrics"]["tp"] == 1
+        assert body["grades"]["conditional_peak_ka"][0][0] == 3
+        assert "actual_count" not in str(call(time=start))
+        assert (
+            c.get(
+                "/api/forecast/verification", params=dict(args, sidecar_sha256="0" * 64)
+            ).status_code
+            == 503
+        )
+        (bundle / (item["stem"] + ".verification.json")).unlink()
+        assert c.get("/api/forecast/verification", params=args).status_code == 503
+        assert c.get("/api/forecast", params=args).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda a: a["metrics"].update(tp=1),
+        lambda a: a["identity"].update(head=1),
+        lambda a: a["grades"]["probability"][0].__setitem__(0, 1),
+        lambda a: a["actual_count"][0].__setitem__(0, 1),
+        lambda a: a["lightning_points"].append(
+            dict(event_time=a["identity"]["valid_end"], cell_id=0, row=0, col=0, current_ka=1)
+        ),
+    ],
+)
+def test_reject_contradictory_audit_with_fresh_digest(bundle, change):
+    item = publish_fixture(bundle, "1h_3h", 2, 2006, change=change)
+    write(bundle / "index.json", dict(schema_version="m6-index-1", entries=[item]))
+    with TestClient(app) as c:
+        r = c.get(
+            "/api/forecast/verification",
+            params=dict(time=item["identity"]["frame_time"], product="1h_3h", head=2),
+        )
+        assert r.status_code == 503 and set(r.json()) == {"ok", "error"}

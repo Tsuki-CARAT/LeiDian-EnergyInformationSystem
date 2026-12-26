@@ -166,7 +166,18 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
         context["line_id"] = None
 
     end = dates[1] if len(dates) == 2 else None
-    if live and not dates:
+    if (
+        not end
+        and when
+        and re.search(r"前一小时|过去一小时", q)
+        and previous.get("intent") != "joint"
+    ):
+        try:
+            anchor = align(parse_time(when))
+            when, end = (anchor - timedelta(hours=1)).isoformat(), anchor.isoformat()
+        except (ToolInputError, OverflowError):
+            return Plan({}, [], "请提供有效的起报时刻或实况起止时间。")
+    elif live and not dates:
         try:
             end = (align(parse_time(when)) + STEP).isoformat()
         except (ToolInputError, OverflowError):
@@ -289,6 +300,19 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan({}, [("query_grid_probability", {"time": when, "cell_id": cell})])
     intent = previous.get("intent", "")
     selected = PRODUCT.search(q) or HEAD.search(q) or HORIZON.search(q)
+    # A forecast of count or intensity needs the selected grid, not a historical
+    # lightning query. Keep explicit history and AQ4 on their own routes.
+    quantity = re.search(r"次数|强度|电流|多少次|几次", q)
+    forecast_query = (
+        selected
+        or re.search(r"预测|预报", q)
+        or (
+            intent in ("grid", "line", "joint", "rank")
+            and previous.get("product")
+            and not dates
+            and not re.search("实况|历史|前一小时|过去|当前|现在|实时|本帧", q)
+        )
+    )
     if "报告" in q:
         intent = "report"
     elif re.search(r"措施|规程|建议|接地|避雷器", q):
@@ -305,10 +329,16 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         and not re.search("全域|联合|实况|落雷", q)
     ):
         intent = "adaptive_line"
-    elif re.search(
-        r"落雷概率|预测.*(?:次数|强度|电流)|(?:次数|强度|电流).*预测", q
-    ) and not re.search("实况|联合|风险", q):
+    elif (re.search("落雷概率", q) or (quantity and forecast_query)) and not re.search(
+        "实况|历史|联合|风险|研判|前一小时|过去", q
+    ):
         intent = "grid"
+    elif (
+        quantity
+        and re.search("实况|历史|前一小时|过去", q)
+        and not re.search("联合|结合|风险|研判|概率", q)
+    ):
+        intent = "lightning"
     elif "联合" in q or (
         re.search("落雷|实况", q)
         and (

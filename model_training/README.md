@@ -1,5 +1,11 @@
 # 模型训练模块
 
+## #11 · 真实预测帧与线路风险
+
+[导出、分级及联调简报](results/line_risk_brief.md) · [线路风险敏感性分析](results/line_risk_sensitivity.md)
+
+使用 #10 的三个冻结模型，运行 `py -3.12 model_training/scripts/04_line_risk.py` 可在本机导出两个连续起报共 68 份预测。入口是根目录下的 `results/forecast_exports/index.json`。使用 `py -3.12 model_training/scripts/verify_issue11.py` 核对导出与同窗实况。真实帧、台账、权重和参数文件只保留在本地。环境设置及两个消费端的可选检查见简报。
+
 ## #10 第二阶段 · 固定版本终评
 
 [终评报告与复现命令](results/eval_report.md) · [逐头指标与分箱](results/metrics.json) · [推理版本及阈值清单](experiments/issue10/frozen/manifest.json) · [测试可靠性图](figures/calibration/test.png)

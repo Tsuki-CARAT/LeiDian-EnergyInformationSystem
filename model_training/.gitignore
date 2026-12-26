@@ -10,3 +10,5 @@ local_outputs/
 /results/*
 !/results/metrics.json
 !/results/eval_report.md
+!/results/line_risk_brief.md
+!/results/line_risk_sensitivity.md

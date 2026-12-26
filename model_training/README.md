@@ -4,6 +4,39 @@
 
 Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。
 
+## #25 高空报率优化与 #10 交接
+
+查看 [训练前预案](results/issue25/plan.md)、[验证报告](results/issue25/report.md)、[实验配置](results/issue25/config.json) 和 [候选索引](results/issue25/selected_models.json)。本轮保留 #9 的所有结果，按任务书 §4.1–4.7 和扩展要求第 4 条执行。未使用测试集选型或终评。
+
+### 从头复验
+
+先按下文构建 #6 的 `issue6_v2`，保留八个原始 CSV 供校验。使用 #9 相同的 Python 3.12、CUDA 版 PyTorch、NumPy 和 Matplotlib 环境。需要 `local_outputs/issue9_log_2026`、`issue9_log_2027` 下共六份权重和对应的配置、验证记录。缺失时先按下文 #9 命令用 `--prefix issue9` 重新训练，记录重训版本。先核对数据、掩码、训练均值与标准差、权重、68 组本地逐头结果和仓库中 #9 的阈值及汇总指标。任何一步报错先定位差异再继续。
+
+从仓库根目录按顺序执行。正式运行名为 `issue25`。示例使用新运行名和独立汇总目录，避免覆盖正式交接文件。环境或脚本变化时改用另一个新名称。下列 PYTHONPATH 仅适用于本机依赖目录。
+
+~~~powershell
+$env:PYTHONPATH = 'model_training/local_outputs/issue8_cuda;model_training/local_outputs/issue6_deps'
+$run = 'issue25_repeat'
+$out = "model_training/local_outputs/${run}_report"
+py -3.12 -m unittest discover -s model_training/tests
+py -3.12 model_training/scripts/verify_precision.py --baseline-only
+py -3.12 model_training/scripts/train_precision.py --run $run
+py -3.12 model_training/scripts/train_precision.py --run $run --combo
+py -3.12 model_training/scripts/score_precision.py --run $run
+py -3.12 model_training/scripts/issue25_summary.py --run $run --out $out
+py -3.12 model_training/scripts/verify_precision.py --run $run --out $out
+~~~
+
+- 单项先行，组合单独训练。三条产品线、两个种子，14 个候选配置各有 6 份记录。4/8/16/32 轮共享训练前缀，所以 84 份候选记录对应 66 条独立训练轨迹。另有 #9 和两个简单对照。实际早停、最佳轮、损失、更新次数与资源消耗见 [逐轮表](results/issue25/curves.tsv) 和 [运行记录](results/issue25/models.json)。#9 缺失的逐轮资源字段保留 NA。
+- 本地结果按 `model_training/local_outputs/<run>/<case>/<product>_<seed>/` 分开。正式训练产物为 `model.pt`、`run.json`，统一评分读取或生成 `validation.json`。中断后以相同命令恢复，已完成的权重和评估记录需通过校验。哈希基于文件字节，换行方式、依赖和 GPU 差异都应记录。配置文件由汇总脚本导出，固定参数实现见 `train_precision.py`。
+- 汇总脚本先校验 99 个阈值的决策和配对约束，再重载 种子 2026的三个候选。独立复验用排序法重算 68 个基线头和 34 个交接头的两套阈值与混淆矩阵。只需重绘仓库报告可执行 `py -3.12 model_training/scripts/issue25_report.py`，无需 GPU、原始数据或权重。
+
+### 给 #10 的使用约定
+
+读取 #25 索引中每条产品线的 `weights`（相对于 `model_training/`），先对照 SHA-256。用 `train_precision.Forecast(len(windows), variant)` 加载对应 state_dict，保持 `eval()`。列序见 `source.columns`，按索引先变换、再标准化，最后对每个快照的 `mask_indices` 置零。输入为批量 × 历史快照 × 25 × 65 × 71。参考 `score_precision.predict` 的批量和 sigmoid 顺序。气象组消融保留全部输入列与海陆代理，多尺度版本额外含空间分支。
+
+`validation_only` 中的最大 CSI 和匹配 POD 阈值仅用于验证比较。#10 需另行校准、冻结最终阈值，再统一终评。原始 CSV、特征、权重及逐帧输出仅保存在本地。
+
 ## #9 GPU 对照实验
 
 查看 [实验预案](results/experiment_plan.md)、[消融报告](results/ablation.md) 和 [复现 Notebook](notebooks/02_predict_eval.ipynb)。选定的权重和暂用验证阈值见 [候选索引](results/selected_models.json)。测试集仍封存。

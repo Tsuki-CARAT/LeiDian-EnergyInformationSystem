@@ -17,7 +17,7 @@
 `realtime/observations.py` 读取 `LIGHTNING_DATA_DIR/lightning_points_202606.csv`，按 15 分钟事件时间输出独立的历史观测 SSE。它保留事件时间、格点、`current_ka`、`stroke_type` 和 `in_grid`，不把观测事件和预测概率帧混为一个数据对象。
 
 ```powershell
-$env:LIGHTNING_DATA_DIR = '..\02_原始数据'
+$env:LIGHTNING_DATA_DIR = '02_原始数据'
 python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765
 ```
 

@@ -1,5 +1,31 @@
 # 模型训练模块
 
+## #7 · 列式查询、数据审计与微批对账
+
+[数据审计](results/data_audit.md) · [EDA 笔记本](notebooks/01_eda.ipynb) · [性能与压测](results/bigdata_perf.md) · [质量门](results/data_quality.json) · [血缘与 SQL](results/lineage.md)
+
+在仓库根目录使用安装了 requirements.txt 的项目环境，执行 `python model_training/scripts/etl_parquet_duckdb.py`。程序复用 #6 的输入包，独立核验后在 `model_training/local_outputs/issue7` 建立 DuckDB 和八表 Parquet。可用 `--day 2026-06-15` 单独回放指定分区。压力测试数据只在临时库使用，模型权重和真实预测帧不参与。课程官方校验包未提供，当前质量门结果仅适用于 CSV v2 自建清单。
+
+## #11 · 真实预测帧与线路风险
+
+[导出、分级及联调简报](results/line_risk_brief.md) · [线路风险敏感性分析](results/line_risk_sensitivity.md)
+
+使用 #10 的三个冻结模型，运行 `py -3.12 model_training/scripts/04_line_risk.py` 可在本机导出两个连续起报共 68 份预测。入口是根目录下的 `results/forecast_exports/index.json`。使用 `py -3.12 model_training/scripts/verify_issue11.py` 核对导出与同窗实况。真实帧、台账、权重和参数文件只保留在本地。环境设置及两个消费端的可选检查见简报。
+
+## #10 第二阶段 · 固定版本终评
+
+[终评报告与复现命令](results/eval_report.md) · [逐头指标与分箱](results/metrics.json) · [推理版本及阈值清单](experiments/issue10/frozen/manifest.json) · [测试可靠性图](figures/calibration/test.png)
+
+三条线均已在冻结后终评。下文的测试集封存说明描述各阶段当时的状态。后续 #11 应使用清单中每条线的 `version`、`method` 和对应头的阈值，在本机通过 `issue10_freeze.load_lock()` 校验并读取参数。1h×24 和 3h×8 使用 Platt，1h&3h 使用保序回归。不能用测试成绩重新选模型或调整阈值。
+
+## 降低空报的训练复验
+
+[实验报告、逐头对照及复现步骤](experiments/far_reduction/README.md)比较 5 分钟活动变化、长历史和多模型组合。新方案仅作为验证候选，原 #10 第一阶段交接不变。
+
+## #10 第一阶段 · 三条线的验证集校准
+
+[验证报告与复现步骤](experiments/issue10/README.md)汇总 34 个头的原始概率、温度缩放、Platt 和保序回归。阶段索引保存在本地 `local_outputs/issue10_val_v1/validation_index.json`，仅供复核。测试集继续封存，原 #25 交接及 #28 候选保持不变。
+
 模型训练与验证见 [#8 基线报告及复现命令](results/baseline.md)。
 
 Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。

@@ -1,0 +1,130 @@
+"""Read the shared contract without adding fields to its payload or loading training code."""
+
+import json
+import math
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema.exceptions import SchemaError, ValidationError
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLE = "model_training/mock/probability_frame.mock.json"
+SCHEMA = "model_training/schemas/probability_frame.schema.json"
+TOWERS = "agent/demo_towers.json"
+LOCAL = timezone(timedelta(hours=8))
+STEP = timedelta(minutes=15)
+COUNT = 96
+MAX_CELL_ID = 4614
+DAY = datetime(2026, 6, 1, tzinfo=LOCAL)
+END = DAY + timedelta(days=1)
+LIMIT = "纯模拟历史回放，空间场复用共享样例。2 km 格点仅供教学，不能定位单塔或用于生产。"
+
+
+class ToolInputError(ValueError):
+    """A user-facing error with no internal details."""
+
+
+class DataError(RuntimeError):
+    """The local dataset does not satisfy this demo's assumptions."""
+
+
+def parse_time(value: str) -> datetime:
+    try:
+        if not isinstance(value, str) or ":" not in value or len(value.strip()) < 16:
+            raise ValueError()
+        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=LOCAL)
+        return dt.astimezone(LOCAL)
+    except (ValueError, OverflowError):
+        raise ToolInputError("时间格式无效，请提供日期和时分，例如 2026-06-01 08:00。") from None
+
+
+def align(dt: datetime) -> datetime:
+    return dt.replace(minute=dt.minute // 15 * 15, second=0, microsecond=0)
+
+
+def index_at(dt: datetime) -> int:
+    if not DAY <= dt < END:
+        raise ToolInputError("时间越界，当前模拟数据仅覆盖北京时间 2026-06-01 全天。")
+    return (dt - DAY) // STEP
+
+
+def utc(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        raise DataError(f"数据不可用，请检查 {path.name}。") from None
+
+
+class FrameProvider:
+    """A fixed mock day generated lazily, never represented as measured observations."""
+
+    def __init__(self, root: Path = ROOT):
+        source = read_json(root / SAMPLE)
+        schema = read_json(root / SCHEMA)
+        towers = read_json(root / TOWERS)
+        try:
+            Draft202012Validator.check_schema(schema)
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(source)
+            dt = parse_time(source["frame_time"])
+            if not source["is_mock"] or source["product"] != "1h_24" or align(dt) != dt:
+                raise ValueError()
+            self.original_index = index_at(dt)
+            if source["grid"]["coordinate_origin"] != "bottom_left_zero_based":
+                raise ValueError()
+            for point in source["lightning_points"]:
+                if point["cell_id"] != point["row"] * 71 + point["col"]:
+                    raise ValueError()
+                if not dt <= parse_time(point["event_time"]) < dt + STEP:
+                    raise ValueError()
+            if not all(math.isfinite(v) for row in source["probability_grid"] for v in row):
+                raise ValueError()
+            self.lines = {line["line_id"]: line for line in towers["lines"]}
+            if not towers["is_mock"] or not self.lines or len(self.lines) != len(towers["lines"]):
+                raise ValueError()
+            for line in self.lines.values():
+                if not line["cells"] or any(
+                    type(c) is not int or not 0 <= c <= MAX_CELL_ID for c in line["cells"]
+                ):
+                    raise ValueError()
+                if line["voltage_kv"] != 10 or not 0 <= line["historical_fault_count"]:
+                    raise ValueError()
+        except (ValidationError, SchemaError, KeyError, ValueError, TypeError, IndexError):
+            raise DataError("数据不可用，模拟帧、时间、格点或线路配置不符合共享规范。") from None
+        self._source = source
+        self.product = source["product"]
+        self.version = source["schema_version"]
+        self.probs = tuple(v for row in source["probability_grid"] for v in row)
+
+    def line(self, line_id: str):
+        if line_id not in self.lines:
+            raise ToolInputError("未知线路，请使用已注册的模拟线路，如 MOCK-LINE-001。")
+        return self.lines[line_id]
+
+    def points(self, index: int) -> list[dict]:
+        if not 0 <= index < COUNT:
+            raise ToolInputError("回放帧序号应在 0 到 95 之间。")
+        shift = (index - self.original_index) * STEP
+        return [
+            dict(p, event_time=utc(parse_time(p["event_time"]) + shift))
+            for p in self._source["lightning_points"]
+        ]
+
+    def frame(self, index: int) -> dict:
+        points = self.points(index)
+        result = deepcopy(self._source)
+        result.update(frame_time=utc(DAY + index * STEP), lightning_points=points)
+        return result
+
+
+@lru_cache(maxsize=1)
+def provider() -> FrameProvider:
+    return FrameProvider()

@@ -112,6 +112,31 @@ def predict_split(model: SGDClassifier, scaler: StandardScaler, features: np.nda
     return np.concatenate(all_y), np.concatenate(all_p)
 
 
+def evaluate_frozen(out, features, archive, manifest, ranges):
+    """Explicit terminal evaluation of trusted local SGD artifacts, never refit."""
+    saved = json.loads((out / "training_manifest.json").read_text(encoding="utf8"))
+    if saved.get("smoke") or len(saved["heads"]) != 34:
+        raise ValueError("试跑或不完整的模型不能终评")
+    for key in ("features_sha256", "labels_sha256", "feature_names"):
+        if saved[key] != manifest[key]:
+            raise ValueError("终评输入版本不匹配")
+    results = {}
+    for product, (key, count) in PRODUCT_ARRAYS.items():
+        packed = archive[key]
+        for h in range(count):
+            name = f"{product}/head_{h+1:02d}"
+            record = saved["heads"][name]
+            path = out / record["model_file"]
+            if digest(path) != record["sha256"]:
+                raise ValueError("终评权重校验失败")
+            obj = joblib.load(path)
+            y, p = predict_split(obj["model"], obj["scaler"], features, packed,
+                                 h, *ranges["test"])
+            results[name] = binary_metrics(y, p, obj["threshold"])
+    with (out / "final_test.json").open("x", encoding="utf8") as stream:
+        json.dump(results, stream, indent=2)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features-npy", required=True, help="local NPY, shape (2784,65,71,F) or (2784,4615,F)")
@@ -121,6 +146,9 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch-frames", type=int, default=8)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--smoke", action="store_true", help="仅双头小样本训练验证")
+    mode.add_argument("--final-test", action="store_true", help="仅重载可信本地冻结权重并执行终评")
     args = parser.parse_args()
     feature_names = [item.strip() for item in args.feature_names.split(",") if item.strip()]
     if not feature_names or args.epochs < 1 or args.batch_frames < 1:
@@ -133,9 +161,15 @@ def main() -> int:
         parser.error(f"feature tensor shape must be (>=2784,4615,{len(feature_names)}), got {features.shape}")
     archive = np.load(label_path, allow_pickle=False)
     ranges = training_ranges()
+    if args.smoke:
+        ranges = {name: (start, min(stop, start + 32))
+                  for name, (start, stop) in ranges.items() if name != "test"}
     out = Path(args.output_dir)
+    if not args.final_test and out.exists() and any(out.iterdir()):
+        parser.error("请指定新的训练目录，避免覆盖已冻结的权重")
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
+        "smoke": args.smoke,
         "algorithm": "independent SGDClassifier(loss=log_loss) per target head",
         "class_imbalance": "training-derived inverse-frequency sample weights per head",
         "seed": args.seed,
@@ -159,7 +193,12 @@ def main() -> int:
         "heads": {},
     }
     try:
+        if args.final_test:
+            evaluate_frozen(out, features, archive, manifest, ranges)
+            return 0
         for product, (array_name, head_count) in PRODUCT_ARRAYS.items():
+            if args.smoke and product != "1h_3h":
+                continue
             packed = archive[array_name]
             expected_shape = (head_count, VALID_STARTS, (CELL_COUNT + 7) // 8)
             if packed.shape != expected_shape:
@@ -199,17 +238,20 @@ def main() -> int:
                 val_start, val_end = ranges["validation"]
                 val_y, val_p = predict_split(model, scaler, features, packed, head, val_start, val_end, args.batch_frames)
                 threshold, val_metrics = choose_validation_threshold(val_y, val_p)
-                test_start, test_end = ranges["test"]
-                test_y, test_p = predict_split(model, scaler, features, packed, head, test_start, test_end, args.batch_frames)
-                test_metrics = binary_metrics(test_y, test_p, threshold)
                 model_path = out / f"{product}_head_{head + 1:02d}.joblib"
                 joblib.dump({"scaler": scaler, "model": model, "feature_names": feature_names, "threshold": threshold}, model_path)
+                restored = joblib.load(model_path)
+                x0 = normalize_features(features[val_start:val_start+1], restored["scaler"])
+                replay = restored["model"].predict_proba(x0)[:, 1]
+                if not np.allclose(replay, val_p[:CELL_COUNT], atol=1e-7):
+                    raise ValueError("重载推理不一致")
                 manifest["heads"][f"{product}/head_{head + 1:02d}"] = {
                     "train_positive_rate": positive_count / total_count,
                     "class_weights": {"negative": negative_weight, "positive": positive_weight},
                     "validation": val_metrics,
                     "threshold": threshold,
-                    "test": test_metrics,
+                    "sha256": digest(model_path),
+                    "reload_verified": True,
                     "model_file": model_path.name,
                 }
         manifest_path = out / "training_manifest.json"

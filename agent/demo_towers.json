@@ -1,0 +1,37 @@
+{
+  "description": "纯合成杆塔映射，仅用于演示 M4 聚合公式和工具联调，不是共享帧中的线路风险表。",
+  "is_mock": true,
+  "lines": [
+    {
+      "line_id": "MOCK-LINE-001",
+      "cells": [
+        2307,
+        2307,
+        2308
+      ],
+      "voltage_kv": 10,
+      "historical_fault_count": 0
+    },
+    {
+      "line_id": "MOCK-LINE-002",
+      "cells": [
+        2236,
+        2237,
+        2306,
+        2307
+      ],
+      "voltage_kv": 10,
+      "historical_fault_count": 4
+    },
+    {
+      "line_id": "MOCK-LINE-003",
+      "cells": [
+        0,
+        71,
+        72
+      ],
+      "voltage_kv": 10,
+      "historical_fault_count": 1
+    }
+  ]
+}

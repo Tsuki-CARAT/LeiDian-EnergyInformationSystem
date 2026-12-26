@@ -119,7 +119,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:195px;font-size:15px;
 nav button{padding-inline:22px}
 .symbol-key{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;color:#c4def3;font-size:15px;line-height:1.55}
 .symbol-key span{display:inline-flex;align-items:center;gap:7px}
-.symbol-key i{display:inline-block;width:11px;height:11px;border:2px solid white;border-radius:50%}
-.symbol-key .line-cell{border-radius:1px;width:10px;height:10px}
-.symbol-key .exposed{border-color:#ff6479}
-.symbol-key .strike{background:#f1903b}
+.symbol-key i{display:inline-block;flex:none}
+.symbol-key .line-cell{width:22px;border-top:3px solid white}
+.symbol-key .exposed{width:22px;border-top:3px dashed #ff5365}
+.symbol-key .tile{width:10px;height:10px;background:#ffdc77}
+.symbol-key .strike{width:14px;height:20px;background:#ffd463;clip-path:polygon(65% 0,0 55%,42% 55%,28% 100%,100% 40%,58% 40%,78% 0)}

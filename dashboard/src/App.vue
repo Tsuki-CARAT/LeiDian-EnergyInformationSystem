@@ -9,6 +9,7 @@ fit()
 window.addEventListener('resize',fit)
 const example=ref(false),product=ref<Product>('1h_24'),head=ref(0),index=ref(0)
 const line=ref(''),cell=ref<number|null>(null),playing=ref(false),speed=ref(1)
+const grouped=ref(true)
 const layers=ref([true,true,true,true,true])
 const threshold=ref(.35),sigma=ref(1.2),opacity=ref(.9)
 const windows=computed(()=>{
@@ -104,15 +105,19 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
    <button v-for="l in frame.lines" :key="l.line_id" class="risk" :class="{chosen:l===selected}" @click="select(l.cells[0]??null,l.line_id);layers[2]=true">
     <b>{{l.line_id}}</b><span :style="{color:colors[l.risk_level]}">●</span><i><u :style="{width:pct(l.risk_score),background:colors[l.risk_level]}"/></i>{{pct(l.risk_score)}}
    </button>
-   <div v-if="selected" class="hint"><h3>{{selected.line_id}}　{{pct(selected.risk_score)}}</h3><p>{{example?'样例缺少杆塔位置，无法定位走廊。':'沿线模拟格点平均概率 · 红圈表示概率 ≥ 35% 的模拟杆塔格。'}}</p></div>
+   <div v-if="selected" class="hint"><h3>{{selected.line_id}}　{{pct(selected.risk_score)}}</h3><p>{{example?'样例缺少杆塔位置，无法定位走廊。':'沿线模拟格点平均概率 · 红色虚线表示概率 ≥ 35% 的模拟杆塔格。'}}</p></div>
   </aside>
   <article class="box map">
-   <CourseMap :frame="frame" :line="selected?.line_id||''" :cell="cell" :threshold="threshold" :sigma="sigma" :opacity="opacity" :layers="layers" @select="select"/>
-   <div class="key">0%<i/>100%</div><small v-if="layers[4]">橙点 · 本帧模拟落雷</small>
+   <CourseMap :grouped="grouped" :frame="frame" :line="selected?.line_id||''" :cell="cell" :threshold="threshold" :sigma="sigma" :opacity="opacity" :layers="layers" @select="select"/>
+   <div class="key">0%<i/>100%</div><small v-if="layers[4]">{{grouped?'点击闪电查看区内落雷最多的格点':'金色方格越大，落雷越多'}}</small>
   </article>
   <aside class="box settings">
    <h2>显示参数</h2>
-   <div class="toggles"><label v-for="(v,i) in ['预测热力','线路走向','重点线路','风险塔格','落雷点']" :key="v"><input type="checkbox" v-model="layers[i]" :disabled="example&&i>0&&i<4"/> {{v}}</label></div>
+   <div class="toggles"><label v-for="(v,i) in ['预测热力','线路走向','重点线路','风险塔格','模拟落雷']" :key="v"><input type="checkbox" v-model="layers[i]" :disabled="example&&i>0&&i<4"/> {{v}}</label></div>
+   <div class="switch" v-if="layers[4]" aria-label="落雷显示方式">
+    <button :aria-pressed="grouped" @click="grouped=true">分区次数</button>
+    <button :aria-pressed="!grouped" @click="grouped=false">逐格查看</button>
+   </div>
    <div class="symbol-key" aria-label="地图图例">
     <span v-if="layers[4]"><i class="strike"/>橙点 · 模拟落雷</span>
     <span v-if="!example&&layers[2]"><i class="line-cell"/>白方块 · 重点线路格</span>
@@ -123,7 +128,7 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
    <label class="slider">图像平滑<input type="range" min="0" max="3" step=".1" v-model.number="sigma"/>{{sigma.toFixed(1)}}</label>
    <h2>网格详情</h2>
    <p v-if="cell!==null">格点 {{cell}} · 行 {{Math.floor(cell/71)}} · 列 {{cell%71}}<br/>原始概率 {{pct(frame.probability[cell])}}<br/>落雷时间 {{frame.points.filter(p=>p[0]===cell).map(p=>p[2]).join('、')||'无记录'}}</p>
-   <p v-else>点击地图、落雷点或线路查看对应格点。</p>
+   <p v-else>点击地图、闪电或线路查看对应格点。</p>
    <div class="hint"><h3>预测校验 · 待接入</h3><p>当前帧缺少目标时段标签、次数与电流预测。暂不计算命中、空报、漏报。</p><p>当前接口未提供落雷电流及极性。显示参数只影响绘图和热点计数。</p></div>
   </aside>
  </div>

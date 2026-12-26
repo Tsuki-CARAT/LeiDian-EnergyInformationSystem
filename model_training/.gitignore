@@ -6,3 +6,7 @@ local_outputs/
 *.npy
 *.parquet
 *.joblib
+!/results/
+/results/*
+!/results/metrics.json
+!/results/eval_report.md

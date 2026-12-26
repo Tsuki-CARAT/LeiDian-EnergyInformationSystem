@@ -1,5 +1,11 @@
 # 模型训练模块
 
+## #10 第二阶段 · 固定版本终评
+
+[终评报告与复现命令](results/eval_report.md) · [逐头指标与分箱](results/metrics.json) · [推理版本及阈值清单](experiments/issue10/frozen/manifest.json) · [测试可靠性图](figures/calibration/test.png)
+
+三条线均已在冻结后终评。下文的测试集封存说明描述各阶段当时的状态。后续 #11 应使用清单中每条线的 `version`、`method` 和对应头的阈值，在本机通过 `issue10_freeze.load_lock()` 校验并读取参数。1h×24 和 3h×8 使用 Platt，1h&3h 使用保序回归。不能用测试成绩重新选模型或调整阈值。
+
 ## 降低空报的训练复验
 
 [实验报告、逐头对照及复现步骤](experiments/far_reduction/README.md)比较 5 分钟活动变化、长历史和多模型组合。新方案仅作为验证候选，原 #10 第一阶段交接不变。

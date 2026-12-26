@@ -1,0 +1,98 @@
+<script setup lang="ts">
+import {computed,ref,onBeforeUnmount,watch} from 'vue'
+import {clock,colors,countAt,demo,pct,products,shared,type Product} from './course'
+import CourseMap from './components/CourseMap.vue'
+const scale=ref(1)
+function fit(){scale.value=Math.min(innerWidth/1920,innerHeight/1080)}
+fit()
+window.addEventListener('resize',fit)
+const example=ref(false),product=ref<Product>('1h_24'),head=ref(0),index=ref(0)
+const line=ref(''),cell=ref<number|null>(null),playing=ref(false),speed=ref(1)
+const layers=ref([true,true,true,true,true])
+const threshold=ref(.35),sigma=ref(1.2),opacity=ref(.9)
+const windows=computed(()=>{
+ if(product.value==='1h_3h')return ['0–1 小时','0–3 小时']
+ const h=product.value==='1h_24'?1:3
+ return Array.from({length:24/h},(_,i)=>i*h+'–'+(i+1)*h+' 小时')
+})
+const result=computed(()=>{
+ try{return {frame:example.value?shared():demo(product.value,index.value,head.value)}}
+ catch(e){return {error:e instanceof Error?e.message:'数据不可用'}}
+})
+const frame=computed(()=>result.value.frame)
+const selected=computed(()=>frame.value?.lines.find(l=>l.line_id===line.value)??frame.value?.lines[0])
+const stats=computed(()=>{
+ const f=frame.value!
+ return [['概率峰值',pct(Math.max(...f.probability))],['热点格',f.probability.filter(v=>v>=threshold.value).length],['高风险线路',f.lines.filter(l=>l.risk_level==='红').length],['本帧落雷',f.points.length+' 次'],['活跃格',new Set(f.points.map(p=>p[0])).size]]
+})
+const levels=computed(()=>['红','黄','蓝','未知'].map((k,i)=>({label:['高','中','低','未知'][i],color:colors[k],n:frame.value?.lines.filter(l=>l.risk_level===k).length||0})))
+function select(id:number|null,l:string){cell.value=id;if(l)line.value=l}
+function source(s:boolean){
+ example.value=s;index.value=0;line.value='';cell.value=null;playing.value=false;product.value='1h_24';head.value=0
+}
+function step(n:number){index.value=(index.value+n+96)%96}
+let timer:number|undefined
+watch([playing,speed],()=>{
+ clearInterval(timer)
+ if(playing.value)timer=window.setInterval(()=>step(1),900/speed.value)
+})
+onBeforeUnmount(()=>{clearInterval(timer);window.removeEventListener('resize',fit)})
+</script>
+<template>
+<main :style="{transform:'translate(-50%,-50%) scale('+scale+')'}">
+<header>
+ <div class="brand"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="63 9"/><path fill="currentColor" d="M31 5 11 30H24L20 47 42 21H29Z"/></svg>雷电风险态势大屏</div>
+ <nav><button :aria-pressed="!example" @click="source(false)">动态演示</button><button :aria-pressed="example" @click="source(true)">团队样例</button></nav>
+ <span class="badge" v-if="frame?.mock">MOCK · 模拟数据</span>
+</header>
+<section v-if="frame" class="monitor">
+ <div class="tools top">
+  起报 <strong>{{frame.time}}</strong>
+  <select v-model="product" aria-label="产品线" :disabled="example" @change="head=0"><option v-for="(v,k) in products" :key="k" :value="k">{{v}}</option></select>
+  <select v-if="!example" v-model="head" aria-label="时段"><option v-for="(v,i) in windows" :value="i" :key="v">{{v}}</option></select>
+  <p v-else>原始样例仅一帧，未提供预测头</p>
+  <p class="push">65 × 71　·　2 km 网格　·　每帧 15 分钟</p>
+ </div>
+ <div class="stats box"><div v-for="[key,val] in stats" :key="key">{{key}} <strong>{{val}}</strong></div></div>
+ <div class="workspace">
+  <aside class="box list">
+   <h2>线路风险等级分布</h2>
+   <div v-for="g in levels" :key="g.label" class="bars"><span :style="{color:g.color}">{{g.label}}</span><i><u :style="{width:pct(g.n/Math.max(1,frame.lines.length)),background:g.color}"/></i>{{g.n}} 条</div>
+   <h2>重点线路排序</h2>
+   <button v-for="l in frame.lines" :key="l.line_id" class="risk" :class="{chosen:l===selected}" @click="select(l.cells[0]??null,l.line_id);layers[2]=true">
+    <b>{{l.line_id}}</b><span :style="{color:colors[l.risk_level]}">●</span><i><u :style="{width:pct(l.risk_score),background:colors[l.risk_level]}"/></i>{{pct(l.risk_score)}}
+   </button>
+   <div v-if="selected" class="hint"><h3>{{selected.line_id}}　{{pct(selected.risk_score)}}</h3><p>{{example?'样例缺少杆塔位置，无法定位走廊。':'沿线模拟格点平均概率 · 红圈表示概率 ≥ 35% 的模拟杆塔格。'}}</p></div>
+  </aside>
+  <article class="box map">
+   <CourseMap :frame="frame" :line="selected?.line_id||''" :cell="cell" :threshold="threshold" :sigma="sigma" :opacity="opacity" :layers="layers" @select="select"/>
+   <div class="key">0%<i/>100%</div><small>橙点 · 本帧模拟落雷</small>
+  </article>
+  <aside class="box settings">
+   <h2>显示参数</h2>
+   <div class="toggles"><label v-for="(v,i) in ['预测热力','线路走向','重点线路','风险塔格','落雷点']" :key="v"><input type="checkbox" v-model="layers[i]" :disabled="example&&i>0&&i<4"/> {{v}}</label></div>
+   <label class="slider">显示阈值<input type="range" min=".05" max=".95" step=".05" v-model.number="threshold"/>{{pct(threshold)}}</label>
+   <label class="slider">热力浓度<input type="range" min="0" max="1" step=".05" v-model.number="opacity"/>{{pct(opacity)}}</label>
+   <label class="slider">图像平滑<input type="range" min="0" max="3" step=".1" v-model.number="sigma"/>{{sigma.toFixed(1)}}</label>
+   <h2>网格详情</h2>
+   <p v-if="cell!==null">格点 {{cell}} · 行 {{Math.floor(cell/71)}} · 列 {{cell%71}}<br/>原始概率 {{pct(frame.probability[cell])}}<br/>落雷时间 {{frame.points.filter(p=>p[0]===cell).map(p=>p[2]).join('、')||'无记录'}}</p>
+   <p v-else>点击地图、落雷点或线路查看对应格点。</p>
+   <div class="hint"><h3>预测校验 · 待接入</h3><p>当前帧缺少目标时段标签、次数与电流预测。暂不计算命中、空报、漏报。</p><p>当前接口未提供落雷电流及极性。显示参数只影响绘图和热点计数。</p></div>
+  </aside>
+ </div>
+ <footer class="box top">
+  <template v-if="!example">
+   <button @click="playing=false;step(-1)">◀ 上一帧</button><button class="primary" @click="playing=!playing">{{playing?'暂停':'▶ 播放'}}</button><button @click="playing=false;step(1)">下一帧 ▶</button>
+   <div class="timeline"><div><i v-for="i in 96" :class="{past:i-1<=index}" :style="{height:countAt(i-1)/30*100+'%'}" :key="i"/></div>
+    <input aria-label="起报帧" type="range" min="0" max="95" v-model.number="index" @input="playing=false"/>
+    <div><small v-for="i in [0,16,32,48,64,80,95]" :key="i">{{clock(i)}}</small></div>
+   </div>
+   <b>{{index+1}} / 96</b><select aria-label="播放速度" v-model="speed"><option v-for="v in [.5,1,2,4]" :key="v" :value="v">{{v}} 倍速</option></select>
+  </template>
+  <span v-else>Schema 1.0.0　·　model_training/mock/probability_frame.mock.json　·　单帧</span>
+ </footer>
+</section>
+<div v-else role="alert">数据不可用　{{result.error}}</div>
+<div class="foot">某地区电网 10 kV 线路脱敏样本（2026）　·　仅供教学联调，不能定位单塔</div>
+</main>
+</template>

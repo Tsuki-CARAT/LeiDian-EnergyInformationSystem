@@ -1,0 +1,58 @@
+import sample from '../../model_training/mock/probability_frame.mock.json'
+
+export const products={'1h_24':'1h×24','3h_8':'3h×8','1h_3h':'1h&3h'}
+export type Product=keyof typeof products
+export const colors:Record<string,string>={'红':'#ff6479','橙':'#ff9955','黄':'#ffdf6e','蓝':'#52b6ff','未知':'#9faabc'}
+export const pct=(v:number)=>(v*100).toFixed(1)+'%'
+export type Point=[number,number|null,string]
+export type Frame=ReturnType<typeof adapt>
+export const pad=(v:number)=>String(v).padStart(2,'0')
+export const clock=(i:number)=>pad(Math.floor(i/4))+':'+pad(i%4*15)
+const valid=(v:number)=>Number.isFinite(v)&&v>=0&&v<=1
+const level:Record<string,string>={high:'红',medium:'黄',low:'蓝',unknown:'未知'}
+export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
+ const grid=raw?.grid
+ if(raw?.schema_version!=='1.0.0'||grid?.rows!==65||grid.cols!==71||grid.resolution_km!==2||
+   grid.cell_id_formula!=='row * 71 + col'||grid.coordinate_origin!=='bottom_left_zero_based'||
+   !Object.hasOwn(products,raw.product)||typeof raw.is_mock!=='boolean')throw Error('帧版本、来源、产品线或网格方向无效')
+ if(!Number.isFinite(Date.parse(raw.frame_time))||! /T\d\d:(00|15|30|45):00(?:\.0+)?(?:Z|[+-]\d\d:\d\d)$/.test(raw.frame_time))throw Error('帧时间须按 15 分钟对齐')
+ if(raw.probability_grid?.length!==65||!raw.probability_grid.every(r=>r?.length===71&&r.every(valid)))throw Error('概率场须为 65×71，概率在 0 到 1 之间')
+ if(!Array.isArray(raw.lightning_points)||!Array.isArray(raw.line_risks))throw Error('缺少落雷点或线路风险字段')
+ const points=raw.lightning_points.map(({cell_id,row,col,event_time}):Point=>{
+  if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||row>=65||col<0||col>=71||row*71+col!==cell_id||!Number.isFinite(Date.parse(event_time)))throw Error('落雷时间或格点编号无效')
+  return [cell_id,null,event_time.slice(11,19)]
+ })
+ const lines=raw.line_risks.map(({line_id,risk_level,risk_probability})=>{
+  if(!line_id||!valid(risk_probability)||!Object.hasOwn(level,risk_level))throw Error('线路风险字段无效')
+  return {line_id,risk_level:level[risk_level],risk_score:risk_probability,cells:paths[line_id]||[]}
+ }).sort((a,b)=>b.risk_score-a.risk_score)
+ return {time:raw.frame_time,product:products[raw.product as Product],probability:raw.probability_grid.flat(),lines,points,mock:raw.is_mock}
+}
+export const shared=()=>adapt(sample)
+export const countAt=(i:number)=>Math.round(15+10*Math.sin(i*.24)+4*Math.cos(i*.47))
+export function demo(product:Product,i:number,head:number){
+ const start='2026-06-01T'+clock(i)
+ const phase=i/9+head*.48+Object.keys(products).indexOf(product)
+ const peaks=[[23+8*Math.cos(phase),39+7*Math.sin(phase),9,7],[46+9*Math.sin(phase),24,8,6],[35,55,5,4]]
+ const probability_grid=Array.from({length:65},(_,y)=>Array.from({length:71},(_,x)=>{
+   let p=.025
+   for(const [a,b,w,h] of peaks){
+    const u=(x-a+1.5*Math.sin(y/3))/w,v=(y-b+2*Math.sin(x/4+phase))/h
+    p+=.82*Math.exp(-.5*((u+v*.4)**2+v*v))
+   }
+   return Math.min(1,p)
+ }))
+ const paths:Record<string,number[]>={}
+ const line_risks=Array.from({length:8},(_,k)=>{
+  const line_id='DEMO-'+pad(k+1)
+  const cells=Array.from({length:11},(_,j)=>(15+(k*7)%32+j)*71+10+k*6+Math.round(3*Math.sin(j*.32+k)))
+  paths[line_id]=cells
+  const risk_probability=cells.reduce((s,c)=>s+probability_grid[Math.floor(c/71)][c%71],0)/cells.length
+  return {line_id,risk_probability,risk_level:risk_probability>=.5?'high':risk_probability>=.2?'medium':'low'}
+ })
+ const lightning_points=Array.from({length:countAt(i)},(_,j)=>{
+   const row=11+(j*17+i*3)%43,col=12+(j*j*3+7*i)%45
+   return {row,col,cell_id:row*71+col,event_time:start+':'+pad(j)+'Z'}
+ })
+ return adapt({...sample,product,frame_time:start+':00Z',probability_grid,line_risks,lightning_points,is_mock:true},paths)
+}

@@ -234,13 +234,41 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
             [("get_data_capabilities", {})],
             refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。",
         )
+    unmatched = re.search(
+        r"未来\s*(?:3[.．]5\s*(?:小时|h)|三(?:点五小时|个?半小时)|3个?半小时)", q, re.I
+    )
+    if unmatched and not local:
+        return Plan(
+            {},
+            [("get_data_capabilities", {})],
+            refuse="已核对模拟能力。未来 3.5 小时没有对应预测头。是否改问双头产品第 2 头的累计 3 小时风险？",
+        )
+    if unmatched:
+        # Preserve requested slots but never inherit a head for the unmatched AQ1 horizon.
+        cleaned = q[: unmatched.start()] + " " + q[unmatched.end() :]
+        plan = make_plan(
+            cleaned,
+            {k: v for k, v in previous.items() if k not in ("head", "product")},
+            current_frame,
+        )
+        context = {
+            k: v for k, v in plan.context.items() if k in ("line_id", "time", "cell_id", "intent")
+        }
+        return Plan(
+            context,
+            [],
+            "未来 3.5 小时没有对应预测头，不能用 3 小时替代。请确认产品和预测头，例如双头第 2 头为累计 3 小时。",
+        )
     if OUTSIDE.search(q):
         return Plan(
             {},
             [("get_data_capabilities", {})],
             refuse="已核对能力边界。当前无法提供此类判断。可改问“指定时段内全域落雷多少次？”",
         )
-    if re.search(r"能力|数据范围|能做什么|支持什么", q):
+    if re.search(
+        r"能力|数据范围|能做什么|支持什么|(?:哪些|可用|支持).{0,5}(?:产品|预测头|起报)|(?:产品|预测头|起报).{0,5}(?:可用|有哪些|范围)",
+        q,
+    ):
         return Plan({}, [("get_data_capabilities", {})])
     try:
         dates = parse_times(PRODUCT.sub("，", q))
@@ -277,6 +305,10 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         and not re.search("全域|联合|实况|落雷", q)
     ):
         intent = "adaptive_line"
+    elif re.search(
+        r"落雷概率|预测.*(?:次数|强度|电流)|(?:次数|强度|电流).*预测", q
+    ) and not re.search("实况|联合|风险", q):
+        intent = "grid"
     elif "联合" in q or (
         re.search("落雷|实况", q)
         and (
@@ -375,6 +407,15 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan(context, [], "请补充起报时刻，例如 2026-06-01 08:00（北京时间）。")
     if product and head is None:
         return Plan(context, [], "请选择该产品的预测头，例如第 1 头。")
+    if local and not product and intent in ("grid", "line", "rank", "joint", "adaptive_line"):
+        from agent.local_forecasts import root
+
+        if root() is not None:
+            return Plan(
+                context,
+                [],
+                "请明确预测产品和预测头，例如 1h_24 第 1 头、3h_8 第 1 头或双头第 2 头。",
+            )
     if intent == "grid":
         steps = [
             (

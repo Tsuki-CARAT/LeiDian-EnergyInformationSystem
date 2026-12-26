@@ -94,11 +94,11 @@ async function configure(){
       el("play").disabled=false;
       if(params.get("live")==="1")play();
     }else if(mode==="local"){
-      el("tag").textContent="本地历史观测 · "+label;
-      el("panel-title").textContent="历史查询";
+      el("tag").textContent="本地数据 · "+label;
+      el("panel-title").textContent="历史与预测查询";
       el("status").textContent="北京时间 · 15 分钟分帧";
       for(const id of ["time","date","progress","play","speed"])el(id).hidden=true;
-      el("boundary").textContent="仅查询历史观测。预测、报告和实时推送尚未接入。";
+      el("boundary").textContent="预测以已核验的本地导出为准。正式报告和历史推送暂不可用。";
       el("speed").disabled=true;
       const query="查询 2026-06-15 11:45 至 12:45 全域实况落雷，并统计 FDR-05 走廊落雷";
       el("messages").textContent="先查全域落雷，再问“那 FDR-05 呢？”以复用同一时段。";
@@ -112,6 +112,23 @@ async function configure(){
       for(const [label,q] of [["AQ3 · 全域与走廊",query],["查询全域落雷","2026-06-15 11:45 至 12:45 全域落雷"],["切换走廊","那 FDR-05 呢？"],["查看可用数据","数据范围"]]){
         const btn=document.createElement("button");btn.textContent=label;btn.onclick=()=>ask(q);examples.append(btn);
       }
+      const caps=await fetch("/api/capabilities",{cache:"no-store"}).then(r=>r.json());
+      const ranges=caps.data?.forecast_ranges||[];
+      const seen=new Set();
+      for(const range of ranges){
+        if(seen.has(range.product))continue;
+        seen.add(range.product);
+        const target=range.start+" "+range.product+" 第 "+range.head+" 头";
+        const btn=document.createElement("button");
+        btn.textContent=range.product+" · 第 "+range.head+" 头 · 线路排行";
+        btn.onclick=()=>ask(target+" 线路排行");examples.append(btn);
+        if(seen.size===1 && caps.data.line_ids.length){
+          steps[0].dataset.q=caps.data.line_ids[0]+" 风险怎么样？";
+          steps[1].dataset.q=target+"，结合前一小时实况研判。";
+          steps[2].dataset.q="那 "+(caps.data.line_ids[1]||caps.data.line_ids[0])+" 呢？";
+        }
+      }
+      if(!ranges.length)el("boundary").textContent=caps.error||caps.data?.forecast_errors?.[0]||"当前只有历史观测，暂无已核验的预测帧。";
     }else throw Error();
   }catch{el("tag").textContent="数据源不可用，请检查配置"}
 }
@@ -129,7 +146,7 @@ async function ask(message){
     const data=await res.json();
     if(!res.ok){append("answer",data.error||"服务暂不可用");return}
     context=data.context;append("answer",data.answer);
-    el("tag").textContent=(data.is_mock?"模拟数据":"本地历史观测")+" · "+data.mode;
+    el("tag").textContent=(data.is_mock?"模拟数据":"本地数据")+" · "+data.mode;
     if(data.planner==="openai")append("sub","模型请求 "+data.model_attempts+" 次，收到 "+data.model_responses+" 次响应"+(data.rendering==="discarded_draft"?"。已丢弃未通过引用核验的模型文本。":"。"));
     const outcomes={answered:"已答复",partial:"证据不全",limit:"达到上限",clarify:"等待补充",refused:"超出能力",error:"停止执行"};
     const decisions={continue:"继续",finish:"完成",partial:"降级",stop:"停止",clarify:"追问"};

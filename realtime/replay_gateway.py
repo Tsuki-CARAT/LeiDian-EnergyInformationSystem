@@ -6,12 +6,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
+from agent import local_forecasts
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
 from agent.forecast import Product
 from agent.openai_planner import configured_planner
@@ -62,6 +63,13 @@ def schemas():
 @app.get("/api/capabilities")
 def capabilities():
     return execute_tool("get_data_capabilities", {})
+
+
+@app.get("/api/forecast")
+def forecast_frame(response: Response, time: str, product: Product, head: int = Query(ge=1, le=24)):
+    """One verified local field. Never expose legacy risk_probability as an M4 score."""
+    response.headers["Cache-Control"] = "no-store"
+    return local_forecasts.dashboard(time, {"product": product, "head": head})
 
 
 class Context(BaseModel):

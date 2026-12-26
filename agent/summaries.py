@@ -8,6 +8,14 @@ MEASURE_QUERIES = (("红", "避雷器"), ("橙", "接地"), ("黄", "巡视"))
 
 
 def forecast_note(meta):
+    if meta.get("is_mock") is False:
+        stage = "验证预览" if meta["stage"] == "validation" else "冻结版本"
+        return (
+            f"{stage} · {meta['product']} 第 {meta['head']} 头（{meta['window_kind']}），"
+            f"北京时间有效窗口 [{meta['valid_start']}, {meta['valid_end']})。"
+            f"模型 {meta['model_version']}，校准 {meta['calibration_version']}（{meta['calibration_source']}），"
+            f"模型阈值 {meta['threshold']}（{meta['threshold_source']}）。"
+        )
     if meta.get("head") is None:
         return PRODUCT_NOTE
     return (
@@ -23,9 +31,21 @@ def caveats(name, data):
         if data["is_mock"]:
             notes.append("样例没有雷电流，强度及极性不可用。")
     elif name == "query_grid_probability":
-        notes.extend([forecast_note(data), "阈值仅供演示。"])
+        notes.extend(
+            [
+                forecast_note(data),
+                "阈值仅供演示。" if data["is_mock"] else "走廊按格点去重，查询阈值仅影响格点计数。",
+            ]
+        )
     elif name in {"assess_line_risk", "rank_risk_lines"}:
-        notes.extend([RISK_NOTE, forecast_note(data)])
+        notes.extend(
+            [
+                RISK_NOTE
+                if data["is_mock"]
+                else "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+                forecast_note(data),
+            ]
+        )
     elif name == "build_report":
         notes.extend([forecast_note(data), RISK_NOTE])
     elif name == "search_measures":
@@ -33,14 +53,17 @@ def caveats(name, data):
     elif name == "get_data_capabilities":
         if data["is_mock"]:
             notes.extend([PRODUCT_NOTE, "显式选择产品和预测头时仅使用独立合成测试场。"])
+        elif data["forecast_ranges"]:
+            notes.append("预测按产品、预测头和起报范围提供，区间左闭右开。")
         else:
             notes.append("当前仅接入历史观测，未接入预测和风险表。")
+        notes.extend(data["forecast_errors"])
     return notes
 
 
 def verdict(row):
     return (
-        f"{row['line_id']} 模拟走廊风险{row['risk_level']}色，风险分 {row['risk_score']:.4f}，"
+        f"{row['line_id']} {'模拟' if row.get('is_mock', True) else ''}走廊风险{row['risk_level']}色，风险分 {row['risk_score']:.4f}，"
         f"暴露杆塔 {row['exposed_towers']}/{row['tower_count']} 基。"
     )
 
@@ -67,6 +90,21 @@ def lightning(data):
 def grid(data):
     cell = data["cell_id"]
     scope = data["line_id"] or (f"格点 {cell}" if cell is not None else "全域")
+    if not data["is_mock"]:
+        parts = []
+        for label, key in (("次数", "count"), ("最大绝对电流强度", "intensity")):
+            value = data[key]
+            parts.append(
+                f"{label}预测不可用。"
+                if value is None
+                else f"有落雷条件下的{label}预测，格均 {value['mean']:.4g} {value['unit']}，最大 {value['maximum']:.4g} {value['unit']}。"
+            )
+        return (
+            f"{data['frame_time']} {scope}未平滑概率均值 {data['prob_mean']:.4%}，"
+            f"最大 {data['prob_max']:.2%}（格点 {data['top_cells'][0]['cell_id']}），"
+            f"概率 ≥ {data['query_threshold']} 的格点 {data['cells_ge_threshold']} 个，"
+            f"≥ 0.35 的格点 {data['cells_ge_expose']} 个。" + "".join(parts)
+        )
     return (
         f"{data['frame_time']} {scope}模拟概率均值 {data['prob_mean']:.4%}，"
         f"最大 {data['prob_max']:.2%}（格点 {data['top_cells'][0]['cell_id']}）。"
@@ -85,9 +123,13 @@ def ranking(data):
 def capabilities(data):
     start = parse_time(data["time"]["start"])
     end = parse_time(data["time"]["end_exclusive"])
+    ranges = "".join(
+        f" {r['product']} 第 {r['head']} 头（{r['window_kind']}）起报 [{r['start']}, {r['end_exclusive']})。"
+        for r in data.get("forecast_ranges", [])
+    )
     return (
         f"北京时间 [{start:%Y-%m-%d}, {end:%Y-%m-%d})，"
-        f"数据版本 {data['data_version']}，可查询" + "、".join(data["supported"]) + "。"
+        f"数据版本 {data['data_version']}，可查询" + "、".join(data["supported"]) + "。" + ranges
     )
 
 

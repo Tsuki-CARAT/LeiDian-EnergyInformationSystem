@@ -1,5 +1,11 @@
 # 雷电-能源信息系统设计综合实践
 
+## 课程验收与复现
+
+[任务对照与复现命令](model_training/results/delivery.md) · [三线模型卡](model_training/results/model_card.md) · [损失实验](model_training/results/loss_extension.md) · [线路命中诊断](model_training/results/line_hits.md) · [离线答辩材料](model_training/results/defense.html)
+
+在仓库根目录按清单依次复核冻结指标、训练记录及导出样例。答辩材料可直接用浏览器离线打开。逐帧数据、权重和巡检简报只在本机生成。
+
 ## M5 / M6 本地联调
 
 **OpenAI 兼容规划器（#19）** 默认使用离线规则。VS Code 提供独立的模拟任务启动项，可在授权环境中选择兼容接口。配置、证据校验、数据边界与离线复测见 [规划器说明](docs/issue19.md)。

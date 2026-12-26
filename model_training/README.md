@@ -1,5 +1,11 @@
 # 模型训练模块
 
+## 课程验收与复现
+
+[任务对照与复现命令](results/delivery.md) · [三线模型卡](results/model_card.md) · [损失实验](results/loss_extension.md) · [线路命中诊断](results/line_hits.md) · [离线答辩材料](results/defense.html)
+
+在仓库根目录按清单依次复核冻结指标、训练记录及导出样例。答辩材料可直接用浏览器离线打开。逐帧数据、权重和巡检简报只在本机生成。
+
 ## #7 · 列式查询、数据审计与微批对账
 
 [数据审计](results/data_audit.md) · [EDA 笔记本](notebooks/01_eda.ipynb) · [性能与压测](results/bigdata_perf.md) · [质量门](results/data_quality.json) · [血缘与 SQL](results/lineage.md)

@@ -12,6 +12,20 @@
 
 在已配置的项目根目录执行 `python -m scripts.verify_issue4` 可重新生成本机验收结果。使用 `python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765` 启动后访问 [本地联调页](http://127.0.0.1:8765/)。
 
+### 历史雷电观测链路
+
+`realtime/observations.py` 读取 `LIGHTNING_DATA_DIR/lightning_points_202606.csv`，按 15 分钟事件时间输出独立的历史观测 SSE。它保留事件时间、格点、`current_ka`、`stroke_type` 和 `in_grid`，不把观测事件和预测概率帧混为一个数据对象。
+
+```powershell
+$env:LIGHTNING_DATA_DIR = '..\02_原始数据'
+python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765
+```
+
+- `GET /api/observations/capabilities` 查看来源、时间范围和字段能力。
+- `GET /api/observations/replay?day=2026-06-01&start=0&speed=1&loop=0` 播放某一天的 96 个 15 分钟观测帧。
+- 当前数据为本机历史教学文件，接口不将其称为在线实况。真实供应商、地图服务和授权线路身份需通过独立适配器配置，不能从脱敏坐标或 `FDR-*` 编号推断。
+- 详细字段和验收边界见 [Issue 34 说明](docs/issue34.md)。
+
 某地区 10 kV 配电网雷电风险预测与雷电智能体综合项目。
 ## 项目目标
 围绕任务书的 M1–M6 六个模块，完成从数据校验、ETL、风险预测、线路风险、大屏回放到智能体研判的可复现流程。项目统一使用 2 km 抽象网格、15 分钟时间帧和脱敏教学数据。

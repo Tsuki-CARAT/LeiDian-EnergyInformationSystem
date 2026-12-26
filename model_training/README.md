@@ -1,5 +1,7 @@
 # 模型训练模块
 
+模型训练与验证见 [#8 基线报告及复现命令](results/baseline.md)。
+
 Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。
 
 ## 复现训练输入
@@ -36,7 +38,7 @@ feature_quality.md 与 feature_quality.json 按有效起报分别报告三段分
 
 小时气象假设观测小时结束后可用，在 t=06:15 取 05:00 的记录。首个有效起报前 6 小时的观测用于拟合分要素均值，随后冻结。五个缺失标记区分填补值与真实零值。首小时气象覆盖作为海陆代理，不能识别真实海岸线。改动起报及以后观测不得改变当前特征。
 
-train_heads.py 使用 taskbook_split.training_ranges()，与 origins.npz 逐段一致。仅训练段拟合标准化。旧的 leakage_safe_start_ranges() 只检查标签窗，不能单独用作特征训练范围。#8 试跑时需隔离测试集，原有 SGD 演示入口会执行测试评估，留待冻结后使用。
+train_heads.py 使用 taskbook_split.training_ranges()，与 origins.npz 逐段一致。仅训练段拟合标准化。旧的 leakage_safe_start_ranges() 只检查标签窗，不能单独用作特征训练范围。SGD 默认仅训练和验证，--final-test 独立重载冻结模型。
 
 ## 接口与模拟数据
 

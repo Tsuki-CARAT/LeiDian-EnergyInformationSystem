@@ -70,14 +70,13 @@ def selection(text: str, previous: dict) -> dict:
         if not expected or head not in (None, expected):
             raise ToolInputError("预测头与累计时长不匹配，请核对产品及有效窗口。")
         head = expected
-    if head is None and product == old:
+    # A head supplied before its product is pending, not evidence from a prior field.
+    if head is None and (old is None or product == old):
         head = previous.get("head")
-    if head is not None and not product:
-        raise ToolInputError("请说明该预测头所属产品。")
-    if not product:
+    if head is not None and not 1 <= head <= max(HEAD_COUNTS.values()):
+        raise ToolInputError("预测头超出范围，请核对产品与预测头编号。")
+    if not product and head is None:
         return {}
-    if product not in HEAD_COUNTS or (head is not None and not 1 <= head <= HEAD_COUNTS[product]):
-        raise ToolInputError("预测头超出产品范围，请核对产品与预测头编号。")
     return dict(product=product, head=head)
 
 

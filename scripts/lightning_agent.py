@@ -6,7 +6,6 @@ from functools import lru_cache
 from time import perf_counter
 from typing import Annotated, TypedDict
 
-from jsonschema import Draft202012Validator
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -16,14 +15,12 @@ from agent.data_provider import (
     ROOT,
     DataError,
     ToolInputError,
-    align,
     data_source,
-    parse_time,
     usage_note,
 )
-from agent.forecast import validity
+from agent.evidence import PREDICTIONS, field_key
 from agent.planner import Plan, RulePlanner, make_plan
-from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
+from scripts.agent_tools import execute_tool
 
 MODE = "RulePlanner · 离线规则验证，未调用大模型"
 ROLES = {
@@ -55,48 +52,12 @@ class AgentState(TypedDict):
 class Assignment(TypedDict):
     name: str
     args: dict
+    expected_field: tuple | None
     result: dict
 
 
 def role_for(name):
     return next((role for role, names in ROLES.items() if name in names), "拒绝")
-
-
-def matches_request(name, args, data):
-    """Check returned scope and time, independently of the tool's echo of its inputs."""
-    if name in {"assess_line_risk", "query_lightning", "query_grid_probability", "build_report"}:
-        if data.get("line_id") != args.get("line_id"):
-            return False
-    if name == "query_lightning":
-        return data.get("start_time") == parse_time(args["start_time"]).isoformat() and (
-            not args.get("end_time")
-            or data.get("end_time") == parse_time(args["end_time"]).isoformat()
-        )
-    if name == "get_data_capabilities":
-        heads = data.get("synthetic_heads", {})
-        return (
-            isinstance(data.get("available_tools"), list)
-            and isinstance(heads, dict)
-            and all(type(n) is int for n in heads.values())
-        )
-    if "time" not in args:
-        return True
-    if data.get("frame_time") != align(parse_time(args["time"])).isoformat():
-        return False
-    if name == "query_grid_probability":
-        if (
-            data.get("cell_id") != args.get("cell_id")
-            or not data["top_cells"]
-            or not all(isinstance(row, dict) for row in data["top_cells"])
-        ):
-            return False
-    if args.get("cell_id") is not None:
-        if [row.get("cell_id") for row in data["top_cells"]] != [args["cell_id"]]:
-            return False
-    if forecast := args.get("forecast"):
-        expected = {**forecast, **validity(args["time"], **forecast)}
-        return all(data.get(k) == v for k, v in expected.items())
-    return data.get("head") is None
 
 
 def build_worker(role):
@@ -115,35 +76,15 @@ def build_worker(role):
         return {"result": execute_tool(job["name"], job["args"])}
 
     def verify(job):
-        output = job["result"]
-        name = job["name"]
-        if isinstance(output, dict) and output.get("tool") == name:
-            if (
-                output.get("ok") is False
-                and isinstance(output.get("error"), str)
-                and output["error"]
-            ):
-                return {"result": dict(tool=name, ok=False, error=output["error"])}
-            if (
-                output.get("ok") is True
-                and isinstance(output.get("summary"), str)
-                and output["summary"]
-                and isinstance(output.get("sources"), list)
-                and output["sources"]
-                and all(isinstance(v, str) for v in output["sources"])
-                and isinstance(output.get("caveats"), list)
-                and all(isinstance(v, str) for v in output["caveats"])
-                and isinstance(output.get("query"), dict)
-                and all(output["query"].get(k) == v for k, v in job["args"].items())
-                and Draft202012Validator(TOOL_SCHEMAS[name]["output"]).is_valid(output.get("data"))
-                and matches_request(name, job["args"], output["data"])
-            ):
-                return {}
-        return {
-            "result": dict(
-                ok=False, tool=name, error="工具返回缺少必要证据或查询条件不符，已停止。"
-            )
-        }
+        result = job["result"]
+        expected = job.get("expected_field")
+        if result["ok"] and expected is not None and field_key(result["data"]) != expected:
+            return {
+                "result": dict(
+                    ok=False, tool=job["name"], error="同轮预测的版本或有效窗口不一致，已停止。"
+                )
+            }
+        return {}
 
     graph = StateGraph(Assignment)
     graph.add_conditional_edges(START, authorize, {"execute": "execute", "deny": "deny"})
@@ -246,7 +187,16 @@ def build_graph(planner=None):
         (call,) = state["messages"][-1].tool_calls
         start = perf_counter()
         role = role_for(call["name"])
-        job = workers[role].invoke({"name": call["name"], "args": call["args"]})
+        # Compare with this turn's first verified forecast before recording a ToolMessage.
+        expected = None
+        if call["name"] in PREDICTIONS:
+            expected = next(
+                (field_key(ev["data"]) for ev in state["evidence"] if ev["tool"] in PREDICTIONS),
+                None,
+            )
+        job = workers[role].invoke(
+            {"name": call["name"], "args": call["args"], "expected_field": expected}
+        )
         result = job["result"]
         row = dict(
             step=len(state["trace"]) + 1,

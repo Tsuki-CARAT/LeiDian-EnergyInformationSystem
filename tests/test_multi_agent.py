@@ -275,3 +275,134 @@ def test_grid_missing_line_followup(client):
     assert names(ready) == ["query_grid_probability"]
     assert ready["trace"][0]["args"]["line_id"] == B
     assert ready["context"]["head"] == 1
+
+
+@pytest.mark.parametrize(
+    "followup,line", [("单独查询该线路的实况落雷。", A), ("那前一小时全域落雷呢？", None)]
+)
+def test_joint_to_history_keeps_both_endpoints(client, followup, line):
+    first = ask(client, JOINT.replace("08:00", "08:07"))
+    window = first["trace"][0]["args"]
+    reply = ask(client, followup, first["context"])
+    assert reply["outcome"] == "answered"
+    (step,) = reply["trace"]
+    assert step["args"] == dict(window, line_id=line)
+    for key in ("start_time", "end_time"):
+        assert reply["context"][key] == step["result"]["data"][key] == window[key]
+    switched = ask(client, "那 " + B + " 呢？", reply["context"])
+    assert switched["trace"][0]["args"] == dict(window, line_id=B)
+    joint = ask(client, "再联合研判", switched["context"])
+    assert joint["trace"][0]["args"] == dict(window, line_id=B)
+    assert joint["context"]["time"] == first["context"]["time"]
+
+
+def test_joint_history_override_and_ambiguity(client):
+    ctx = ask(client, JOINT)["context"]
+    frame = "2026-06-01T02:00:00Z"
+    for q, start, end in [
+        ("当前全域落雷", "10:00", "10:15"),
+        ("2026-06-01 11:00 全域落雷", "11:00", "12:00"),
+        ("2026-06-01 13:00 至 13:30 全域落雷", "13:00", "13:30"),
+    ]:
+        reply = ask(client, q, ctx, current_frame=frame)
+        data = reply["trace"][0]["result"]["data"]
+        assert data["start_time"] == f"2026-06-01T{start}:00+08:00"
+        assert data["end_time"] == f"2026-06-01T{end}:00+08:00"
+    for bad in [dict(ctx, end_time=None), dict(ctx, start_time=T)]:
+        reply = ask(client, "只看实况", bad)
+        assert reply["outcome"] == "clarify" and not reply["trace"]
+
+
+@pytest.mark.parametrize(
+    "question,tool,scope,value",
+    [
+        (f"{T} {A} 风险，预测头 2", "assess_line_risk", "line_id", A),
+        (f"{T} 格点 2307 概率 第2头", "query_grid_probability", "cell_id", 2307),
+    ],
+)
+def test_pending_head_without_product(client, question, tool, scope, value):
+    pending = ask(client, question)
+    assert pending["outcome"] == "clarify" and "产品" in pending["answer"]
+    assert pending["context"]["head"] == 2 and pending["context"][scope] == value
+    assert not pending["trace"] and not pending["evidence"]
+    ready = ask(client, "3h_8", pending["context"])
+    assert names(ready) == [tool] and ready["outcome"] == "answered"
+    args = ready["trace"][0]["args"]
+    assert args[scope] == value and args["time"] == T
+    assert args["forecast"] == dict(product="3h_8", head=2)
+    assert ready["context"]["valid_start"] == "2026-06-01T11:00:00+08:00"
+    assert ready["context"]["valid_end"] == "2026-06-01T14:00:00+08:00"
+
+
+def test_incompatible_pending_head_can_be_corrected(client):
+    pending = ask(client, T + " 格点 0 概率 第9头")
+    mismatch = ask(client, "3h_8", pending["context"])
+    assert mismatch["outcome"] == "clarify" and not mismatch["trace"]
+    assert "valid_end" not in mismatch["context"]
+    ready = ask(client, "改成第8头", mismatch["context"])
+    assert ready["trace"][0]["args"]["cell_id"] == 0
+    assert ready["context"]["head"] == 8 and ready["context"]["product"] == "3h_8"
+
+
+def alter_result(monkeypatch, tool, mutate):
+    original = CORE_TOOLS[tool]
+
+    def faulty(**args):
+        result = original(**args)
+        mutate(result["data"])
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, tool, faulty)
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda data: data.pop("end_time"),
+        lambda data: data.pop("start_time"),
+        lambda data: data.update(end_time="2026-06-01T10:00:00+08:00"),
+        lambda data: data.update(is_mock=False),
+    ],
+)
+def test_reject_bad_default_interval(client, monkeypatch, mutate):
+    alter_result(monkeypatch, "query_lightning", mutate)
+    r = ask(client, T + " 全域落雷")
+    assert not r["ok"] and r["outcome"] == "error" and r["context"] == {}
+    assert r["evidence"] == r["completed_steps"] == []
+    assert set(r["trace"][0]["result"]) == {"ok", "tool", "error"}
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [("model_version", "other"), ("is_mock", False), ("valid_start", T), ("product", "3h_8")],
+)
+def test_predictions_must_match_before_recording(client, monkeypatch, key, value):
+    alter_result(monkeypatch, "query_grid_probability", lambda d: d.update({key: value}))
+    r = ask(client, JOINT)
+    assert r["outcome"] == "partial" and not r["ok"]
+    assert r["completed_steps"] == [1, 2] and len(r["evidence"]) == 2
+    assert "data" not in r["trace"][-1]["result"]
+    assert "模拟概率均值" not in r["answer"]
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda e: e.clear(),
+        lambda e: e.pop(3),
+        lambda e: e[0].update(id="E99"),
+        lambda e: e[1].update(id=e[0]["id"]),
+        lambda e: e[0]["data"].update(head=1),
+        lambda e: e[1]["data"].update(model_version="other"),
+        lambda e: e[2]["data"].update(end_time=T),
+        lambda e: e[3]["data"].update(line_id=B),
+        lambda e: e[0].update(sources=[]),
+        lambda e: e[1].update(ok=False),
+    ],
+)
+def test_report_requires_resolvable_consistent_evidence(client, monkeypatch, mutate):
+    alter_result(monkeypatch, "build_report", lambda d: mutate(d["evidence"]))
+    r = ask(client, f"{T} 生成报告 {A} 双头未来3小时")
+    assert r["outcome"] == "error" and r["completed_steps"] == [1]
+    assert "## 一、概况" not in str(r) and len(r["evidence"]) == 1
+    assert "data" not in r["trace"][-1]["result"]

@@ -82,6 +82,15 @@ def test_local_joint_degrades_and_requeries(source):
             )
             assert r["trace"][0]["result"]["summary"] in r["answer"]
             assert "预测" in r["answer"] and "模拟走廊" not in r["answer"]
+            for followup, scope in [
+                ("单独查询该线路的实况落雷。", line),
+                ("那前一小时全域落雷呢？", None),
+            ]:
+                actual = c.post("/api/chat", json=dict(message=followup, context=context)).json()
+                assert actual["outcome"] == "answered"
+                (step,) = actual["trace"]
+                assert step["args"] == dict(r["trace"][0]["args"], line_id=scope)
+                assert step["result"] == execute_tool("query_lightning", step["args"])
         report = c.post(
             "/api/chat", json=dict(message="生成同一时刻的预警报告。", context=context)
         ).json()
@@ -218,6 +227,8 @@ def test_aq3_chat_and_followup(source):
         assert set(first["sources"]) == set(local.FILES)
         second = ask("那 FDR-92 呢？", context=first["context"])
         assert second["context"]["end_time"] == first["context"]["end_time"]
+        assert second["trace"][0]["args"]["start_time"] == START
+        assert second["trace"][0]["result"]["data"] == query(end_time=END, line_id="FDR-92")["data"]
         assert second["trace"][0]["result"]["data"]["total_strokes"] == 1
         live = ask("当前落雷情况", current_frame="2026-06-15T04:00:00Z")
         assert live["trace"][0]["result"]["data"]["total_strokes"] == 1

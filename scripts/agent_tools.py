@@ -25,6 +25,7 @@ from agent.data_provider import (
     provider,
     usage_note,
 )
+from agent.evidence import valid_result
 from agent.forecast import HEAD_COUNTS, Selection, validity
 
 Top = Annotated[int, Field(ge=1, le=20)]
@@ -108,7 +109,17 @@ def execute_tool(tool: str, args: dict) -> dict:
     try:
         if not isinstance(args, dict) or not all(isinstance(k, str) for k in args):
             raise ToolInputError("工具入参必须是 JSON 对象。")
-        return CORE_TOOLS[tool](**args)
+        result = CORE_TOOLS[tool](**args)
+        if (
+            isinstance(result, dict)
+            and result.get("ok") is False
+            and isinstance(result.get("error"), str)
+            and result["error"]
+        ):
+            return dict(ok=False, tool=tool, error=result["error"])
+        if not valid_result(tool, args, result, TOOL_SCHEMAS):
+            raise ToolInputError("工具返回缺少必要证据或查询条件不符，已停止。")
+        return result
     except (ToolInputError, DataError) as exc:
         return {"ok": False, "tool": tool, "error": str(exc)}
     except Exception:
@@ -142,6 +153,8 @@ def prediction(time, forecast):
 
 @register(
     {
+        "start_time": "string",
+        "end_time": "string",
         "total_strokes": "integer",
         "active_cells": "integer",
         "max_current_ka": ["number", "null"],

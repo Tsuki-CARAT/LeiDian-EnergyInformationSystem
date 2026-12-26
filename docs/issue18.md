@@ -27,10 +27,10 @@
 
 `POST /api/chat` 继续接收 `message`、上一轮返回的 `context`、可选的 `current_frame` 与 `max_iterations`。每个窗口独立持有上下文。新会话省略上下文或传空对象。服务端仅缓存编译好的图，每次请求新建消息、计划、计数和证据，禁止将工具结果塞回上下文。
 
-- `time` 为用户指定时刻或历史查询起点，`start_time/end_time` 为实况窗口，`line_id/cell_id` 标识范围。当前帧按事件时间校验。只切换线路时重新取证。
-- `product/head` 为产品和从 1 开始的预测头。北京时间向下对齐到 15 分钟帧，重新计算左闭右开的 `valid_start/valid_end`，忽略客户端自填的有效窗口。换产品不继承旧预测头。仅给产品时追问预测头。
+- `time` 为用户指定时刻或历史查询起点，`start_time/end_time` 为实况窗口，`line_id/cell_id` 标识范围。当前帧按事件时间校验。只切换线路时重新取证。联合研判后单查实况会复用前一小时的起止时间，起报时刻单独保留。新指定的时间或当前帧优先，原窗口有歧义时先追问。
+- `product/head` 为产品和从 1 开始的预测头。北京时间向下对齐到 15 分钟帧，重新计算左闭右开的 `valid_start/valid_end`，忽略客户端自填的有效窗口。换产品不继承旧预测头。仅给产品时追问预测头。先给预测头时保留意图、时间和范围，补齐产品后再检查头编号并计算有效窗口。
 - `plan` 显示每步参数与 completed、failed 或 skipped，`completed_steps` 列出完成序号。`evidence` 用调用 ID 关联 `trace` 中的完整观测。每次执行可查看 `subgraph`、`tool`、`args`、`result`、`elapsed_ms`、`decision` 和 `reason`。
-- `status` 表示图的终止状态，业务方需同时检查 `ok` 和 `outcome`。只有 answered 为完整业务结果。clarify 要补参，refused 表示能力边界，partial 仅可引用已核实部分，error 和 limit 不作完整结论。最终回复为 `answer`。
+- `status` 表示图的终止状态，业务方需同时检查 `ok` 和 `outcome`。只有 answered 为完整业务结果。clarify 要补参，refused 表示能力边界，partial 仅可引用已核实部分，error 和 limit 不作完整结论。最终回复为 `answer`。工具返回的起止时间须与请求相符，默认结束时间为起点后一小时。预测结果须匹配数据模式、版本和有效窗口。报告须能从正文引用查回对应的实况、格点、排行和指定线路证据。
 
 ## 数据边界与复测
 

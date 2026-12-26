@@ -18,7 +18,7 @@ from agent.data_provider import (
     parse_time,
     usage_note,
 )
-from agent.forecast import HEAD, HORIZON, PRODUCT, forecast_args, selection
+from agent.forecast import HEAD, HEAD_COUNTS, HORIZON, PRODUCT, forecast_args, selection
 
 # Require a real boundary after a value. A decimal point is part of the token.
 DELIMITERS = r"\s，。！？、,;；?!（）()\u4e00-\u9fff~～—–"
@@ -152,18 +152,40 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
         context["line_id"] = None
 
     end = dates[1] if len(dates) == 2 else None
-    if live and not end:
+    if live and not dates:
         try:
             end = (align(parse_time(when)) + STEP).isoformat()
         except (ToolInputError, OverflowError):
             return Plan({}, [], "请提供有效的落雷查询时间。")
+    elif not dates and previous.get("intent") == "joint":
+        # The issue time anchors the forecast. Its observation ends at the aligned frame.
+        when, end = previous.get("start_time"), previous.get("end_time")
+        try:
+            anchor = align(parse_time(context["time"]))
+            if parse_time(end) != anchor or parse_time(when) != anchor - timedelta(hours=1):
+                raise ToolInputError("实况时段与起报时刻不一致。")
+        except (ToolInputError, OverflowError):
+            return Plan({}, [], "上次联合研判的实况时段不明确，请提供完整起止时间。")
     elif not dates and previous.get("intent") == "lightning":
         end = previous.get("end_time")
+        # Preserve the original requested_time spelling on ordinary AQ3 follow-ups.
+        # After a joint turn, time is still the issue time, not the observation start.
+        if start := previous.get("start_time"):
+            try:
+                if parse_time(start) != parse_time(when):
+                    anchor = align(parse_time(when))
+                    if parse_time(end) != anchor or parse_time(start) != anchor - timedelta(
+                        hours=1
+                    ):
+                        return Plan({}, [], "实况与起报时刻不一致，请补充完整起止时间。")
+                    when = start
+            except (ToolInputError, OverflowError):
+                return Plan({}, [], "请补充有效的实况起止时间。")
         if when and not end and not pending:
             return Plan({}, [], "上次落雷查询的结束时间不明确，请补充完整起止时间。")
 
     if (scope != "area" and not context["line_id"]) or not when:
-        context.update(pending_scope=scope, end_time=end)
+        context.update(pending_scope=scope, start_time=when, end_time=end)
         if scope != "area" and not context["line_id"]:
             return Plan(context, [], line_error or "请提供要查询的线路编号。")
         return Plan(context, [], "请补充落雷查询的起始时间，例如 2026-06-15 11:45。")
@@ -295,7 +317,15 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan(context, [], "请说明要查询的内容。")
     if len(dates) > 1 and intent != "lightning":
         return Plan({}, [], "该查询需要一个起报时刻，请指定一个时间。")
-    if context.get("head") and when:
+    product, head = context.get("product"), context.get("head")
+    if head is not None and not product:
+        return Plan(context, [], "请说明该预测头所属产品，例如 3h_8。")
+    if head is not None and head > HEAD_COUNTS[product]:
+        context["head"] = None
+        return Plan(
+            context, [], f"{product} 的预测头须为 1 至 {HEAD_COUNTS[product]} 的整数，请重新指定。"
+        )
+    if head and when:
         try:
             options = forecast_args(context)
         except ToolInputError as exc:
@@ -315,7 +345,7 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return plan_lightning(q, previous, context, dates, line, live, line_error)
     if not when:
         return Plan(context, [], "请补充起报时刻，例如 2026-06-01 08:00（北京时间）。")
-    if context.get("product") and context.get("head") is None:
+    if product and head is None:
         return Plan(context, [], "请选择该产品的预测头，例如第 1 头。")
     if intent == "grid":
         steps = [

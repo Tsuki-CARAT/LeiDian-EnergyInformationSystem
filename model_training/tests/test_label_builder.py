@@ -18,7 +18,10 @@ class LabelBuilderTests(unittest.TestCase):
     def test_task_book_split_remainder_and_purge_are_explicit(self):
         summary = split_summary()
         self.assertEqual(summary["unassigned_frames"], 14)
-        self.assertEqual(summary["leakage_safe_start_counts"], {
+        self.assertEqual(summary["leakage_safe_start_counts"],
+                         {"train": 1887, "validation": 334, "test": 336})
+        self.assertEqual(summary["effective_origin_count"], 2557)
+        self.assertEqual(summary["label_only_counts"], {
             "train": 1911,
             "validation": 334,
             "test": 336,
@@ -44,7 +47,12 @@ class LabelBuilderTests(unittest.TestCase):
         self.assertEqual(len(rates["1h_24"]), 24)
         self.assertEqual(len(rates["3h_8"]), 8)
         self.assertEqual(len(rates["1h_3h"]), 2)
-        self.assertGreater(rates["1h_24"][0]["leakage_safe_split_positive_cell_rate"]["train"], 0)
+        first = rates["1h_24"][0]
+        self.assertGreater(first["all_candidate_positive_cell_rate"], 0)
+        # Impulses in the warm-up period must not count as training examples.
+        train = np.unpackbits(labels["labels_1h_24_packed"][0, 24:1911], axis=1,
+                              count=4615, bitorder="little")
+        self.assertEqual(first["leakage_safe_split_positive_cell_rate"]["train"], train.mean())
 
     def test_configured_windows_generate_same_cell_binary_labels(self):
         with tempfile.TemporaryDirectory() as temporary:

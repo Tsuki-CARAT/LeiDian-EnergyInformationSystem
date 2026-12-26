@@ -1,5 +1,6 @@
 """Issue 6: verify the local CSV edition and build aligned model inputs."""
 import argparse
+import json
 from datetime import timedelta
 from importlib.metadata import version, PackageNotFoundError
 import platform
@@ -12,6 +13,7 @@ import numpy as np
 from source_checks import (ROOT, POINTS, CELLS, audit, check, dump, file_sha256,
                            partition, reconcile, run_script, weather_cube)
 from training_features import generate, training_ranges
+from feature_quality import audit_features
 from build_lightning_products import START, LABEL_START_COUNT, pack_cells
 from taskbook_split import BOUNDARIES, MAX_HORIZON_FRAMES
 
@@ -128,6 +130,15 @@ def report_text(audit_log, quality, config):
         "三段首末有效起报截断未来输入后结果一致。随机切分会使相邻样本共享标签窗口，"
         "使用起报后观测会暴露预测目标，两者都会造成评估虚高。2 km 结果不可用于单塔定位。",
         "",
+        "标签窗完整的训练起报有 "
+        f"{config['split_reference']['label_only_counts']['train']:,} 帧，"
+        f"扣除预热后有效训练起报 {config['split_reference']['leakage_safe_start_counts']['train']:,} 帧。"
+        "NPZ、特征配置与掩码均按有效范围计算逐头正样本率。",
+        "",
+        f"首小时覆盖 {quality['proxy_coverage']['cells']:,} 格，"
+        f"全月有 {quality['proxy_coverage']['changed_cells']} 格出现覆盖变化。"
+        "逐列分布、气象填补对比、训练相关性与覆盖图见本地 feature_quality.md。",
+        "",
         "运行版本为 " + "、".join(f"{k} {v}" for k, v in quality["versions"].items()) + "。",
     ]
     return "\n".join(lines) + "\n"
@@ -147,12 +158,22 @@ def build(data, out):
                           for i in range(len(counts))]
         check(np.array_equal(archive["frame_times"], expected_times), "NPZ 时间索引未对齐")
         rates = verify_labels(archive, counts)
+        metadata = json.loads(str(archive["metadata_json"]))
+        for product, key in zip(PRODUCTS, ("1h_24", "3h_8", "1h_3h")):
+            for i, head in enumerate(metadata["positive_cell_rate_by_head"][key]):
+                for name, values in rates[product].items():
+                    check(head["leakage_safe_split_positive_cell_rate"][name] == values[i],
+                          f"{product} 第 {i+1} 头 {name} 有效正样本率不一致")
         weather = weather_cube(db, data / "weather_1h_2km.csv")
         print("对账、标签通过，生成训练输入", flush=True)
         config = generate(out, counts, archive["max_abs_current_ka"], weather)
-    quality = dict(versions=environment(), pipeline="issue6-v1", random_seed=None,
+    check(config["split_reference"] == metadata["split_reference"], "标签与特征时间段不一致")
+    print("复核有效起报、气象覆盖与特征质量", flush=True)
+    coverage = audit_features(out, weather, config)
+    quality = dict(versions=environment(), pipeline="issue6-v2", random_seed=None,
+                   proxy_coverage=coverage, split_reference=config["split_reference"],
                    code_sha256={p.name: file_sha256(p) for p in sorted((ROOT / "scripts").glob("*.py"))
-                                if p.name in {"01_data_check.py", "source_checks.py", "training_features.py",
+                                if p.name in {"01_data_check.py", "source_checks.py", "training_features.py", "feature_quality.py",
                                               "build_lightning_products.py", "audit_source_data.py", "validate_csv.py"}},
                    split_sha256=file_sha256(ROOT / "taskbook_split.py"), official_files=official, official_status="待验",
                    grid=grid, positive_rates=rates, weather_missing=float(np.isnan(weather).mean()),
@@ -166,7 +187,7 @@ def build(data, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=ROOT.parent / "02_原始数据")
-    parser.add_argument("--run", default="issue6", help="local_outputs 下的新目录名")
+    parser.add_argument("--run", default="issue6_v2", help="local_outputs 下的新目录名")
     args = parser.parse_args()
     try:
         check(args.run.isidentifier(), "运行名只能用标识符")

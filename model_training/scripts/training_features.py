@@ -4,7 +4,7 @@ from scipy.ndimage import convolve
 
 from source_checks import WEATHER, GRID, check, dump
 from build_lightning_products import LABEL_START_COUNT, START
-from taskbook_split import HISTORY, training_ranges
+from taskbook_split import HISTORY, training_ranges, split_summary
 
 WINDOWS = (1, 4, 12, 24)
 UNITS = ("mm/h", "°C", "%", "hPa", "m/s")
@@ -120,6 +120,6 @@ def generate(out, counts, current, weather):
                   time="Asia/Shanghai 虚拟本地时间，按帧号对齐", spatial="西南原点，邻域含中心，越界补零",
                   fill_train_frames=[0, HISTORY], fill_means=dict(zip(WEATHER, means.tolist())),
                   standardize="保留原单位，训练器仅用 train 有效起报拟合",
-                  ranges=training_ranges(), prefix_replay=probes)
+                  ranges=training_ranges(), split_reference=split_summary(), prefix_replay=probes)
     dump(out / "feature_config.json", config)
     return config

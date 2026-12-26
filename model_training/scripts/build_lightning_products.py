@@ -133,7 +133,9 @@ def summarize_label_rates(labels: dict[str, np.ndarray]) -> dict:
             }
             heads.append({
                 "head": head_index + 1,
-                "all_valid_start_positive_cell_rate": float(unpacked.mean()),
+                "all_candidate_positive_cell_rate": float(unpacked.mean()),
+                "all_valid_start_positive_cell_rate": float(np.mean(
+                    np.concatenate([unpacked[a:b] for a, b in ranges.values()]))),
                 "leakage_safe_split_positive_cell_rate": split_rates,
             })
         summary[product] = heads
@@ -158,7 +160,8 @@ def main() -> int:
             dtype="U25",
         )
         metadata.update({
-            "valid_start_frames": LABEL_START_COUNT,
+            "candidate_start_frames": LABEL_START_COUNT,
+            "valid_start_frames": split_summary()["effective_origin_count"],
             "dropped_tail_start_frames": HORIZON_FRAMES,
             "label_definitions": {
                 "1h_24": "24 heads, each any lightning count over its consecutive 4 future frames",
@@ -188,6 +191,7 @@ def main() -> int:
             "aggregated_count": metadata["aggregated_count"],
             "frame_count": metadata["frame_count"],
             "valid_start_frames": metadata["valid_start_frames"],
+            "candidate_start_frames": LABEL_START_COUNT,
             "label_shapes_packed": {key: list(value.shape) for key, value in labels.items()},
         }, ensure_ascii=False, indent=2))
     except (OSError, ValueError, KeyError, TypeError) as error:

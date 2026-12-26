@@ -10,12 +10,16 @@ Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验
 py -3.12 -m pip install --target model_training/local_outputs/issue6_deps -r model_training/requirements-inputs.txt
 $env:PYTHONPATH = 'model_training/local_outputs/issue6_deps'
 py -3.12 -m unittest discover -s model_training/tests -v
-py -3.12 model_training/scripts/01_data_check.py --run issue6_v1
+py -3.12 model_training/scripts/01_data_check.py --run issue6_v2
 ~~~
 
-默认读取 02_原始数据，可用 --data-dir 指向同版本的八张 CSV。--run 使用新目录名，重复执行改为 issue6_v2 等。脚本不会覆盖已有运行。若退出码非零或缺少最后生成的 data_quality.json，禁止使用该次输出。对账失败按报错定位帧格，源表哈希失败先找回原始文件。自建清单允许 Git 的 CRLF/LF 转换，原始 SHA-256 另行保存。官方原包和切分索引仍待核对。
+默认读取 02_原始数据，可用 --data-dir 指向同版本的八张 CSV。--run 使用新目录名，重复执行改为 issue6_v3 等。脚本不会覆盖已有运行。若退出码非零或缺少最后生成的 data_quality.json，禁止使用该次输出。对账失败按报错定位帧格，源表哈希失败先找回原始文件。自建清单允许 Git 的 CRLF/LF 转换，原始 SHA-256 另行保存。官方原包和切分索引仍待核对。
 
 ## 输出与训练约定
+
+新版 NPZ 的 candidate_start_frames 表示 2,784 个数组位置。valid_start_frames 表示 2,557 个有效起报，不能直接取数组前 2,557 帧。用 origins.npz 中的 train、validation、test 布尔掩码索引。split_reference 下的 label_only_counts 仅检查标签窗口，leakage_safe_start_counts 还检查历史长度。旧版 NPZ 的逐头统计包含预热期，请用新命令重建。
+
+feature_quality.md 与 feature_quality.json 按有效起报分别报告三段分布、零值、常量列、尾部计数和逐要素填补前后差异。相关矩阵只在训练段计算。coverage.svg 为上北下南的首小时气象覆盖图。全月核查仅用于记录覆盖变化，不回写特征。统计报告和图仅保存在本地。
 
 本地目录为 model_training/local_outputs/加运行名。禁止上传数据、分区、张量或权重。训练输入构建无随机采样，无模型阈值。两次运行可核对 data_quality.json 内的特征哈希。
 

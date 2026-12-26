@@ -14,6 +14,7 @@ from training_features import (frame, position, weather_fit, validate_origins,
                                columns, make_masks)
 from build_lightning_products import build_product_labels
 from taskbook_split import BOUNDARIES
+from feature_quality import proxy_summary, distribution, correlations
 
 
 class TrainingInputs(unittest.TestCase):
@@ -109,3 +110,24 @@ class TrainingInputs(unittest.TestCase):
         joint = labels["labels_1h_3h_packed"]
         np.testing.assert_array_equal(joint[0], hourly[0])
         np.testing.assert_array_equal(joint[1], hourly[0] | hourly[1] | hourly[2])
+
+class QualityChecks(unittest.TestCase):
+    def test_partial_weather_and_transient_gaps(self):
+        weather = np.ones((3, 2, 2, 5))
+        weather[0, 0, 0, 1:] = np.nan
+        weather[1:, 1, 0] = np.nan
+        stats = proxy_summary(weather)
+        self.assertEqual((stats["cells"], stats["changed_cells"], stats["changed_hours"]), (4, 1, 2))
+
+    def test_sparse_tails_and_constant_correlation(self):
+        values = np.zeros((10, 1, 1, 3))
+        values[-1, 0, 0, 0] = 5
+        values[..., 1] = 1 - values[..., 0]
+        stats = distribution(values[..., 0])
+        self.assertEqual(stats["zero_rate"], .9)
+        self.assertIsNone(stats["outside_iqr_fences"])
+        corr = correlations(values, ["a", "b", "constant"])
+        self.assertAlmostEqual(corr["a"]["b"], -1)
+        self.assertIsNone(corr["a"]["constant"])
+        with self.assertRaisesRegex(ValueError, "非有限"):
+            distribution(np.array([1, np.inf]))

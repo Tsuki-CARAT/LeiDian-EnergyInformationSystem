@@ -12,3 +12,7 @@ local_outputs/
 !/results/eval_report.md
 !/results/line_risk_brief.md
 !/results/line_risk_sensitivity.md
+!/results/data_quality.json
+!/results/data_audit.md
+!/results/bigdata_perf.md
+!/results/lineage.md

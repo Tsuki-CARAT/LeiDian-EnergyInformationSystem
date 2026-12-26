@@ -78,16 +78,26 @@ def origins_for(smoke):
             for name, (a, b) in ranges.items() if name in ("train", "validation")}
 
 
-def inputs(features, split, device, stats=None):
+def transform(source, variant):
+    if variant != "log":
+        return source
+    values = source.copy()
+    # Feature order pinned by the issue6_v2 input contract.
+    np.log1p(values[..., :8], out=values[..., :8])
+    return values
+
+
+def inputs(features, split, device, stats=None, variant="base"):
     lo, hi = split["train"]
     if stats is None:
-        train = features[lo:hi]
+        train = transform(features[lo:hi], variant)
         stats = dict(mean=train.mean((0, 1, 2), dtype=np.float64).tolist(),
                      std=train.std((0, 1, 2), dtype=np.float64).clip(1e-6).tolist())
+        del train
     # At the first three origins, replicate the earliest valid causal snapshot.
     data = {}
     for name, (a, b) in split.items():
-        source = features[max(lo, a-3):b]
+        source = transform(features[max(lo, a-3):b], variant)
         t = torch.tensor(source, device=device)
         t.sub_(torch.tensor(stats["mean"], device=device)).div_(torch.tensor(stats["std"], device=device))
         data[name] = (t.permute(0, 3, 1, 2).contiguous(), a-max(lo, a-3))
@@ -133,7 +143,8 @@ def run_product(product, x, archive, out, params, device):
     require(bool(((rate > 0) & (rate < 1)).all()), "训练样本缺少正类或负类")
     weights = ((1-rate)/rate).sqrt()
     heads = len(WINDOWS[product])
-    model = RiskNet(heads).to(device)
+    dense = params.get("variant") == "dense"
+    model = RiskNet(heads, dense=dense).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=params["lr"], weight_decay=.01)
     batch, curve, best = params["batch"], [], float("inf")
     path = out / (product+".pt")
@@ -168,7 +179,7 @@ def run_product(product, x, archive, out, params, device):
         print(product, curve[-1], flush=True)
     elapsed = time.perf_counter()-start
     version = product+"-"+digest(path)[:12]
-    restored = RiskNet(heads).to(device)
+    restored = RiskNet(heads, dense=dense).to(device)
     restored.load_state_dict(torch.load(path, map_location=device, weights_only=True))
     restored.eval()
     with torch.no_grad():

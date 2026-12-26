@@ -50,16 +50,6 @@ function observation(s:Step){
  if(s.tool==='build_report'&&d?.top_line?.line_id)return '汇总报告依据，首位线路为 '+d.top_line.line_id
  return s.result.summary||'已返回结果，点击核对详情'
 }
-async function revealStep(turn:number,index:number){
- selected.value=turn
- await nextTick()
- const panel=evidence.value
- const detail=panel?.querySelectorAll('details')[index]
- if(!panel||!detail)return
- detail.open=true
- const row=detail.closest<HTMLElement>('.trace-step')
- if(row)panel.scrollTop=row.offsetTop-10
-}
 const current=computed(()=>turns.value[selected.value])
 const context=computed(()=>turns.value.at(-1)?.context||{})
 let controller:AbortController|undefined
@@ -69,6 +59,18 @@ async function bottom(){
  const el=scroll.value
  if(el)el.scrollTop=busy.value?el.scrollHeight:Math.max(0,(el.querySelector('.turn:last-child') as HTMLElement)?.offsetTop-8||0)
  if(evidence.value)evidence.value.scrollTop=0
+}
+// Keep newly opened records in the chat viewport, without scrolling the page.
+function showRecord(event:Event){
+ const row=event.currentTarget as HTMLDetailsElement
+ const pane=scroll.value
+ if(!row.open||!pane||!pane.clientHeight)return
+ const bounds=pane.getBoundingClientRect()
+ const area=row.getBoundingClientRect()
+ const scale=bounds.height/pane.offsetHeight
+ if(!scale||area.bottom<=bounds.bottom)return
+ const distance=Math.min(area.bottom-bounds.bottom+12,area.top-bounds.top-12)
+ if(distance>0)pane.scrollTop+=distance/scale
 }
 async function send(question:string){
  const query=question.trim()
@@ -117,18 +119,7 @@ onBeforeUnmount(()=>controller?.abort())
     <div class="turn" v-for="(r,i) in turns" :key="i">
       <div class="user">{{r.query}}</div>
       <div class="answer" :class="{active:i===selected}" @click="selected=i">
-        <div class="top"><b>研判助手</b><button v-if="r.trace.length" @click="selected=i">{{r.trace.length}} 步工具记录 →</button></div>
-        <details v-if="r.trace.length" open class="method">
-          <summary>研判过程 <span>点击步骤查看右侧依据</span></summary>
-          <ol>
-            <li v-for="(s,k) in r.trace" :key="k">
-              <button type="button" :class="{failed:!s.result.ok}" @click.stop="revealStep(i,k)">
-                <span>{{k+1}}</span><strong>{{labels[s.tool]||s.tool}}</strong>
-                <span>{{observation(s)}}</span><span aria-hidden="true">↗</span>
-              </button>
-            </li>
-          </ol>
-        </details>
+        <div class="top"><b>研判助手</b></div>
         <TraceCharts :steps="r.trace"/>
         <div v-if="r.trace.at(-1)?.result.data?.markdown" class="report">
           <template v-for="(lineText,k) in r.answer.split('\n')" :key="k">
@@ -139,7 +130,42 @@ onBeforeUnmount(()=>controller?.abort())
           <button class="primary" @click="exportText('雷电预警报告.md',r.trace.at(-1)?.result.data.markdown)">下载报告 ↓</button>
         </div>
         <div v-else class="reply">{{r.answer}}</div>
-        <p>{{r.notice}}</p>
+        <details v-if="r.trace.length" class="method" @click.stop @toggle="showRecord">
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="18" rx="4"/>
+              <path d="m7 9 3 3-3 3m6 0h4"/>
+            </svg>
+            已调用 {{r.trace.length}} 次工具
+            <span v-if="r.trace.some(s=>!s.result.ok)" class="failed">含失败记录</span>
+          </summary>
+          <ol>
+            <li v-for="(s,k) in r.trace" :key="k">
+              <details class="call" @toggle="showRecord">
+                <summary :class="{failed:!s.result.ok}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="18" rx="4"/>
+                    <path d="m7 9 3 3-3 3m6 0h4"/>
+                  </svg>
+                  <span>{{s.result.ok?'已运行':'调用失败'}} {{labels[s.tool]||s.tool}}</span>
+                  <span class="preview">{{observation(s)}}</span>
+                  <span v-if="Number.isFinite(s.ms)" class="duration">{{s.ms}} ms</span>
+                </summary>
+                <div class="call-body">
+                  <code>{{s.tool}}</code><span v-if="s.worker"> · {{s.worker}}</span>
+                  <p v-if="purpose[s.tool]">{{purpose[s.tool]}}</p>
+                  <p class="result">{{s.result.summary||observation(s)}}</p>
+                  <p>数据来源　{{s.result.sources?.join(' · ')||'未提供'}}</p>
+                  <h4>输入参数</h4>
+                  <pre>{{JSON.stringify(s.args,null,2)}}</pre>
+                  <h4>返回结果</h4>
+                  <pre>{{JSON.stringify(s.result,null,2)}}</pre>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </details>
+        <p v-if="r.notice">{{r.notice}}</p>
         <button v-if="r.status==='error'" @click="send(r.query)">重试</button>
         <button v-if="r.notice==='待补充信息'&&i===turns.length-1&&r.context.intent" @click="send(r.context.line_id?stamp:line)">补充 {{r.context.line_id?stamp:line}} →</button>
       </div>
@@ -155,21 +181,14 @@ onBeforeUnmount(()=>controller?.abort())
   </div>
 </article>
 <aside class="box evidence" ref="evidence">
-  <h2>分析过程与工具调用</h2>
-  <p v-if="!current?.trace.length">主智能体按问题调度专业工具。提问后可在这里检查参数、数据来源和耗时。</p>
+  <h2>研判分析</h2>
+  <p v-if="!current?.trace.length">提问后，这里会汇总研判依据。工具记录可在每条回答下方展开。</p>
   <template v-else>
-    <p>按实际执行顺序展示，展开核对输入和返回值。</p>
+    <p>第 {{selected+1}} 轮 · {{current.query}}</p>
     <section class="trace-step" v-for="(s,i) in current.trace" :key="selected+'-'+i">
-      <div class="top"><b>{{i+1}}　{{labels[s.tool]||s.tool}}</b><small :class="{fail:!s.result.ok}">{{s.result.ok?'成功':'失败'}} · {{s.ms}} ms</small></div>
+      <div class="top"><b>{{i+1}}　{{labels[s.tool]||s.tool}}</b><small v-if="!s.result.ok" class="fail">未取得结果</small></div>
       <p>{{purpose[s.tool]}}</p>
       <div class="observation">{{s.result.summary||s.result.error}}</div>
-      <details>
-        <summary>{{s.tool}} · 详情</summary>
-        <p>{{s.worker}} · 输入参数</p>
-        <pre>{{JSON.stringify(s.args,null,2)}}</pre>
-        <p>数据来源　{{s.result.sources?.join(' · ')||'未提供'}}</p>
-        <pre>{{JSON.stringify(s.result,null,2)}}</pre>
-      </details>
     </section>
     <button class="minor" @click="exportText('研判轨迹.json',JSON.stringify(current,null,2))">下载本轮轨迹 ↓</button>
   </template>
@@ -184,19 +203,27 @@ onBeforeUnmount(()=>controller?.abort())
 .trace-step .fail{color:#ff8f91}
 .trace-step p{margin:6px 0;font-size:15px}
 .observation{font-size:16px;line-height:1.6;overflow-wrap:anywhere}
-.trace-step details{background:none;border:0;border-top:1px solid #29506e;padding:8px 0 0;margin-top:9px;border-radius:0;font-size:15px}
-.trace-step summary{overflow-wrap:anywhere}
 .reply{font-size:17px;line-height:1.65}
 .evidence .primary,.evidence .minor{flex:none}
 .evidence{position:relative}
-.method{margin-top:10px;border-block:1px solid #34516c;padding:9px 0;font-size:16px;line-height:1.5}
-.method summary{font-weight:600;color:#c3edff}
-.method summary span{font-size:14px;font-weight:400;color:#99b6ce;margin-left:12px}
-.method ol{list-style:none;padding:0;margin:5px 0 0}
-.method li button{display:grid;grid-template-columns:24px 145px 1fr 20px;gap:10px;text-align:left;align-items:center;width:100%;padding:5px;border-radius:6px;color:#d5e8f8}
-.method li button:hover{background:#1a405e}
-.method li button span:first-child{border-radius:50%;text-align:center;background:#164766;color:#95ecff}
-.method strong,.method li button span:last-child{color:#80e2f7}
-.method li button.failed,.method li button.failed strong{color:#ffb1a6}
-.method li button span:nth-child(3){overflow-wrap:anywhere}
+.method{margin-top:16px;font-size:17px;line-height:1.55}
+.method summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;padding:7px 0;color:#d8e8f6;width:fit-content;max-width:100%}
+.method summary::-webkit-details-marker{display:none}
+.method summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.method summary:hover{color:var(--cyan)}
+.method svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.method summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);opacity:.75;flex:none}
+.method[open]>summary::after,.call[open]>summary::after{transform:translateY(-2px) rotate(45deg)}
+.method ol{list-style:none;border-left:1px solid #41617d;margin:6px 0 4px 9px;padding-left:22px}
+.call summary{width:100%;color:#afc7dc;font-size:16px;padding:9px 6px 9px 0}
+.call[open]>summary{color:#9eeaff}
+.call .preview{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.call .duration{font-variant-numeric:tabular-nums;font-size:15px}
+.method .failed,.method .call summary.failed{color:#ffb2a7}
+.call-body{padding:15px 18px;margin:2px 0 12px 30px;background:#091e33;border-radius:9px;overflow-wrap:anywhere;font-size:16px}
+.call-body code,.call-body h4{font-size:16px;color:#92e3f9}
+.call-body h4{margin-top:14px}
+.call-body p{margin:5px 0}
+.call-body .result{color:#e4f3ff}
+.call-body pre{margin:5px 0 0;max-height:230px;background:#051425;cursor:text}
 </style>

@@ -1,5 +1,11 @@
 # 模型训练模块
 
+## #7 · 列式查询、数据审计与微批对账
+
+[数据审计](results/data_audit.md) · [EDA 笔记本](notebooks/01_eda.ipynb) · [性能与压测](results/bigdata_perf.md) · [质量门](results/data_quality.json) · [血缘与 SQL](results/lineage.md)
+
+在仓库根目录使用安装了 requirements.txt 的项目环境，执行 `python model_training/scripts/etl_parquet_duckdb.py`。程序复用 #6 的输入包，独立核验后在 `model_training/local_outputs/issue7` 建立 DuckDB 和八表 Parquet。可用 `--day 2026-06-15` 单独回放指定分区。压力测试数据只在临时库使用，模型权重和真实预测帧不参与。课程官方校验包未提供，当前质量门结果仅适用于 CSV v2 自建清单。
+
 ## #11 · 真实预测帧与线路风险
 
 [导出、分级及联调简报](results/line_risk_brief.md) · [线路风险敏感性分析](results/line_risk_sensitivity.md)

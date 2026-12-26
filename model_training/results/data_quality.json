@@ -1,0 +1,681 @@
+{
+  "edition": "CSV v2",
+  "gates": {
+    "G1": {
+      "expected": "八个 CSV 与自建 v2 清单及 #6 一致，官方清单另列",
+      "on_failure": "停止下游，恢复原文件并核对清单",
+      "actual": {
+        "raw": {
+          "faults.csv": "f81338a279c5a0dfd51ae8e7197bd48a755bffb794171e39342af09aa2c26532",
+          "grid_2km.csv": "fb85f732bc61aaed793f1e075f053435134f652a45cbeab503b2e37a6f838dbc",
+          "lightning_points_202606.csv": "f30fc2737ed2c76e0e7600b1fc3cd17d0b34528b9a92abdbcbeab63b9f36cee6",
+          "lines.csv": "410cb94d3e69b7d8ac529fbaf64458bfa80332dda4e775c57de20996dce0bedd",
+          "measures_library.csv": "2c79ca868ba0174501b76d525d7401f41efd436941594054b022b2107297571a",
+          "regulations_index.csv": "e7de1b10c51c96f1b258d01a5c439c57e7a0a53543d97394bc1fc322bd7c8267",
+          "towers.csv": "84130502db30f6c5d897eea8b2d8314b468a3651d02873a38bb0cdf37e742e99",
+          "weather_1h_2km.csv": "a06ed1fda35c85fe801618bbf37e2907d7c626f5756f918b21ce1aad4f5ddc54"
+        },
+        "csv_manifest": {
+          "faults.csv": "27de9ca36be21d1cdc2507c5960e33fe6478690db89f3301dda3bf99a1d3671a",
+          "grid_2km.csv": "a39f50e2144284173a3958952766cb4f0d8260712223a98f86154f0d060c5d5d",
+          "lightning_points_202606.csv": "ea22e9a145d85316b7d12692b74b370f084ec8649d41e92d73d7f0f73e9c4940",
+          "lines.csv": "60687ed6a4d5d9b7fd5bb47bd8eccc45ada58e1ea3f7ecb41f46cc913c2daa82",
+          "measures_library.csv": "92cbc334d4935b73e52b586afa2a7813000b0a61f5fcf8add02744fc5bb266a1",
+          "regulations_index.csv": "4ba81b526b368fe8e7e8a2db607805ff0637587c3ed69899fcd9e1eeca00c2d9",
+          "towers.csv": "18921bd2ba6f5687bc841555d6038ce67e273a52af15f07ae3d6d010fd8ddf69",
+          "weather_1h_2km.csv": "ee1833976e7073a14eeaebda5e2f4e3bb1486896ce9e59d9847e9536cc5c9b6a"
+        },
+        "manifest_policy": "按自建八表清单先比较原字节，再仅允许 CRLF 归一化为 LF",
+        "local_status": "通过",
+        "official_present": {
+          "SHA256SUMS.txt": false,
+          "manifest.json": false,
+          "load_data.py": false,
+          "aggregate_lightning.py": false,
+          "lightning_grid_15min.npz": false
+        },
+        "official_status": "待验",
+        "issue6": {
+          "lightning_grid_15min.npz": "989e98722cda708e0c70e8d8df34a382fb3f7502e78f7da0acc354d42498969c",
+          "origins.npz": "42d17d69c2a2ca150d804f777497f93851b9937b8ebcb0b0ee52fa9734d5e7c2",
+          "feature_config.json": "3575f0149bcc4b1ed1018e7621d3350011f5d7569f5ab6ca75119040e5254caa",
+          "features.npy": "5db6991085c92f04b6df908251b1fd55359af5629dbc4c276769a99277492128"
+        }
+      },
+      "status": "通过"
+    },
+    "G2": {
+      "expected": "378741 条落雷、372914 入格、入格率约 98.46%、六月 30 分区、720 气象小时",
+      "on_failure": "停止下游，定位范围或外键差异",
+      "actual": {
+        "rows": {
+          "faults.csv": 23,
+          "grid_2km.csv": 4615,
+          "lightning_points_202606.csv": 378741,
+          "lines.csv": 10,
+          "measures_library.csv": 18,
+          "regulations_index.csv": 8,
+          "towers.csv": 2272,
+          "weather_1h_2km.csv": 1416960
+        },
+        "in_grid": 372914,
+        "rate": 0.9846148159296194,
+        "first": "2026-06-01T00:01:38.491000",
+        "last": "2026-06-30T23:59:47.706000",
+        "weather_hours": 720,
+        "weather_cells": 1968,
+        "replay": {
+          "day": "2026-06-15",
+          "rows": 12168,
+          "unchanged": 29,
+          "equal": true
+        },
+        "gzip_bytes": 10773339,
+        "gzip_sha256": "aeff93745de46e87101743015e49c602a35500607c8e3a4884bd1cfde411bd95",
+        "parquet_bytes": 15366994
+      },
+      "status": "通过"
+    },
+    "G3": {
+      "expected": "2880 × 4615 个帧格的次数和绝对电流峰值与本地 NPZ 完全一致",
+      "on_failure": "停止下游，定位日期、格点和字段",
+      "actual": {
+        "total": 372914,
+        "compared": 13291200,
+        "count_differences": 0,
+        "peak_differences": 0,
+        "plan": {
+          "scan": {
+            "Function": "READ_PARQUET",
+            "Projections": [
+              "current_ka",
+              "cell_id"
+            ],
+            "Filters": [
+              "current_ka<-10.0",
+              "in_grid=1"
+            ],
+            "File Filters": "(date = '2026-06-15'::DATE)",
+            "Scanning Files": "1/30",
+            "Estimated Cardinality": "9803"
+          },
+          "operators": [
+            "HASH_GROUP_BY",
+            "PROJECTION",
+            "READ_PARQUET"
+          ]
+        }
+      },
+      "status": "通过"
+    },
+    "G4": {
+      "expected": "时间顺序 2006/429/431，预热 24 帧，96 帧标签不跨段",
+      "on_failure": "停止下游，修正时间掩码后重算",
+      "actual": {
+        "history_frames": 24,
+        "label_only_ranges_half_open": {
+          "train": [
+            0,
+            1911
+          ],
+          "validation": [
+            2006,
+            2340
+          ],
+          "test": [
+            2435,
+            2771
+          ]
+        },
+        "label_only_counts": {
+          "train": 1911,
+          "validation": 334,
+          "test": 336
+        },
+        "effective_origin_count": 2557,
+        "raw_segment_counts_from_task_book": {
+          "train": 2006,
+          "validation": 429,
+          "test": 431
+        },
+        "raw_segment_sum": 2866,
+        "full_month_frames": 2880,
+        "unassigned_frames": 14,
+        "raw_boundaries_half_open": {
+          "train": [
+            0,
+            2006
+          ],
+          "validation": [
+            2006,
+            2435
+          ],
+          "test": [
+            2435,
+            2866
+          ],
+          "unassigned": [
+            2866,
+            2880
+          ]
+        },
+        "leakage_safe_start_ranges_half_open": {
+          "train": [
+            24,
+            1911
+          ],
+          "validation": [
+            2006,
+            2340
+          ],
+          "test": [
+            2435,
+            2771
+          ]
+        },
+        "leakage_safe_start_counts": {
+          "train": 1887,
+          "validation": 334,
+          "test": 336
+        },
+        "policy": "chronological; require 24 past frames and a 96-frame target inside the split"
+      },
+      "status": "通过"
+    },
+    "G5": {
+      "expected": "四路径及两档压测各三轮、微批对账、EDA 与报告均可复核",
+      "on_failure": "补齐依赖、脚本和结果后重新执行",
+      "actual": {
+        "reports_sha256_lf": {
+          "results/data_audit.md": "49e1bd4f8fe20cc445b4f6534ad9d8311ba9127b2b168a7f6de53cab4b1c491b",
+          "results/lineage.md": "f5d8bc07be1d9f929b185e46d19e77a20672bd92e36985ea3bca8757542fa96a",
+          "results/bigdata_perf.md": "65813b4a92edd837363cf6dbab96700e850471c3e9bcbe0ff644af4214b154da"
+        },
+        "figures_sha256": {
+          "timeline.png": "89a5090c4fa99d0982a1b09f2d2b855c465e6803bc49f27d77dd19b32cb3d99e",
+          "labels.png": "0f48a486b0a37466b3c535c88798d911fd76b381b955046ff04e1e2948bfb3cd",
+          "spatial.png": "1b4e41b44185eb57347db3b6bb8217ae4f65591d381a56d82a02b828c896dabb",
+          "weather.png": "c14d602e3d09865f37195a91f2b686707492b9729c17f797ba5e754cd31c1193"
+        },
+        "verified_runs": 12,
+        "stress_runs": 6,
+        "command": "python model_training/scripts/etl_parquet_duckdb.py"
+      },
+      "status": "通过"
+    }
+  },
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "logical_cores": 32,
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.8",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "duckdb": "1.5.6",
+      "polars": "1.44.2",
+      "pyarrow": "27.0.0",
+      "matplotlib": "3.11.2",
+      "scipy": "1.17.1"
+    }
+  },
+  "threads": 4,
+  "repetitions": 3,
+  "features": {
+    "origins": [
+      24,
+      1910,
+      2006,
+      2339,
+      2435,
+      2770
+    ],
+    "columns": [
+      {
+        "index": 0,
+        "name": "count_15m",
+        "unit": "次",
+        "source": "L",
+        "window": "[t-1,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 1,
+        "name": "count_60m",
+        "unit": "次",
+        "source": "L",
+        "window": "[t-4,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 2,
+        "name": "count_180m",
+        "unit": "次",
+        "source": "L",
+        "window": "[t-12,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 3,
+        "name": "count_360m",
+        "unit": "次",
+        "source": "L",
+        "window": "[t-24,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 4,
+        "name": "max_abs_ka",
+        "unit": "kA",
+        "source": "max_abs_current_ka",
+        "window": "[t-1,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 5,
+        "name": "box3",
+        "unit": "次",
+        "source": "L 3×3",
+        "window": "[t-4,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 6,
+        "name": "box5",
+        "unit": "次",
+        "source": "L 5×5",
+        "window": "[t-4,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 7,
+        "name": "disk10km",
+        "unit": "次",
+        "source": "L 欧氏距离≤5格",
+        "window": "[t-4,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 8,
+        "name": "active_share",
+        "unit": "比例",
+        "source": "L>0 格数/4615",
+        "window": "[t-1,t)",
+        "missing_flag": null
+      },
+      {
+        "index": 9,
+        "name": "precip",
+        "unit": "mm/h",
+        "source": "weather_1h_2km",
+        "window": "上一个完整小时",
+        "missing_flag": "precip_missing"
+      },
+      {
+        "index": 10,
+        "name": "temp",
+        "unit": "°C",
+        "source": "weather_1h_2km",
+        "window": "上一个完整小时",
+        "missing_flag": "temp_missing"
+      },
+      {
+        "index": 11,
+        "name": "rh",
+        "unit": "%",
+        "source": "weather_1h_2km",
+        "window": "上一个完整小时",
+        "missing_flag": "rh_missing"
+      },
+      {
+        "index": 12,
+        "name": "press",
+        "unit": "hPa",
+        "source": "weather_1h_2km",
+        "window": "上一个完整小时",
+        "missing_flag": "press_missing"
+      },
+      {
+        "index": 13,
+        "name": "ws",
+        "unit": "m/s",
+        "source": "weather_1h_2km",
+        "window": "上一个完整小时",
+        "missing_flag": "ws_missing"
+      },
+      {
+        "index": 14,
+        "name": "precip_missing",
+        "unit": "0/1",
+        "source": "precip",
+        "window": "上一个完整小时，缺测为1",
+        "missing_flag": null
+      },
+      {
+        "index": 15,
+        "name": "temp_missing",
+        "unit": "0/1",
+        "source": "temp",
+        "window": "上一个完整小时，缺测为1",
+        "missing_flag": null
+      },
+      {
+        "index": 16,
+        "name": "rh_missing",
+        "unit": "0/1",
+        "source": "rh",
+        "window": "上一个完整小时，缺测为1",
+        "missing_flag": null
+      },
+      {
+        "index": 17,
+        "name": "press_missing",
+        "unit": "0/1",
+        "source": "press",
+        "window": "上一个完整小时，缺测为1",
+        "missing_flag": null
+      },
+      {
+        "index": 18,
+        "name": "ws_missing",
+        "unit": "0/1",
+        "source": "ws",
+        "window": "上一个完整小时，缺测为1",
+        "missing_flag": null
+      },
+      {
+        "index": 19,
+        "name": "land_proxy",
+        "unit": "0/1",
+        "source": "首小时气象任一要素有值",
+        "window": "首小时结束后固定",
+        "missing_flag": null
+      },
+      {
+        "index": 20,
+        "name": "row_norm",
+        "unit": "比例",
+        "source": "row/64 向北",
+        "window": "静态",
+        "missing_flag": null
+      },
+      {
+        "index": 21,
+        "name": "col_norm",
+        "unit": "比例",
+        "source": "col/70 向东",
+        "window": "静态",
+        "missing_flag": null
+      },
+      {
+        "index": 22,
+        "name": "center_km",
+        "unit": "km",
+        "source": "2×格点至(32,35)的欧氏距离",
+        "window": "静态",
+        "missing_flag": null
+      },
+      {
+        "index": 23,
+        "name": "day_sin",
+        "unit": "1",
+        "source": "sin(2π×日内帧/96)",
+        "window": "起报日历",
+        "missing_flag": null
+      },
+      {
+        "index": 24,
+        "name": "day_cos",
+        "unit": "1",
+        "source": "cos(2π×日内帧/96)",
+        "window": "起报日历",
+        "missing_flag": null
+      }
+    ],
+    "differences": 0
+  },
+  "microbatch": {
+    "events": 12076,
+    "batches": 566,
+    "late_injected": 1,
+    "dropped": 1,
+    "late_time": "2026-06-15T00:00:00.876000",
+    "watermark": "2026-06-15T23:44:55.208000",
+    "windows": 96,
+    "compared": 443040,
+    "count_differences": 0,
+    "peak_differences": 0
+  },
+  "baseline": {
+    "pandas gzip CSV": {
+      "ms": [
+        473.774,
+        461.265,
+        519.732
+      ],
+      "median_ms": 473.774
+    },
+    "pandas Parquet": {
+      "ms": [
+        136.027,
+        61.523,
+        60.988
+      ],
+      "median_ms": 61.523
+    },
+    "DuckDB Parquet": {
+      "ms": [
+        33.384,
+        31.239,
+        30.122
+      ],
+      "median_ms": 31.239
+    },
+    "Polars Parquet": {
+      "ms": [
+        36.012,
+        30.585,
+        30.656
+      ],
+      "median_ms": 30.656
+    }
+  },
+  "stress": {
+    "10": {
+      "rows": 3787410,
+      "in_grid": 3729140,
+      "build": {
+        "ms": [
+          172.435,
+          169.651,
+          171.77
+        ],
+        "median_ms": 171.77
+      },
+      "aggregate": {
+        "ms": [
+          46.383,
+          72.33,
+          47.409
+        ],
+        "median_ms": 47.409
+      },
+      "count_differences": 0,
+      "peak_differences": 0
+    },
+    "50": {
+      "rows": 18937050,
+      "in_grid": 18645700,
+      "build": {
+        "ms": [
+          717.582,
+          743.888,
+          754.462
+        ],
+        "median_ms": 743.888
+      },
+      "aggregate": {
+        "ms": [
+          141.534,
+          145.976,
+          148.589
+        ],
+        "median_ms": 145.976
+      },
+      "count_differences": 0,
+      "peak_differences": 0
+    }
+  },
+  "eda": {
+    "resolutions": [
+      {
+        "minutes": 5,
+        "frames": 8640,
+        "total": 372914,
+        "active": 150160,
+        "rate": 0.003765900244773484
+      },
+      {
+        "minutes": 15,
+        "frames": 2880,
+        "total": 372914,
+        "active": 106210,
+        "rate": 0.007991001564945227
+      },
+      {
+        "minutes": 30,
+        "frames": 1440,
+        "total": 372914,
+        "active": 84190,
+        "rate": 0.01266853256289876
+      }
+    ],
+    "labels": {
+      "1h×24 · 首头": {
+        "first_cells": 12,
+        "first": 0.002600216684723727,
+        "mean": 0.018989567377741247,
+        "median": 0.0030335861321776816,
+        "p95": 0.11674972914409519,
+        "maximum": 0.35384615384615387,
+        "peak_origin": 144,
+        "zero_frames": 102
+      },
+      "3h×8 · 首头": {
+        "first_cells": 29,
+        "first": 0.00628385698808234,
+        "mean": 0.04012551213558985,
+        "median": 0.009750812567713976,
+        "p95": 0.23583965330444195,
+        "maximum": 0.38743228602383534,
+        "peak_origin": 142,
+        "zero_frames": 3
+      },
+      "1h&3h · 1 h": {
+        "first_cells": 12,
+        "first": 0.002600216684723727,
+        "mean": 0.018989567377741247,
+        "median": 0.0030335861321776816,
+        "p95": 0.11674972914409519,
+        "maximum": 0.35384615384615387,
+        "peak_origin": 144,
+        "zero_frames": 102
+      },
+      "1h&3h · 3 h": {
+        "first_cells": 29,
+        "first": 0.00628385698808234,
+        "mean": 0.04012551213558985,
+        "median": 0.009750812567713976,
+        "p95": 0.23583965330444195,
+        "maximum": 0.38743228602383534,
+        "peak_origin": 142,
+        "zero_frames": 3
+      },
+      "3h×8 · 第 5 头": {
+        "first_cells": 1541,
+        "first": 0.3339111592632719,
+        "mean": 0.04179555671784909,
+        "median": 0.009967497291440953,
+        "p95": 0.2471722643553629,
+        "maximum": 0.38743228602383534,
+        "peak_origin": 94,
+        "zero_frames": 3
+      }
+    },
+    "weather": {
+      "total": 3322800,
+      "rows": 1416960,
+      "absent": 1905840,
+      "missing": {
+        "precip": 0,
+        "temp": 20160,
+        "rh": 0,
+        "press": 0,
+        "ws": 20160
+      },
+      "rates": {
+        "precip": 0.5735644637053088,
+        "temp": 0.5796316359696642,
+        "rh": 0.5735644637053088,
+        "press": 0.5735644637053088,
+        "ws": 0.5796316359696642
+      },
+      "overall": 0.5759913326110508
+    },
+    "most_strokes": 11771,
+    "busiest_frame": 735
+  },
+  "scripts_sha256_lf": {
+    "scripts/etl_parquet_duckdb.py": "63468d482f129e2a91988a4e4577f9bfc889d9cdaa6d9da255bed5ef86c72346",
+    "scripts/m2_store.py": "4239140fb16a5963c4694b784b27ab61e926d939a6f6dd6f71653d18512709b9",
+    "scripts/m2_workloads.py": "682a07109208d818161999ac8f68eeeeb4d165fa96c188a567557b4a79b7f458",
+    "scripts/m2_eda.py": "ddb0831a91803e3df30b1d8fdf870b2a50ebe16e85e6adb961e7892ec009f103",
+    "scripts/m2_reports.py": "3920041c7943b49f26e85ad2cff5ab0e49038de55cdb13bb10db3aa9a5f0490e",
+    "scripts/source_checks.py": "85078bb84301c1137704db2974d42247617bf9c3a921c74e27df1d2a0631ded6",
+    "scripts/training_features.py": "9b3c41ef83b9c96f4fc01df7bee27a56dedf16515d4b028c363828f69f886470",
+    "scripts/01_data_check.py": "760980ac30822111eb201034756b2ce3890cd1460c73fce206bb1bf9e08874bf",
+    "scripts/04_line_risk.py": "5b471a9e1eb3cea28e675bc3615dd489841be2c5ddaddf2c5918e82a34bca9fd",
+    "taskbook_split.py": "384b4081017552853268174aeae9dbbd19b77e980809c974761b22aa3bd2b751",
+    "notebooks/01_eda.ipynb": "c67d420ff7f9312698227472cd70cf800447cfd3d3d4a7b748eedda6534cab89"
+  },
+  "freeze_id": "00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+  "parquet_sha256": {
+    "faults.parquet": "4f567240d216def916674ee42910300f80ec1e3d5bc731175990ba7bc60c09f1",
+    "grid_2km.parquet": "284796f3bc58ba24fb7490b706d06db34b3c9d48502a2b4e77f0516771881aa7",
+    "lightning/date=2026-06-01/points.parquet": "2d98a7a4e761367f401e00502edfa0f325da12226dc686f6ce6a8e82a294d743",
+    "lightning/date=2026-06-02/points.parquet": "b7257061909bc418a9106d540f7cd2e948314aee63122b833d53211a8044018d",
+    "lightning/date=2026-06-03/points.parquet": "3412e5bce8bffb3a30d379e4a3480333c77b6bcde286c92428080cd5396f2b53",
+    "lightning/date=2026-06-04/points.parquet": "15c6c4d475674de66201cc3cbbc85b9c8195a6709404fce4b76d988dcaf0236b",
+    "lightning/date=2026-06-05/points.parquet": "f5bf1648752024c6fb2f3f4ecb8ecbb0ca553a338bccd5732e04b5af278418d2",
+    "lightning/date=2026-06-06/points.parquet": "14856222ea83a31db66cbd6c5e39cdfe70fb208f5183bb1d7caa2e003cfeb256",
+    "lightning/date=2026-06-07/points.parquet": "81f855b05c2c5da324db5503142332872f7fedfd4d9a028ee662cbe9c95038f4",
+    "lightning/date=2026-06-08/points.parquet": "fde1977e016cd047ceda78a30e0c4647e92a0e9781177e440d621b3b9105029f",
+    "lightning/date=2026-06-09/points.parquet": "101ab588e89011c420d51aad115e64e745ef450cb582c05ed21b4da529325674",
+    "lightning/date=2026-06-10/points.parquet": "ae6cea85b1f1b9e03c6a9ce2988fbda5f743b78b438d363762086e025361e400",
+    "lightning/date=2026-06-11/points.parquet": "186813b14e780efbc5eab867f496c7752cbc03298b17a2972a7fb2af01c316f3",
+    "lightning/date=2026-06-12/points.parquet": "564731b82dedcf35345de9774d2ee8882e3a3f39cc75e7a595c0dcfbef9715b3",
+    "lightning/date=2026-06-13/points.parquet": "e8c64d55e1115710ccbb61b253c59d51b5a88d2b25d4f07584e8ce396d9aa2bc",
+    "lightning/date=2026-06-14/points.parquet": "311acd84711ecb90c27c8f49e1acd2ce272f76ad4c1fe6335618682490b2c631",
+    "lightning/date=2026-06-15/points.parquet": "46c1cd31290d9ca533d50fe728d8e254fc14870d2910caced09d8663a3bdcef9",
+    "lightning/date=2026-06-16/points.parquet": "1537d1b88f4828ab76f793c732240ac98b7038f46fe70dc4a63092669c030bdc",
+    "lightning/date=2026-06-17/points.parquet": "c2e7d3da48063776d13b3c7ad50298160374a69bef5e33a97972baf16fd14cfa",
+    "lightning/date=2026-06-18/points.parquet": "952cae84dbbff760bd5078ccc2c6dc380f54ced7590053c72b3bad3e6db173b8",
+    "lightning/date=2026-06-19/points.parquet": "2eafc061739e3c855088abc63907e86295b62b2383c28fa3bad221c34b82e7bc",
+    "lightning/date=2026-06-20/points.parquet": "65619119acd0fecf924865a6c0eb931de9b0141aa6e120935e4a5086386ca8a5",
+    "lightning/date=2026-06-21/points.parquet": "b049ab5665abc909315c071160eefe35fbcff7a5135b77b6f87efe78aa8ec7ce",
+    "lightning/date=2026-06-22/points.parquet": "77b9da6b05e97cb8890606048ac8be914c8ab5e9e68d54ae73be42fc4031c693",
+    "lightning/date=2026-06-23/points.parquet": "01a4b711915ca377a7cdc3e791789aaafda894d9ac7e5ee10f338dc549121349",
+    "lightning/date=2026-06-24/points.parquet": "2ca0b68f9f290cfc96485794089293ded5090501b3574f3eda1c4aa320a2c958",
+    "lightning/date=2026-06-25/points.parquet": "aaf0a7eefd509e111fb1e72f7f74c1b92a8874d7f1043fcbfef04c3409cd0062",
+    "lightning/date=2026-06-26/points.parquet": "48bbba181bff7c91b8427afd57bcdcc5d3ea443d57a4996f75978fcc8f70dd59",
+    "lightning/date=2026-06-27/points.parquet": "3d18a75f077ff5d9826f4a985e5fd7cca0629f819570d6e5f83227345093840b",
+    "lightning/date=2026-06-28/points.parquet": "db983cfe7101b39b85d2ab8f5abfbe06828955081373cf587af56d6dc4d1bc50",
+    "lightning/date=2026-06-29/points.parquet": "8fa4c08a7dc0da3b8c3215a3e18299fb04fb00f568dec8a5069301f79de4d67c",
+    "lightning/date=2026-06-30/points.parquet": "dffb70ecfc04cab57d3f253ae3a596daadb751f7c6a5e9035500ac349f3d19e9",
+    "lines.parquet": "9abb85259ee50763be270672b7e8d55fe1f6098f8da824217ec0ce1a84bde944",
+    "measures_library.parquet": "28fcef73f76647b5f0bbf27aa0a7e39016a14ba532146ebc08e6d1ca9ae73490",
+    "regulations_index.parquet": "2b0cfc6b14202a3f5a220fa7cd0e33699f0febdc267af5f812e9c4920bb7d56b",
+    "towers.parquet": "1d99ab6e81c866de869cc150ddf4175a60653f93cd33eefa67f63457ad7ff9a4",
+    "weather_1h_2km.parquet": "3d0a723298089692db7bddc5e1d0e252d84a67d6fcd824fe781f8c206dbbd0f2"
+  }
+}

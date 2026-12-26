@@ -11,7 +11,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langsmith import tracing_context
 
-from agent.data_provider import LIMIT, ROOT, ToolInputError
+from agent.data_provider import ROOT, DataError, ToolInputError, data_source, usage_note
 from agent.planner import Plan, RulePlanner, make_plan
 from scripts.agent_tools import execute_tool
 
@@ -136,12 +136,14 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         raise ToolInputError("最大规划轮次应为 1 到 20 的整数。")
     if not isinstance(query, str) or not query.strip() or len(query) > 500:
         raise ToolInputError("请输入 1 到 500 个字符的问题。")
+    mock = data_source() == "mock"
+    note = usage_note()
     plan = make_plan(query, context or {}, current_frame)
     with tracing_context(enabled=False):
         state = (graph or default_graph()).invoke(
             {
                 "messages": [
-                    SystemMessage(content=MODE + "。只引用工具观测，缺参追问。" + LIMIT),
+                    SystemMessage(content=MODE + "。只引用工具观测，缺参追问。" + note),
                     HumanMessage(content=query),
                 ],
                 "query": query,
@@ -176,7 +178,7 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         ok=ok,
         query=query,
         mode=MODE,
-        is_mock=True,
+        is_mock=mock,
         iterations=state["iterations"],
         max_iterations=max_iterations,
         status=state["status"],
@@ -184,7 +186,9 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         context=context,
         trace=trace,
         sources=sorted({s for t in trace for s in t["result"].get("sources", [])}),
-        answer=f"【模拟 · {MODE}】\n" + answer + ("\n" + LIMIT if LIMIT not in answer else ""),
+        answer=f"【{'模拟' if mock else '本地历史'} · {MODE}】\n"
+        + answer
+        + ("\n" + note if note not in answer else ""),
     )
 
 
@@ -202,15 +206,23 @@ def save_results(result):
 
 def main():
     parser = argparse.ArgumentParser(description=MODE)
-    parser.add_argument(
-        "question", nargs="?", default="2026-06-01 08:00 联合研判 MOCK-LINE-001 风险"
-    )
+    parser.add_argument("question", nargs="?")
     parser.add_argument("--max-iterations", type=int, choices=range(1, 21), default=6)
     parser.add_argument("--interactive", action="store_true", help="在同一个终端连续追问")
     parser.add_argument(
         "--save", action="store_true", help="本地保存最近一次轨迹，报告另存为 Markdown"
     )
     args = parser.parse_args()
+    try:
+        local = data_source() == "local"
+    except DataError as exc:
+        parser.error(str(exc))
+    if args.question is None:
+        args.question = (
+            "查询 2026-06-15 11:45 至 12:45 全域实况落雷，并统计 FDR-05 走廊落雷"
+            if local
+            else "2026-06-01 08:00 联合研判 MOCK-LINE-001 风险"
+        )
     context = {}
     while True:
         try:

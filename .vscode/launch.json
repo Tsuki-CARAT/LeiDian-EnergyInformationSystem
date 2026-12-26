@@ -2,6 +2,19 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "课设｜Issue 17 本地历史落雷查询",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["realtime.replay_gateway:app", "--host", "127.0.0.1", "--port", "8765"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "local"},
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
             "name": "课设｜启动智能体与 SSE 联调页",
             "type": "debugpy",
             "request": "launch",
@@ -10,6 +23,7 @@
             "python": "${workspaceFolder}/.venv/Scripts/python.exe",
             "cwd": "${workspaceFolder}",
             "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "mock"},
             "console": "integratedTerminal",
             "justMyCode": true
         },

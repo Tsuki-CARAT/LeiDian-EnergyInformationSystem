@@ -2,6 +2,8 @@
 
 ## M5 / M6 本地联调
 
+**本地历史落雷（#17）** 在 VS Code 的“运行和调试”选择“课设｜Issue 17 本地历史落雷查询”，按 F5 打开 [联调页](http://127.0.0.1:8765/)。数据目录、双范围查询、DuckDB 独立复算及错误处理见 [本地历史查询说明](docs/issue17.md)。
+
 第一阶段使用共享模拟帧和 LangGraph 规则规划器。启动、验收命令和 API 示例见 [智能体与 SSE 回放说明](docs/issue4.md)。本地运行无需模型密钥，暂未接入真实预测。
 
 在已配置的项目根目录执行 `python -m scripts.verify_issue4` 可重新生成本机验收结果。使用 `python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765` 启动后访问 [本地联调页](http://127.0.0.1:8765/)。

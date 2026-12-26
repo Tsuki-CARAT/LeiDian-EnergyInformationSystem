@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tsuki-CARAT/LeiDian-EnergyInformationSystem/blob/main/model_training/schemas/probability_frame.schema.json",
+  "title": "Lightning probability frame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "frame_time", "product", "grid", "probability_grid", "lightning_points", "line_risks", "is_mock", "model_version"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "frame_time": {"type": "string", "format": "date-time", "description": "UTC or offset-aware ISO-8601 time aligned to a 15-minute boundary"},
+    "product": {"enum": ["1h_24", "3h_8", "1h_3h"]},
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows", "cols", "resolution_km", "cell_id_formula", "coordinate_origin"],
+      "properties": {
+        "rows": {"const": 65},
+        "cols": {"const": 71},
+        "resolution_km": {"const": 2},
+        "cell_id_formula": {"const": "row * 71 + col"},
+        "coordinate_origin": {"const": "top_left_zero_based"}
+      }
+    },
+    "probability_grid": {
+      "type": "array",
+      "minItems": 65,
+      "maxItems": 65,
+      "items": {
+        "type": "array",
+        "minItems": 71,
+        "maxItems": 71,
+        "items": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "lightning_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_time", "row", "col", "cell_id"],
+        "properties": {
+          "event_time": {"type": "string", "format": "date-time"},
+          "row": {"type": "integer", "minimum": 0, "maximum": 64},
+          "col": {"type": "integer", "minimum": 0, "maximum": 70},
+          "cell_id": {"type": "integer", "minimum": 0, "maximum": 4614}
+        }
+      }
+    },
+    "line_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line_id", "risk_probability", "risk_level"],
+        "properties": {
+          "line_id": {"type": "string", "minLength": 1},
+          "risk_probability": {"type": "number", "minimum": 0, "maximum": 1},
+          "risk_level": {"enum": ["low", "medium", "high", "unknown"]}
+        }
+      }
+    },
+    "is_mock": {"type": "boolean"},
+    "model_version": {"type": ["string", "null"]}
+  }
+}
+

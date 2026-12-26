@@ -9,6 +9,7 @@ from typing import Annotated, Literal, get_type_hints
 
 from pydantic import ConfigDict, Field, ValidationError, create_model
 
+from agent import summaries
 from agent.data_provider import (
     LIMIT,
     MAX_CELL_ID,
@@ -34,6 +35,7 @@ Cell = Annotated[int, Field(ge=0, le=MAX_CELL_ID)]
 Level = Literal["红", "橙", "黄", "蓝"]
 CORE_TOOLS = {}
 TOOL_SCHEMAS = {}
+TOOL_INPUTS = {}
 RISK_NOTE = "按额外合成杆塔表逐塔聚合，风险分不是跳闸概率。"
 PRODUCT_NOTE = "共享帧未指定预测头，不能推断具体预报时段。"
 MEASURES = ["measures_library.csv", "regulations_index.csv"]
@@ -53,6 +55,7 @@ def register(outputs):
         args_type = create_model(
             name + "Args", __config__=ConfigDict(extra="forbid", strict=True), **fields
         )
+        TOOL_INPUTS[name] = args_type
         TOOL_SCHEMAS[name] = {
             "description": func.__doc__,
             "input": args_type.model_json_schema(),
@@ -232,21 +235,10 @@ def query_lightning(
         frames=frames,
         hotspots=[dict(cell_id=k, count=v) for k, v in best],
     )
-    summary = (
-        f"{line_id or '全域'} 北京时间 [{start.isoformat(' ')}, {end.isoformat(' ')}) "
-        f"{'模拟' if src.is_mock else '入格'}落雷 {counts.total()} 次，活跃格 {len(counts)} 个。"
-    )
     notes = ["按事件时间左闭右开统计，走廊按杆塔所在格去重。"]
     if src.is_mock:
         notes.append("样例没有雷电流，强度及极性不可用。")
-    else:
-        summary += f"正闪 {positive} 次，负闪 {negative} 次。"
-        summary += f"最大绝对电流 {peak:g} kA。" if peak is not None else "无落雷，无电流峰值。"
-        if best:
-            summary += (
-                "热点格点（编号与次数）" + "、".join(f"{k}（{v} 次）" for k, v in best) + "。"
-            )
-    return data, summary, list(src.sources if line_id else src.sources[:1]), notes
+    return data, summaries.lightning(data), list(src.sources if line_id else src.sources[:1]), notes
 
 
 @register(
@@ -289,12 +281,12 @@ def query_grid_probability(
         cells_ge_expose=sum(p >= 0.35 for _, p in values),
         top_cells=[dict(cell_id=i, probability=p) for i, p in best],
     )
-    scope = line_id or (f"格点 {cell_id}" if cell_id is not None else "全域")
-    summary = (
-        f"{meta['frame_time']} {scope}模拟概率均值 {data['prob_mean']:.4%}，"
-        f"最大 {data['prob_max']:.2%}（格点 {best[0][0]}）。"
+    return (
+        data,
+        summaries.grid(data),
+        [source] + ([TOWERS] if line_id else []),
+        [note, "阈值仅供演示。"],
     )
-    return data, summary, [source] + ([TOWERS] if line_id else []), [note, "阈值仅供演示。"]
 
 
 def risk_level(score):
@@ -309,15 +301,16 @@ def line_result(line_id, probs):
     score = mean * (line["voltage_kv"] / 10) * (1 + min(line["historical_fault_count"], 5) * 0.04)
     level = risk_level(score)
     exposed = sum(v >= 0.35 for v in values)
-    return dict(
+    row = dict(
         line_id=line_id,
         risk_score=score,
         risk_level=level,
         exposed_towers=exposed,
         tower_count=len(values),
         tower_prob_mean=mean,
-        verdict=f"{line_id} 模拟走廊风险{level}色，风险分 {score:.4f}，暴露杆塔 {exposed}/{len(values)} 基。",
     )
+    row["verdict"] = summaries.verdict(row)
+    return row
 
 
 @register(
@@ -336,7 +329,7 @@ def assess_line_risk(line_id: Text, time: Text, forecast: Selection | None = Non
     data = {**meta, **line_result(line_id, probs)}
     return (
         data,
-        data["frame_time"] + " " + data["verdict"],
+        summaries.line(data),
         [source, TOWERS],
         [RISK_NOTE, note],
     )
@@ -352,12 +345,7 @@ def rank_risk_lines(time: Text, top_n: Top = 5, forecast: Selection | None = Non
     )
     dist = {level: sum(r["risk_level"] == level for r in rows) for level in "红橙黄蓝"}
     data = dict(meta, rank=rows[:top_n], level_distribution=dist)
-    summary = (
-        "、".join(f"{k} {v} 条" for k, v in dist.items())
-        + "。"
-        + " ".join(r["verdict"] for r in rows[:top_n])
-    )
-    return data, meta["frame_time"] + " " + summary, [source, TOWERS], [RISK_NOTE, note]
+    return data, summaries.ranking(data), [source, TOWERS], [RISK_NOTE, note]
 
 
 def library():
@@ -480,10 +468,7 @@ def get_data_capabilities():
         supported=supported,
         unsupported=unsupported,
     )
-    summary = (
-        f"北京时间 [{src.start:%Y-%m-%d}, {src.end:%Y-%m-%d})，"
-        f"数据版本 {src.version}，可查询" + "、".join(supported) + "。"
-    )
+    summary = summaries.capabilities(data)
     notes = (
         [PRODUCT_NOTE, "显式选择产品和预测头时仅使用独立合成测试场。"]
         if src.is_mock

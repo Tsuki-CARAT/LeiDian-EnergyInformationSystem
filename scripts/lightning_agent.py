@@ -19,6 +19,7 @@ from agent.data_provider import (
     usage_note,
 )
 from agent.evidence import PREDICTIONS, field_key
+from agent.openai_planner import OpenAIPlanner, PlannerError, configured_planner
 from agent.planner import Plan, RulePlanner, make_plan
 from scripts.agent_tools import execute_tool
 
@@ -168,7 +169,16 @@ def build_graph(planner=None):
                 "status": "max_iterations",
                 "decision": "limit",
             }
-        reply = planner.chat(state)
+        try:
+            reply = planner.chat(state)
+        except PlannerError as exc:
+            return dict(
+                messages=[AIMessage(content=str(exc))],
+                iterations=state["iterations"] + 1,
+                status="answered",
+                decision="stop",
+                problem=str(exc),
+            )
         if len(reply.tool_calls) > 1:
             return {
                 "messages": [AIMessage(content="每轮只允许一项子任务，已停止执行。")],
@@ -202,6 +212,7 @@ def build_graph(planner=None):
             step=len(state["trace"]) + 1,
             iteration=state["iterations"],
             agent=role,
+            mode=getattr(planner, "mode", MODE),
             subgraph=role,
             tool=call["name"],
             tool_call_id=call["id"],
@@ -239,18 +250,25 @@ def default_graph():
     return build_graph()
 
 
-def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6, graph=None):
+def run_agent(
+    query: str, *, context=None, current_frame=None, max_iterations=6, graph=None, planner=None
+):
     if type(max_iterations) is not int or not 1 <= max_iterations <= 20:
         raise ToolInputError("最大规划轮次应为 1 到 20 的整数。")
     if not isinstance(query, str) or not query.strip() or len(query) > 500:
         raise ToolInputError("请输入 1 到 500 个字符的问题。")
     mock = data_source() == "mock"
     note = usage_note()
+    choice = configured_planner(planner)
+    if choice not in ("rule", "openai"):
+        raise ToolInputError("规划器配置无效，请选择 rule 或 openai。")
+    external = OpenAIPlanner() if choice == "openai" and graph is None else None
+    active = graph or (build_graph(external) if external else default_graph())
     with tracing_context(enabled=False):
-        state = (graph or default_graph()).invoke(
+        state = active.invoke(
             {
                 "messages": [
-                    SystemMessage(content=MODE + "。只引用工具观测，缺参追问。" + note),
+                    SystemMessage(content="只引用工具观测，缺参追问。" + note),
                     HumanMessage(content=query),
                 ],
                 "query": query,
@@ -279,7 +297,7 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         if plan.refuse
         else "answered"
     )
-    context = plan.context.copy() if ok or outcome == "partial" else {}
+    context = plan.context.copy() if outcome in ("answered", "clarify", "partial") else {}
     if outcome == "clarify" and state["problem"]:
         for k in ("head", "valid_start", "valid_end"):
             context.pop(k, None)
@@ -289,10 +307,15 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         if last["tool"] == "query_lightning":
             context["end_time"] = last["data"]["end_time"]
             context["start_time"] = last["data"]["start_time"]
+    mode = external.mode if external else MODE
     return dict(
         ok=ok,
+        planner="openai" if external else "rule",
+        model_attempts=external.attempts if external else 0,
+        model_responses=external.responses if external else 0,
+        rendering=external.render if external else "local",
         query=query,
-        mode=MODE,
+        mode=mode,
         is_mock=mock,
         iterations=state["iterations"],
         max_iterations=max_iterations,
@@ -327,7 +350,7 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         decision=state["decision"],
         trace=trace,
         sources=sorted({s for t in trace for s in t["result"].get("sources", [])}),
-        answer=f"【{'模拟' if mock else '本地历史'} · {MODE}】\n"
+        answer=f"【{'模拟' if mock else '本地历史'} · {mode}】\n"
         + answer
         + ("\n" + note if note not in answer else ""),
     )
@@ -346,7 +369,10 @@ def save_results(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=MODE)
+    parser = argparse.ArgumentParser(description="雷电研判，默认离线规则规划")
+    parser.add_argument(
+        "--planner", choices=("rule", "openai"), help="仅在授权模拟环境中选择 openai"
+    )
     parser.add_argument("question", nargs="?")
     parser.add_argument("--max-iterations", type=int, choices=range(1, 21), default=6)
     parser.add_argument("--interactive", action="store_true", help="在同一个终端连续追问")
@@ -372,7 +398,12 @@ def main():
             break
         if not q.strip():
             break
-        result = run_agent(q, context=context, max_iterations=args.max_iterations)
+        try:
+            result = run_agent(
+                q, context=context, max_iterations=args.max_iterations, planner=args.planner
+            )
+        except (DataError, ToolInputError) as exc:
+            parser.error(str(exc))
         context = result["context"]
         print(result["answer"])
         print("轨迹", " → ".join(t["tool"] for t in result["trace"]) or "无工具调用")

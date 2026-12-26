@@ -2,13 +2,17 @@
 
 import json
 from datetime import datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from agent.data_provider import ROOT, SAMPLE, read_json
 from realtime.replay_gateway import app
-from scripts.lightning_agent import MODE, run_agent
+from scripts.lightning_agent import MODE
+from scripts.lightning_agent import run_agent as run
+
+run_agent = partial(run, planner="rule")
 
 T = "2026-06-01 08:00"
 LINE = "MOCK-LINE-001"

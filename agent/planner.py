@@ -46,14 +46,15 @@ CELL = re.compile(
 )
 NUMERAL = r"[\d零〇一二三四五六七八九十百千万]+"
 TOWER = re.compile(
-    r"单塔|塔级|哪一?[基个座根些号]?\s*杆?塔"
+    r"单(?:个|座|基)?杆?塔|塔级|定位.{0,4}杆塔|杆塔定位|哪一?[基个座根些号]?\s*杆?塔"
     rf"|第\s*{NUMERAL}\s*[基个座根号]?\s*杆?塔|{NUMERAL}\s*[号#]\s*杆?塔"
     rf"|杆?塔\s*(?:的?\s*编号|号|ID|[：:#]|{NUMERAL})"
     r"|杆塔.{0,6}(?:落雷|雷击|风险最高|风险排[名行])|风险最高的?杆塔",
     re.I,
 )
 OUTSIDE = re.compile(
-    r"带电作业|跳闸|逐小时|未来\s*(?!(?:1|3|一|三)\s*(?:小时|h))[\d一二三四五六七八九十]|第\s*\d+\s*(?:小时|h)|24\s*(?:小时|h).{0,8}(?:预报|预测|巡检)",
+    r"带电\s*(?:施工作业|作业|操作|检修|施工)|跳\s*闸|逐小?时|每小时|按小时"
+    r"|未来\s*(?!(?:1|3|一|三)\s*(?:小时|h))[\d一二三四五六七八九十]|第\s*\d+\s*(?:小时|h)|24\s*(?:小时|h).{0,8}(?:预报|预测|巡检)",
     re.I,
 )
 
@@ -205,20 +206,17 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     local = data_source() == "local"
     if TOWER.search(q):
         line = LINE.search(q)
-        date = TIME.search(q)
         target = line[0].upper() if line else previous.get("line_id") or "该线路"
-        prefix = f"{date[0]} " if date else ""
         return Plan(
-            {},
+            {"line_id": target},
             [("get_data_capabilities", {})],
-            refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。"
-            f"可以改问“{prefix}{target} 的走廊{'落雷次数是多少' if local else '风险如何'}？”",
+            refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。",
         )
     if OUTSIDE.search(q):
         return Plan(
             {},
             [("get_data_capabilities", {})],
-            refuse="已核对能力边界。当前无法提供此类判断。可改问指定时段的实况落雷。",
+            refuse="已核对能力边界。当前无法提供此类判断。可改问“指定时段内全域落雷多少次？”",
         )
     if re.search(r"能力|数据范围|能做什么|支持什么", q):
         return Plan({}, [("get_data_capabilities", {})])
@@ -409,6 +407,15 @@ class RulePlanner:
                 content="", tool_calls=[{"name": tool, "args": args, "id": uuid4().hex}]
             )
         if plan.refuse:
+            if target := plan.context.get("line_id"):
+                caps = observations[-1]["data"]
+                line = target if target in caps["line_ids"] else "该线路"
+                topic = (
+                    "风险如何"
+                    if "assess_line_risk" in caps["available_tools"]
+                    else "落雷次数是多少"
+                )
+                return AIMessage(content=plan.refuse + f"可以改问“{line} 的走廊{topic}？”")
             return AIMessage(content=plan.refuse)
         if observations and observations[-1]["tool"] == "build_report":
             return AIMessage(content=observations[-1]["data"]["markdown"])

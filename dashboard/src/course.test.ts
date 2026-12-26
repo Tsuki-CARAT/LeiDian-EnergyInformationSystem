@@ -4,7 +4,7 @@ import {adapt,shared,demo} from './course'
 test('团队 JSON、格点和缺失值',()=>{
  const f=shared()
  expect(f.probability).toEqual(raw.probability_grid.flat())
- expect(f.points[0]).toEqual([2307,null,'00:04:00'])
+ expect(f.points[0]).toEqual([2307,null,'08:04:00'])
  expect(f.lines[0].cells).toEqual([])
  expect(()=>adapt({...raw,probability_grid:[]})).toThrow(/概率场/)
  expect(()=>adapt({...raw,lightning_points:[{...raw.lightning_points[0],cell_id:5}]})).toThrow(/格点/)

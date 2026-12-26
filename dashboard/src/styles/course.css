@@ -82,3 +82,38 @@ footer.box{padding:8px 25px;gap:24px}
 .bars i,.bars u{height:9px;border-radius:5px;display:block;background:#1f435f}
 .push{margin-left:auto}
 select:disabled{opacity:.55}
+.prompts button{width:100%;font-size:19px;display:flex;align-items:center;border-bottom:1px solid var(--edge);gap:18px;text-align:left;height:63px}
+.prompts em{color:#7a9ab7;font-style:normal;font-size:16px}
+.prompts button span,.push,.chat .top button{margin-left:auto;color:var(--cyan)}
+.chat{display:grid;grid-template-rows:56px minmax(0,1fr) auto;background:linear-gradient(180deg,#0d223a,#091828);padding:20px 30px 26px}
+.chat>.top{border-bottom:1px solid var(--edge);padding-bottom:16px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;height:100%}
+.empty svg{width:106px;color:var(--cyan);filter:drop-shadow(0 0 16px #3ad1ff60)}
+.empty h3{font-size:27px}
+.empty p{margin-bottom:15px;font-size:18px}
+.empty button{background:#112e49;border:1px solid #285072;border-radius:10px;width:660px;text-align:left;padding:15px 23px;color:#c9eafa}
+.empty button:hover{border-color:var(--cyan)}
+.history,.scroll,.evidence,pre{overflow:auto;scrollbar-width:thin;scrollbar-color:#385f82 transparent}
+.history{padding:0 14px}
+.user{background:#15496e;padding:14px 20px;width:fit-content;max-width:85%;border-radius:14px 14px 0 14px;margin:28px 0 18px auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{border:1px solid transparent;padding:18px 22px;border-radius:13px;line-height:1.75;font-size:19px;margin-bottom:18px}
+.answer.active{background:#102b46;border-color:#285375}
+.answer b,.answer button:not(.primary),.report h4{color:var(--cyan)}
+.reply{white-space:pre-wrap;margin:9px 0}
+.answer p{margin-top:12px}
+.report h4{margin:18px 0 6px}
+.report{font-size:17px}.tableline{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-bottom:1px solid var(--edge)}
+.report button{margin:12px 0}
+.compose .top{justify-content:space-between;padding:12px 0}
+form{display:flex;align-items:center;gap:14px;padding:14px;background:#081524;border:1px solid #315574;border-radius:12px}
+textarea{resize:none;cursor:text;flex:1;padding:7px}
+.evidence details{padding:15px;background:#102d48;border:1px solid #254c69;border-radius:9px}
+summary{cursor:pointer;color:#a8eaff}
+summary small{display:block;margin:5px 0 0 23px}
+.evidence p{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:195px;font-size:15px;background:#071829;padding:9px}
+
+.prompts{gap:10px}
+.prompts button{height:54px}
+.risk{grid-template-columns:144px 20px 1fr 64px}
+nav button{padding-inline:22px}

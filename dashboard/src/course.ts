@@ -8,6 +8,7 @@ export type Point=[number,number|null,string]
 export type Frame=ReturnType<typeof adapt>
 export const pad=(v:number)=>String(v).padStart(2,'0')
 export const clock=(i:number)=>pad(Math.floor(i/4))+':'+pad(i%4*15)
+export const beijing=(iso:string)=>new Date(Date.parse(iso)+8*3600000).toISOString().slice(0,19).replace('T',' ')
 const valid=(v:number)=>Number.isFinite(v)&&v>=0&&v<=1
 const level:Record<string,string>={high:'红',medium:'黄',low:'蓝',unknown:'未知'}
 export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
@@ -20,7 +21,7 @@ export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
  if(!Array.isArray(raw.lightning_points)||!Array.isArray(raw.line_risks))throw Error('缺少落雷点或线路风险字段')
  const points=raw.lightning_points.map(({cell_id,row,col,event_time}):Point=>{
   if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||row>=65||col<0||col>=71||row*71+col!==cell_id||!Number.isFinite(Date.parse(event_time)))throw Error('落雷时间或格点编号无效')
-  return [cell_id,null,event_time.slice(11,19)]
+  return [cell_id,null,beijing(event_time).slice(11,19)]
  })
  const lines=raw.line_risks.map(({line_id,risk_level,risk_probability})=>{
   if(!line_id||!valid(risk_probability)||!Object.hasOwn(level,risk_level))throw Error('线路风险字段无效')
@@ -52,7 +53,14 @@ export function demo(product:Product,i:number,head:number){
  })
  const lightning_points=Array.from({length:countAt(i)},(_,j)=>{
    const row=11+(j*17+i*3)%43,col=12+(j*j*3+7*i)%45
-   return {row,col,cell_id:row*71+col,event_time:start+':'+pad(j)+'Z'}
+   return {row,col,cell_id:row*71+col,event_time:start+':'+pad(j)+'+08:00'}
  })
- return adapt({...sample,product,frame_time:start+':00Z',probability_grid,line_risks,lightning_points,is_mock:true},paths)
+ return adapt({...sample,product,frame_time:start+':00+08:00',probability_grid,line_risks,lightning_points,is_mock:true},paths)
+}
+export function exportText(name:string,body:string){
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}))
+  link.download=name
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }

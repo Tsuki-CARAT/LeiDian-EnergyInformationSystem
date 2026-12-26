@@ -6,6 +6,7 @@ const emit=defineEmits<{select:[cell:number,line:string,point:Point|null]}>()
 const map=ref<HTMLCanvasElement>()
 const hover=ref('')
 const mapMode=ref(true)
+const zoom=ref(true)
 const coverage=ref<number[]>([])
 
 function outline(data:number[],t:number){
@@ -148,13 +149,39 @@ function draw(){
  if(pretty&&p.layers[2]){
   const line=f.lines.find(l=>l.line_id===p.line)
   if(line?.cells.length){
-   const [x,y]=pos(line.cells[0]),tx=x>530?x-265:x+90,ty=y-106
+   const [x,y]=pos(line.cells[0]),tx=x>530?x-265:x+74,ty=y<175?y+106:y-106
    c.lineWidth=1.6;c.strokeStyle='#f6fcff';c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.lineTo(tx+20,ty);c.stroke()
-   c.fillStyle='#061729ed';c.fillRect(tx+20,ty-18,141,36)
-   c.strokeRect(tx+20,ty-18,141,36)
+   c.fillStyle='#061729ed';c.fillRect(tx+20,ty-18,163,36)
+   c.strokeRect(tx+20,ty-18,163,36)
    c.font='600 17px Segoe UI';c.fillStyle='#fff';c.textAlign='center'
-   c.fillText(line.line_id+' · '+pct(line.risk_score),tx+90,ty+6)
+   c.fillText(line.line_id+' · '+pct(line.risk_score),tx+101,ty+6)
   }
+ }
+ if(pretty&&p.layers[0]){
+  const peak=Math.max(...f.probability)
+  if(peak>0){
+   const [x,y]=pos(f.probability.indexOf(peak))
+   const tx=x<415?x+95:x-95,ty=y<600?y+80:y-80
+   c.lineWidth=1.6;c.strokeStyle='#ffd980';c.beginPath();c.arc(x,y,10,0,Math.PI*2);c.stroke()
+   c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke()
+   c.fillStyle='#142339f5';c.fillRect(tx-66,ty-15,132,30)
+   c.strokeRect(tx-66,ty-15,132,30)
+   c.fillStyle='#ffdf94';c.textAlign='center';c.font='bold 16px Microsoft YaHei'
+   c.fillText('峰值 '+pct(peak),tx,ty+6)
+  }
+ }
+ if(pretty&&zoom.value&&p.cell!==null){
+  const [x,y]=pos(p.cell)
+  const dx=x>416?55:560,dy=501
+  const sx=Math.min(722.5,Math.max(29.5,x-44)),sy=Math.min(668.5,Math.max(41.5,y-44))
+  c.save()
+  c.fillStyle='#041729';c.fillRect(dx-5,dy-38,230,263)
+  c.drawImage(c.canvas,sx*2,sy*2,176,176,dx,dy,220,220)
+  c.lineWidth=1.3;c.strokeStyle='#99e7ff';c.strokeRect(dx,dy,220,220)
+  c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(dx+(x-sx)*2.5-13,dy+(y-sy)*2.5-13,26,26)
+  c.textAlign='left';c.fillStyle='#a3e9ff';c.font='16px Microsoft YaHei'
+  c.fillText('格点 '+p.cell+'　局部放大 ×2.5',dx+5,dy-12)
+  c.restore()
  }
  if(p.cell!==null){
   const [x,y]=pos(p.cell);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(x-8,y-8,16,16)
@@ -172,10 +199,10 @@ function inspect(e:MouseEvent,click=false){
  if(click)emit('select',id,line?.line_id||'',pts[0]||null)
 }
 onMounted(()=>{draw();loadMask()})
-watch(()=>[mapMode.value,p.frame,p.line,p.cell,p.threshold,p.sigma,p.opacity,...p.layers],()=>{hover.value='';draw()})
+watch(()=>[zoom.value,mapMode.value,p.frame,p.line,p.cell,p.threshold,p.sigma,p.opacity,...p.layers],()=>{hover.value='';draw()})
 </script>
 <template>
 <canvas ref="map" width="1680" height="1580" aria-label="脱敏雷电网格" @mousemove="inspect($event)" @mouseleave="hover=''" @click="inspect($event,true)"/>
-<div class="map-switch"><button :aria-pressed="mapMode" @click="mapMode=true">气象地图</button><button :aria-pressed="!mapMode" @click="mapMode=false">原始格网</button></div>
+<div class="map-switch"><button :aria-pressed="mapMode" @click="mapMode=true">气象地图</button><button :aria-pressed="!mapMode" @click="mapMode=false">原始格网</button><button v-if="mapMode" :aria-pressed="zoom" @click="zoom=!zoom" title="选中格点后显示局部放大图">放大镜</button></div>
 <div class="hover">{{hover||(mapMode?'浅色等值线 · 色标的 25%、50%、75%':'指向网格查看数值，点击定位')}}</div>
 </template>

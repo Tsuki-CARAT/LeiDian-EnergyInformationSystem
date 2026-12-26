@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,onBeforeUnmount,watch} from 'vue'
-import {clock,colors,countAt,demo,pct,products,shared,type Product} from './course'
+import AskDesk from './components/AskDesk.vue'
+import {beijing,adapt,type Frame,clock,colors,countAt,demo,pct,products,shared,type Product} from './course'
 import CourseMap from './components/CourseMap.vue'
 const scale=ref(1)
 function fit(){scale.value=Math.min(innerWidth/1920,innerHeight/1080)}
@@ -15,8 +16,43 @@ const windows=computed(()=>{
  const h=product.value==='1h_24'?1:3
  return Array.from({length:24/h},(_,i)=>i*h+'–'+(i+1)*h+' 小时')
 })
+const ask=ref(location.hash==='#ask')
+function showAsk(){ask.value=true;playing.value=false;history.replaceState(null,'','#ask')}
+const incoming=ref<Frame|null>(null)
+const connected=ref(false)
+const replayLabel=ref('未开始回放')
+const currentFrame=computed(()=>connected.value?incoming.value?.time??null:null)
+const stamp=computed(()=> beijing(currentFrame.value??shared().time).slice(0,16))
+let stream:EventSource|undefined
+
+function closeReplay(label:string){
+ stream?.close()
+ stream=undefined
+ connected.value=false
+ incoming.value=null
+ replayLabel.value=label
+ cell.value=null
+}
+function startReplay(){
+ closeReplay('正在连接…')
+ const connection=new EventSource('/api/replay?start=32&speed=1&loop=0')
+ stream=connection
+ connected.value=true
+ connection.addEventListener('frame',event=>{
+  if(stream!==connection)return
+  try{
+   const data=JSON.parse(event.data)
+   const f=adapt(data.frame)
+   if(!f.mock||data.frame_time!==f.time||data.status!=='playing')throw Error()
+   incoming.value=f
+   replayLabel.value='回放中　'+(data.frame_index+1)+' / '+data.frame_count
+  }catch{closeReplay('帧格式异常，已返回样例')}
+ })
+ connection.addEventListener('end',()=>{if(stream===connection)closeReplay('回放结束，已返回样例')})
+ connection.onerror=()=>{if(stream===connection)closeReplay('连接中断，请检查 #14 服务')}
+}
 const result=computed(()=>{
- try{return {frame:example.value?shared():demo(product.value,index.value,head.value)}}
+ try{return {frame:example.value?(incoming.value??shared()):demo(product.value,index.value,head.value)}}
  catch(e){return {error:e instanceof Error?e.message:'数据不可用'}}
 })
 const frame=computed(()=>result.value.frame)
@@ -28,6 +64,9 @@ const stats=computed(()=>{
 const levels=computed(()=>['红','黄','蓝','未知'].map((k,i)=>({label:['高','中','低','未知'][i],color:colors[k],n:frame.value?.lines.filter(l=>l.risk_level===k).length||0})))
 function select(id:number|null,l:string){cell.value=id;if(l)line.value=l}
 function source(s:boolean){
+ ask.value=false;history.replaceState(null,'',location.pathname+location.search)
+ if(example.value===s)return
+ closeReplay('未开始回放')
  example.value=s;index.value=0;line.value='';cell.value=null;playing.value=false;product.value='1h_24';head.value=0
 }
 function step(n:number){index.value=(index.value+n+96)%96}
@@ -36,21 +75,24 @@ watch([playing,speed],()=>{
  clearInterval(timer)
  if(playing.value)timer=window.setInterval(()=>step(1),900/speed.value)
 })
-onBeforeUnmount(()=>{clearInterval(timer);window.removeEventListener('resize',fit)})
+onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventListener('resize',fit)})
 </script>
 <template>
 <main :style="{transform:'translate(-50%,-50%) scale('+scale+')'}">
 <header>
  <div class="brand"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="63 9"/><path fill="currentColor" d="M31 5 11 30H24L20 47 42 21H29Z"/></svg>雷电风险态势大屏</div>
- <nav><button :aria-pressed="!example" @click="source(false)">动态演示</button><button :aria-pressed="example" @click="source(true)">团队样例</button></nav>
+ <nav><button :aria-pressed="!ask&&!example" @click="source(false)">动态演示</button><button :aria-pressed="!ask&&example" @click="source(true)">团队样例</button><button :aria-pressed="ask" @click="showAsk()">智能问答</button></nav>
  <span class="badge" v-if="frame?.mock">MOCK · 模拟数据</span>
 </header>
-<section v-if="frame" class="monitor">
+<section class="workspace" v-show="ask">
+ <AskDesk :stamp="stamp" :line="example&&selected?selected.line_id:'MOCK-LINE-001'" :cell="example?cell:null" :current-frame="currentFrame"/>
+</section>
+<section v-if="frame" v-show="!ask" class="monitor">
  <div class="tools top">
-  起报 <strong>{{frame.time}}</strong>
+  起报 · 北京时间 <strong>{{beijing(frame.time)}}</strong>
   <select v-model="product" aria-label="产品线" :disabled="example" @change="head=0"><option v-for="(v,k) in products" :key="k" :value="k">{{v}}</option></select>
   <select v-if="!example" v-model="head" aria-label="时段"><option v-for="(v,i) in windows" :value="i" :key="v">{{v}}</option></select>
-  <p v-else>原始样例仅一帧，未提供预测头</p>
+  <p v-else>共享帧未提供预测头</p>
   <p class="push">65 × 71　·　2 km 网格　·　每帧 15 分钟</p>
  </div>
  <div class="stats box"><div v-for="[key,val] in stats" :key="key">{{key}} <strong>{{val}}</strong></div></div>
@@ -89,7 +131,13 @@ onBeforeUnmount(()=>{clearInterval(timer);window.removeEventListener('resize',fi
    </div>
    <b>{{index+1}} / 96</b><select aria-label="播放速度" v-model="speed"><option v-for="v in [.5,1,2,4]" :key="v" :value="v">{{v}} 倍速</option></select>
   </template>
-  <span v-else>Schema 1.0.0　·　model_training/mock/probability_frame.mock.json　·　单帧</span>
+  <template v-else>
+    <button v-if="!connected" class="primary" @click="startReplay">▶ 开始回放</button>
+    <button v-else class="primary" @click="closeReplay('回放已停止')">停止回放</button>
+    <b role="status">{{replayLabel}}</b>
+    <span>Schema 1.0.0　·　{{incoming?'SSE 模拟帧':'共享样例'}}　·　模拟回放只改变事件时间</span>
+    <button class="minor push" @click="showAsk()">前往问答 →</button>
+  </template>
  </footer>
 </section>
 <div v-else role="alert">数据不可用　{{result.error}}</div>

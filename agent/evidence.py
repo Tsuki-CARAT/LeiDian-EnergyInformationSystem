@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from jsonschema import Draft202012Validator
 
+from agent import local_forecasts
 from agent.data_provider import align, data_source, parse_time
 from agent.forecast import validity
 from agent.summaries import MEASURE_QUERIES, RENDERERS, caveats, report_markdown, verdict
@@ -19,11 +20,22 @@ FIELD_KEYS = (
     "valid_end",
     "model_version",
 )
+EXPORT_KEYS = (
+    "frame_sha256",
+    "sidecar_sha256",
+    "threshold",
+    "threshold_source",
+    "calibration_version",
+    "calibration_source",
+    "stage",
+    "data_version",
+)
 
 
 def field_key(data):
     """Only predictions share this key. Observation versions are independent."""
-    return tuple(data.get(key) for key in FIELD_KEYS)
+    keys = FIELD_KEYS if data.get("is_mock") else FIELD_KEYS + EXPORT_KEYS
+    return tuple(data.get(key) for key in keys)
 
 
 def matches_request(name, args, data):
@@ -172,6 +184,13 @@ def valid_measures(result):
     return result["summary"] == "\n".join(lines)
 
 
+def matches_export(name, args, result):
+    if name not in PREDICTIONS or data_source() != "local":
+        return True
+    data, summary, sources = local_forecasts.result(name, args)
+    return result["data"] == data and result["summary"] == summary and result["sources"] == sources
+
+
 def valid_result(name, args, result, schemas):
     """Validate the envelope and data independently of the echoed arguments."""
     return (
@@ -187,6 +206,7 @@ def valid_result(name, args, result, schemas):
         and all(k in result["query"] and result["query"][k] == v for k, v in args.items())
         and Draft202012Validator(schemas[name]["output"]).is_valid(result.get("data"))
         and matches_request(name, args, result["data"])
+        and matches_export(name, args, result)
         and result.get("caveats") == caveats(name, result["data"])
         and (name not in RENDERERS or RENDERERS[name](result["data"]) == result["summary"])
         and (name != "search_measures" or valid_measures(result))

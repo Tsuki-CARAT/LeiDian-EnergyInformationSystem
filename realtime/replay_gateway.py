@@ -6,12 +6,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
+from agent import forecast_verification, local_forecasts
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
 from agent.forecast import Product
 from agent.openai_planner import configured_planner
@@ -59,6 +60,28 @@ def schemas():
     }
 
 
+@app.get("/api/forecast")
+def forecast_frame(response: Response, time: str, product: Product, head: int = Query(ge=1, le=24)):
+    """One verified local field. Never expose legacy risk_probability as an M4 score."""
+    response.headers["Cache-Control"] = "no-store"
+    return local_forecasts.dashboard(time, {"product": product, "head": head})
+
+
+@app.get("/api/forecast/verification")
+def forecast_audit(
+    response: Response,
+    time: str,
+    product: Product,
+    head: int = Query(ge=1, le=24),
+    sidecar_sha256: str | None = Query(None, pattern="^[0-9a-f]{64}$"),
+):
+    """Post-event comparison only. Keep observations out of the planner's seven tools."""
+    response.headers["Cache-Control"] = "no-store"
+    return forecast_verification.verify_window(
+        time, {"product": product, "head": head}, sidecar_sha256
+    )
+
+
 @app.get("/api/capabilities")
 def capabilities():
     return execute_tool("get_data_capabilities", {})
@@ -73,6 +96,7 @@ class Context(BaseModel):
     start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)
     pending_scope: Literal["area", "line", "both"] | None = None
+    pending_previous_hour: bool = False
     line_id: str | None = Field(None, max_length=100)
     cell_id: int | None = Field(None, ge=0, le=4614)
     product: Product | None = None

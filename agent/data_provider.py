@@ -168,9 +168,9 @@ def _mock() -> FrameProvider:
 
 
 def provider() -> FrameProvider:
-    """Prediction frames are still mock-only. Never mix them into local results."""
+    """The legacy replay and demonstration report are mock-only."""
     if data_source() != "mock":
-        raise DataError("本地历史模式尚未接入预测帧，格点预测、线路风险、报告和模拟回放不可用。")
+        raise DataError("本地模式下模拟报告和模拟回放不可用。")
     return _mock()
 
 

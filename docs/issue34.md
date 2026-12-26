@@ -5,7 +5,7 @@
 `realtime/observations.py` 从 `LIGHTNING_DATA_DIR/lightning_points_202606.csv` 读取事件，按 15 分钟事件时间聚合，保留事件时间、格点、`current_ka`、`stroke_type` 和 `in_grid`。它与 `agent/data_provider.py` 的预测概率帧分开，不给观测事件补造预测值。
 
 ```powershell
-$env:LIGHTNING_DATA_DIR = '..\02_原始数据'
+$env:LIGHTNING_DATA_DIR = '02_原始数据'
 .\.venv\Scripts\python.exe -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765
 ```
 

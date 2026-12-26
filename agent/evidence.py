@@ -7,6 +7,7 @@ from jsonschema import Draft202012Validator
 
 from agent.data_provider import align, data_source, parse_time
 from agent.forecast import validity
+from agent.summaries import MEASURE_QUERIES, RENDERERS, caveats, report_markdown, verdict
 
 PREDICTIONS = {"query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"}
 FIELD_KEYS = (
@@ -47,12 +48,20 @@ def matches_request(name, args, data):
         heads = data.get("synthetic_heads", {})
         return (
             isinstance(data.get("available_tools"), list)
+            and isinstance(data.get("line_ids"), list)
+            and all(isinstance(line, str) for line in data["line_ids"])
             and isinstance(heads, dict)
             and all(type(n) is int for n in heads.values())
         )
     if name not in PREDICTIONS:
         return True
     if data.get("frame_time") != align(parse_time(args["time"])).isoformat():
+        return False
+    if name == "assess_line_risk" and data["verdict"] != verdict(data):
+        return False
+    if name == "rank_risk_lines" and any(
+        row.get("verdict") != verdict(row) for row in data["rank"]
+    ):
         return False
     if name == "query_grid_probability":
         cells = data["top_cells"]
@@ -99,6 +108,7 @@ def valid_report(args, result, schemas):
     }
     if args.get("line_id"):
         required["assess_line_risk"] = dict(forecast, line_id=args["line_id"])
+    measures = iter(MEASURE_QUERIES)
     ids = set()
     sources = set()
     body, _, mapping = markdown.partition("## 五、说明")
@@ -110,7 +120,11 @@ def valid_report(args, result, schemas):
             return False
         ids.add(key)
         if name == "search_measures":
-            expected = {}
+            selection = next(measures, None)
+            if selection is None:
+                return False
+            level, keyword = selection
+            expected = dict(risk_level=level, query=keyword, top_k=1, line_id=None)
         elif name in required:
             expected = required.pop(name)
         else:
@@ -129,14 +143,33 @@ def valid_report(args, result, schemas):
         if name == "assess_line_risk":
             if f"{item['data']['verdict']} [{key}]" not in body:
                 return False
-        elif name != "search_measures" and f"{item['summary']} [{key}]" not in body:
+        elif name == "search_measures":
+            if f"[{key}] {item['summary']}" not in body:
+                return False
+        elif f"{item['summary']} [{key}]" not in body:
             return False
     return (
         not required
         and sources == set(result["sources"])
+        and markdown == report_markdown(report, report["evidence"])
         and ids == set(re.findall(r"\[(E\d+)\]", body))
         and ids == set(re.findall(r"\[(E\d+)\]", markdown))
     )
+
+
+def valid_measures(result):
+    items = result["data"]["items"]
+    if not items:
+        return result["summary"] == "未检索到匹配措施。"
+    lines = []
+    for row in items:
+        if not isinstance(row, dict) or not all(
+            isinstance(row.get(k), str) and row[k].strip()
+            for k in ("measure_id", "measure_text", "citation")
+        ):
+            return False
+        lines.append(f"{row['measure_id']} {row['measure_text']}〔{row['citation']}〕")
+    return result["summary"] == "\n".join(lines)
 
 
 def valid_result(name, args, result, schemas):
@@ -150,11 +183,12 @@ def valid_result(name, args, result, schemas):
         and isinstance(result.get("sources"), list)
         and bool(result["sources"])
         and all(isinstance(v, str) and v for v in result["sources"])
-        and isinstance(result.get("caveats"), list)
-        and all(isinstance(v, str) for v in result["caveats"])
         and isinstance(result.get("query"), dict)
         and all(k in result["query"] and result["query"][k] == v for k, v in args.items())
         and Draft202012Validator(schemas[name]["output"]).is_valid(result.get("data"))
         and matches_request(name, args, result["data"])
+        and result.get("caveats") == caveats(name, result["data"])
+        and (name not in RENDERERS or RENDERERS[name](result["data"]) == result["summary"])
+        and (name != "search_measures" or valid_measures(result))
         and (name != "build_report" or valid_report(args, result, schemas))
     )

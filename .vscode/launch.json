@@ -10,7 +10,20 @@
             "python": "${workspaceFolder}/.venv/Scripts/python.exe",
             "cwd": "${workspaceFolder}",
             "envFile": "${workspaceFolder}/.env",
-            "env": {"LIGHTNING_DATA_SOURCE": "local"},
+            "env": {"LIGHTNING_DATA_SOURCE": "local", "LIGHTNING_AGENT_PLANNER": "rule"},
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "课设｜Issue 19 OpenAI 兼容规划（仅模拟任务）",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["realtime.replay_gateway:app", "--host", "127.0.0.1", "--port", "8765"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "mock", "LIGHTNING_AGENT_PLANNER": "openai"},
             "console": "integratedTerminal",
             "justMyCode": true
         },
@@ -23,7 +36,7 @@
             "python": "${workspaceFolder}/.venv/Scripts/python.exe",
             "cwd": "${workspaceFolder}",
             "envFile": "${workspaceFolder}/.env",
-            "env": {"LIGHTNING_DATA_SOURCE": "mock"},
+            "env": {"LIGHTNING_DATA_SOURCE": "mock", "LIGHTNING_AGENT_PLANNER": "rule"},
             "console": "integratedTerminal",
             "justMyCode": true
         },

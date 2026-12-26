@@ -14,6 +14,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
 from agent.forecast import Product
+from agent.openai_planner import configured_planner
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
 
@@ -47,8 +48,10 @@ def page():
 
 @app.get("/api/tools")
 def schemas():
+    planner = configured_planner()
     return {
         "data_source": data_source(),
+        "planner": planner if planner in ("rule", "openai") else "invalid",
         "tools": TOOL_SCHEMAS,
         "output_scope": "工具成功返回的 data 字段",
         "success_fields": ["ok", "tool", "query", "data", "sources", "caveats", "summary"],
@@ -63,7 +66,9 @@ def capabilities():
 
 class Context(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    intent: Literal["", "line", "grid", "joint", "measures", "rank", "report", "lightning"] = ""
+    intent: Literal[
+        "", "line", "adaptive_line", "grid", "joint", "measures", "rank", "report", "lightning"
+    ] = ""
     time: str | None = Field(None, max_length=100)
     start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)

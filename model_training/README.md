@@ -1,5 +1,13 @@
 # 模型训练模块
 
+## 降低空报的训练复验
+
+[实验报告、逐头对照及复现步骤](experiments/far_reduction/README.md)比较 5 分钟活动变化、长历史和多模型组合。新方案仅作为验证候选，原 #10 第一阶段交接不变。
+
+## #10 第一阶段 · 三条线的验证集校准
+
+[验证报告与复现步骤](experiments/issue10/README.md)汇总 34 个头的原始概率、温度缩放、Platt 和保序回归。阶段索引保存在本地 `local_outputs/issue10_val_v1/validation_index.json`，仅供复核。测试集继续封存，原 #25 交接及 #28 候选保持不变。
+
 模型训练与验证见 [#8 基线报告及复现命令](results/baseline.md)。
 
 Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。

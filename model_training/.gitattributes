@@ -1,5 +1,10 @@
 # These runs record SHA-256 of the script bytes. Keep the original LF on Windows.
 scripts/edge_blend.py text eol=lf
+scripts/train_far*.py text eol=lf
+scripts/score_far.py text eol=lf
+scripts/far_*.py text eol=lf
+scripts/issue10_calibration.py text eol=lf
+scripts/issue10_validate.py text eol=lf
 scripts/motion_probe.py text eol=lf
 scripts/score_edge.py text eol=lf
 scripts/score_edge_joint.py text eol=lf

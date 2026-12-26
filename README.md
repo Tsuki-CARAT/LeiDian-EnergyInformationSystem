@@ -1,5 +1,11 @@
 # 雷电-能源信息系统设计综合实践
 
+## 课程验收与复现
+
+[任务对照与复现命令](model_training/results/delivery.md) · [三线模型卡](model_training/results/model_card.md) · [损失实验](model_training/results/loss_extension.md) · [线路命中诊断](model_training/results/line_hits.md) · [离线答辩材料](model_training/results/defense.html)
+
+在仓库根目录按清单依次复核冻结指标、训练记录及导出样例。答辩材料可直接用浏览器离线打开。逐帧数据、权重和巡检简报只在本机生成。
+
 ## M5 / M6 本地联调
 
 **三线预测与风险核验（#20）** 在 VS Code 选择“课设｜Issue 20 本地预测与线路风险”。[配套索引、接入说明及对账命令](docs/issue20.md) 面向 #11 本地导出。未提供同版预测文件时保留历史查询，禁止以模拟数据补齐。

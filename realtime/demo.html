@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雷电研判 · 本地联调</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#132e40;font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:5vh auto;padding:0 20px}header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:22px}h1{font-size:27px;margin:0}h2{font-size:17px;margin:0 0 12px}
+a{color:#06665e}small,.sub{color:#566d7c}small{font-size:13px}b{font-weight:600}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+section{background:white;border:1px solid #d8e2e9;border-radius:14px;padding:23px;min-width:0}
+button,input,select{font:inherit;border:1px solid #c9d7de;background:white;border-radius:8px;padding:7px 11px;color:inherit}
+button{cursor:pointer}button:hover{border-color:#067468}button:disabled{cursor:default;opacity:.55}
+.primary{background:#07675e;color:white;border-color:#07675e}
+#time{font:600 36px/1.6 Consolas,monospace}progress{width:100%;accent-color:#087569;height:10px}
+#tag{background:#fff2d8;padding:4px 10px;border-radius:6px;color:#835900}
+#messages{max-height:48vh;overflow:auto;min-height:190px;margin-bottom:18px;padding-right:6px}
+.user,.answer{padding:12px 15px;background:#f1f5f7;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.user{background:#dff4ef;margin-left:auto;width:fit-content;max-width:85%}
+input{flex:1;min-width:150px}summary{cursor:pointer;color:#06665e}pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.examples button{display:block;margin-bottom:8px;font-size:14px;width:100%;text-align:left}hr{border:none;border-top:1px solid #e1e9ed;margin:21px 0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}main{margin:16px auto}section{padding:16px}}
+</style>
+<main>
+<header><div><h1>雷电研判 · 本地联调</h1><div class="sub">历史回放与智能体工具验证</div></div>
+<div class="row"><span id="tag">模拟数据 · 离线规则规划</span><a href="/docs">接口文档 ↗</a></div></header>
+<div class="layout">
+<section><h2>历史回放</h2>
+<div id="status" role="status">等待播放</div><div id="time">--:--:--</div>
+<small id="date">北京时间 · 每帧 15 分钟</small><progress id="progress" value="0" max="96"></progress>
+<div class="row" style="margin:16px 0"><button class="primary" id="play">开始回放</button>
+<select id="speed" aria-label="回放速度"><option value="0.25">0.25 倍</option><option selected value="1">1 倍</option><option value="4">4 倍</option></select>
+</div>
+<small>复用单帧模拟空间场。仅演示事件时间推进，未接入实时监测。</small><hr>
+<h2>试一试</h2><div class="examples">
+<button data-q="2026-06-01 08:00 格点 2307 概率">单格概率</button>
+<button data-q="2026-06-01 08:00 联合研判 MOCK-LINE-001 风险">联合研判 · 三轮工具调用</button>
+<button data-q="当前落雷情况">查询当前回放帧</button>
+<button data-q="2026-06-01 08:00 生成预警报告">生成模拟报告</button>
+<button data-q="能预测哪基塔会被雷击吗？">超范围拒答</button>
+</div></section>
+<section><div class="row" style="justify-content:space-between"><h2>研判对话</h2><button id="clear">新对话</button></div>
+<div id="messages" aria-live="polite"><p class="sub">点击左侧示例，或先问“MOCK-LINE-001 风险如何？”，再补充“2026-06-01 08:00”。</p></div>
+<form id="ask" class="row"><input id="q" required maxlength="500" autocomplete="off" aria-label="问题" placeholder="输入线路、时间或查询问题"><button id="send" class="primary">发送</button></form>
+<small>当前窗口保存追问上下文。展开每次回复下方的记录可核对工具、耗时、来源及结果。</small>
+</section></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let source=null, context={}, current=null, busy=false;
+function stop(label){
+  if(source)source.close();
+  source=null;current=null;el("play").textContent="开始回放";el("status").textContent=label;
+  el("speed").disabled=false;
+}
+const params=new URLSearchParams(location.search);
+if(["0.25","1","4"].includes(params.get("speed")))el("speed").value=params.get("speed");
+function play(){
+  if(source){stop("已停止 · 最后接收时间");return}
+  const opt=new URLSearchParams({start:params.get("start")||"32",loop:params.get("loop")||"0",speed:el("speed").value});
+  el("status").textContent="连接中";el("play").textContent="停止";el("speed").disabled=true;
+  const stream=new EventSource("/api/replay?"+opt);
+  source=stream;
+  stream.addEventListener("frame",e=>{
+    if(source!==stream)return;
+    const payload=JSON.parse(e.data);current=payload.frame_time;
+    const dt=new Date(current);
+    el("time").textContent=dt.toLocaleTimeString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
+    el("date").textContent=dt.toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"})+" · 北京时间";
+    el("progress").value=payload.frame_index+1;
+    el("status").textContent="历史回放 · "+(payload.frame_index+1)+" / "+payload.frame_count+" 帧";
+  });
+  stream.addEventListener("end",()=>{if(source===stream)stop("回放已结束 · 最后接收时间")});
+  stream.onerror=()=>{if(source===stream)stop("已断流 · 请检查服务或参数")};
+}
+el("play").onclick=play;
+if(params.get("live")==="1")play();
+const box=el("messages");
+function append(kind,text){
+  const node=document.createElement("div");node.className=kind;node.textContent=text;box.appendChild(node);
+}
+async function ask(message){
+  if(busy||!message.trim())return;
+  busy=true;el("clear").disabled=true;el("send").disabled=true;
+  append("user",message);el("q").value="";
+  try{
+    const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,context,current_frame:current})});
+    const data=await res.json();
+    if(!res.ok){append("answer",data.error||"服务暂不可用");return}
+    context=data.context;append("answer",data.answer);
+    if(data.trace.length){
+      const info=document.createElement("details"), title=document.createElement("summary"), body=document.createElement("pre");
+      title.textContent=data.trace.map(t=>t.agent+" "+t.elapsed_ms+" ms").join(" → ");
+      body.textContent=JSON.stringify(data.trace,null,2);info.append(title,body);box.append(info);
+    }
+  }catch{append("answer","连接失败，请检查本地服务。")}
+  finally{busy=false;el("clear").disabled=false;el("send").disabled=false;box.scrollTop=box.scrollHeight}
+}
+el("ask").onsubmit=e=>{e.preventDefault();ask(el("q").value)};
+document.querySelectorAll("[data-q]").forEach(btn=>btn.onclick=()=>ask(btn.dataset.q));
+el("clear").onclick=()=>{box.replaceChildren();context={};el("q").focus()};
+</script>
+</html>

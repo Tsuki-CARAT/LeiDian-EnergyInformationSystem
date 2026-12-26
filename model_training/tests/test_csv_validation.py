@@ -27,14 +27,14 @@ class CsvValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "rows.csv"
             path.write_text(
-                "frame_time,cell_id,value\n2025-06-01T00:00:00Z,1,0.1\n2025-06-01T00:15:00Z,1,\n",
+                "frame_time,cell_id,value\n2026-06-01T00:00:00Z,1,0.1\n2026-06-01T00:15:00Z,1,\n",
                 encoding="utf-8",
             )
             report = profile_csv(path, "frame_time", ["cell_id"])
             self.assertEqual(report["rows"], 2)
             self.assertEqual(report["fields"]["value"]["missing"], 1)
             self.assertEqual(report["duplicate_primary_key_rows"], 1)
-            self.assertEqual(report["time_min"], "2025-06-01T00:00:00+00:00")
+            self.assertEqual(report["time_min"], "2026-06-01T00:00:00+00:00")
 
     def test_exporter_requires_complete_65_by_71_grid(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -46,13 +46,13 @@ class CsvValidationTests(unittest.TestCase):
                 writer.writerow(["frame_time", "row", "col", "cell_id", "probability"])
                 for row in range(65):
                     for col in range(71):
-                        writer.writerow(["2025-06-01T00:00:00Z", row, col, row * 71 + col, 0.25])
+                        writer.writerow(["2026-06-01T00:00:00Z", row, col, row * 71 + col, 0.25])
             args = argparse.Namespace(
                 timestamp_column="frame_time",
                 row_column="row",
                 col_column="col",
                 value_column="probability",
-                frame_time="2025-06-01T00:00:00Z",
+                frame_time="2026-06-01T00:00:00Z",
                 frame_output=str(output),
                 product="1h_24",
                 path=str(source),

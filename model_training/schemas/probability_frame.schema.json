@@ -18,7 +18,7 @@
         "cols": {"const": 71},
         "resolution_km": {"const": 2},
         "cell_id_formula": {"const": "row * 71 + col"},
-        "coordinate_origin": {"const": "top_left_zero_based"}
+        "coordinate_origin": {"const": "bottom_left_zero_based"}
       }
     },
     "probability_grid": {

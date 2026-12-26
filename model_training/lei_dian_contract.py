@@ -67,7 +67,7 @@ def make_frame(
             "cols": GRID_COLS,
             "resolution_km": GRID_RESOLUTION_KM,
             "cell_id_formula": "row * 71 + col",
-            "coordinate_origin": "top_left_zero_based",
+            "coordinate_origin": "bottom_left_zero_based",
         },
         "probability_grid": [list(map(float, row)) for row in probability_grid],
         "lightning_points": list(lightning_points),

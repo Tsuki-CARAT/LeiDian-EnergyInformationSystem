@@ -54,11 +54,11 @@ class LabelBuilderTests(unittest.TestCase):
             config = temp / "config.json"
             output = temp / "labels.csv"
             samples.write_text(
-                "frame_time,row,col\n2025-06-01T00:00:00Z,1,2\n2025-06-01T00:00:00Z,1,3\n",
+                "frame_time,row,col\n2026-06-01T00:00:00Z,1,2\n2026-06-01T00:00:00Z,1,3\n",
                 encoding="utf-8",
             )
             events.write_text(
-                "event_time,row,col\n2025-06-01T00:30:00Z,1,2\n2025-06-01T01:30:00Z,1,3\n",
+                "event_time,row,col\n2026-06-01T00:30:00Z,1,2\n2026-06-01T01:30:00Z,1,3\n",
                 encoding="utf-8",
             )
             config.write_text(json.dumps({

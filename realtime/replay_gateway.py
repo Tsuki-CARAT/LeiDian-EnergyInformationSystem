@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
+from agent.forecast import Product
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
 
@@ -64,10 +65,15 @@ class Context(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     intent: Literal["", "line", "grid", "joint", "measures", "rank", "report", "lightning"] = ""
     time: str | None = Field(None, max_length=100)
+    start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)
     pending_scope: Literal["area", "line", "both"] | None = None
     line_id: str | None = Field(None, max_length=100)
-    cell_id: int | None = None
+    cell_id: int | None = Field(None, ge=0, le=4614)
+    product: Product | None = None
+    head: int | None = Field(None, ge=1, le=24)
+    valid_start: str | None = Field(None, max_length=100)
+    valid_end: str | None = Field(None, max_length=100)
 
 
 class Question(BaseModel):

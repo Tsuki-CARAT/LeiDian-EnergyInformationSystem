@@ -22,7 +22,7 @@ COUNT = 96
 MAX_CELL_ID = 4614
 DAY = datetime(2026, 6, 1, tzinfo=LOCAL)
 END = DAY + timedelta(days=1)
-LIMIT = "纯模拟历史回放，空间场复用共享样例。2 km 格点仅供教学，不能定位单塔或用于生产。"
+LIMIT = "纯模拟历史回放，落雷事件复用共享样例。2 km 格点仅供教学，不能定位单塔或用于生产。"
 LOCAL_LIMIT = "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
 
 

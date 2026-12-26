@@ -1,0 +1,360 @@
+{
+  "run": "issue25",
+  "seeds": [
+    2026,
+    2027
+  ],
+  "products": {
+    "1h_3h": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        12
+      ]
+    ],
+    "3h_8": [
+      [
+        0,
+        12
+      ],
+      [
+        12,
+        24
+      ],
+      [
+        24,
+        36
+      ],
+      [
+        36,
+        48
+      ],
+      [
+        48,
+        60
+      ],
+      [
+        60,
+        72
+      ],
+      [
+        72,
+        84
+      ],
+      [
+        84,
+        96
+      ]
+    ],
+    "1h_24": [
+      [
+        0,
+        4
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        8,
+        12
+      ],
+      [
+        12,
+        16
+      ],
+      [
+        16,
+        20
+      ],
+      [
+        20,
+        24
+      ],
+      [
+        24,
+        28
+      ],
+      [
+        28,
+        32
+      ],
+      [
+        32,
+        36
+      ],
+      [
+        36,
+        40
+      ],
+      [
+        40,
+        44
+      ],
+      [
+        44,
+        48
+      ],
+      [
+        48,
+        52
+      ],
+      [
+        52,
+        56
+      ],
+      [
+        56,
+        60
+      ],
+      [
+        60,
+        64
+      ],
+      [
+        64,
+        68
+      ],
+      [
+        68,
+        72
+      ],
+      [
+        72,
+        76
+      ],
+      [
+        76,
+        80
+      ],
+      [
+        80,
+        84
+      ],
+      [
+        84,
+        88
+      ],
+      [
+        88,
+        92
+      ],
+      [
+        92,
+        96
+      ]
+    ]
+  },
+  "window_unit": "15 min",
+  "train": [
+    24,
+    1911
+  ],
+  "validation": [
+    2006,
+    2340
+  ],
+  "test_evaluated": false,
+  "plan_sha256": "ab858c6ae7505dc3c725764a54fd9cd69391bfdd37000a398dcbc48b7cab7d93",
+  "trainer_sha256": "68e1621274734ea0c9d0882bff44b19234cd5e68a05b71af83eeeed851c80302",
+  "model": "train_precision.Forecast (RiskNet, Swin V2, MoE top 2 of 4)",
+  "spatial_residual": {
+    "input": "last snapshot, channels 0..8",
+    "average_pool": [
+      7,
+      17,
+      33
+    ],
+    "count_include_pad": false,
+    "projection": "1x1 27->24, GELU, 1x1 24->heads"
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch": 16,
+    "shuffle": false,
+    "clip_grad_norm": 1.0
+  },
+  "early_stop": {
+    "monitor": "validation total loss",
+    "min_delta": 0.0001,
+    "patience": 4,
+    "checkpoint": "first absolute minimum"
+  },
+  "pos_weight": "(training negatives / positives) ** pos_weight_power, per head",
+  "focal": {
+    "alpha_positive": 0.75,
+    "alpha_negative": 0.25,
+    "gamma": 2
+  },
+  "tversky_bce": {
+    "fp": 0.7,
+    "fn": 0.3,
+    "smooth": 1.0,
+    "bce": 0.7,
+    "tversky": 0.3
+  },
+  "regression": "0.1 * positive-only smooth L1 of log1p count and log1p peak",
+  "moe_balance": 0.01,
+  "sampling": "independent head-cell draws, positives always kept, classification only",
+  "controls": [
+    "rate",
+    "persist"
+  ],
+  "variants": {
+    "ref": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "e4": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "e8": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 8,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "e16": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 16,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "e32": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 32,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "bce": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "focal": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "focal",
+      "pos_weight_power": 0,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "tv": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "tversky_bce",
+      "pos_weight_power": 0,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "quarter": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.25,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "sample": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 0.5,
+      "spatial_residual": false
+    },
+    "hist8": {
+      "history": 8,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "no_met": {
+      "history": 4,
+      "mask_indices": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "no_space": {
+      "history": 4,
+      "mask_indices": [
+        5,
+        6,
+        7
+      ],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": false
+    },
+    "context": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.5,
+      "negative_keep": 1.0,
+      "spatial_residual": true
+    },
+    "combo": {
+      "history": 4,
+      "mask_indices": [],
+      "cap": 4,
+      "loss": "bce",
+      "pos_weight_power": 0.25,
+      "negative_keep": 1.0,
+      "spatial_residual": true
+    }
+  }
+}

@@ -33,3 +33,12 @@ def split_summary():
         "leakage_safe_start_counts": {name: end - start for name, (start, end) in safe.items()},
         "policy": "chronological; purge starts whose full 96-frame target crosses a split boundary",
     }
+
+
+HISTORY = 24  # 6 hours before the origin
+
+
+def training_ranges():
+    """Observations before a split are available, labels must stay within it."""
+    return {name: (max(HISTORY, first), stop)
+            for name, (first, stop) in leakage_safe_start_ranges().items()}

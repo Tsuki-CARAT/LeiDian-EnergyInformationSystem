@@ -154,7 +154,7 @@ def main() -> int:
         labels = build_product_labels(counts)
         label_rates = summarize_label_rates(labels)
         frame_times = np.array(
-            [(START + timedelta(minutes=FRAME_MINUTES * index)).isoformat() + "Z" for index in range(FRAME_COUNT)],
+            [(START + timedelta(minutes=FRAME_MINUTES * index)).isoformat() + "+08:00" for index in range(FRAME_COUNT)],
             dtype="U25",
         )
         metadata.update({

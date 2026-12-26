@@ -1,6 +1,44 @@
-# 模型训练模块前期交付
+# 模型训练模块
 
-本目录对应 GitHub Issue #2，提供源数据审计、落雷 15 min 格点聚合、任务书标签构造、时间防泄漏切分、34 个独立头训练入口、概率帧 Schema 与 mock 示例。
+Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。
+
+## 复现训练输入
+
+使用 Python 3.10+，本次验证为 Python 3.12.8。按需在独立环境安装下列依赖。已配置本机项目依赖时，只需设置 PYTHONPATH 并运行测试和构建命令。
+
+~~~powershell
+py -3.12 -m pip install --target model_training/local_outputs/issue6_deps -r model_training/requirements-inputs.txt
+$env:PYTHONPATH = 'model_training/local_outputs/issue6_deps'
+py -3.12 -m unittest discover -s model_training/tests -v
+py -3.12 model_training/scripts/01_data_check.py --run issue6_v1
+~~~
+
+默认读取 02_原始数据，可用 --data-dir 指向同版本的八张 CSV。--run 使用新目录名，重复执行改为 issue6_v2 等。脚本不会覆盖已有运行。若退出码非零或缺少最后生成的 data_quality.json，禁止使用该次输出。对账失败按报错定位帧格，源表哈希失败先找回原始文件。自建清单允许 Git 的 CRLF/LF 转换，原始 SHA-256 另行保存。官方原包和切分索引仍待核对。
+
+## 输出与训练约定
+
+本地目录为 model_training/local_outputs/加运行名。禁止上传数据、分区、张量或权重。训练输入构建无随机采样，无模型阈值。两次运行可核对 data_quality.json 内的特征哈希。
+
+| 产物 | 使用方法 |
+|---|---|
+| source_audit.json、lightning/date=YYYY-MM-DD/ | 八表审计与全量按日落雷明细，查询入格点须限定 in_grid=1 |
+| lightning_grid_15min.npz | 逐格次数、最大绝对电流和三线小端位压缩标签。时间使用虚拟 +08:00，按帧号与特征对齐 |
+| features.npy | 按起报、行、列、特征排列，用 numpy.load 的 mmap_mode="r" 分批读取 |
+| feature_config.json | 固定列顺序、单位、窗口、填补参数及有效范围。首 24 帧占位，不参与训练 |
+| origins.npz | frame、time、valid、train、validation、test、last_lightning、weather_hour，布尔掩码直接索引第一维 |
+| data_quality.json、data_check.md | 版本、校验值、逐头正样本率、对账结果和可读报告 |
+
+所有时间窗口左闭右开。历史次数覆盖 1/4/12/24 帧，上一帧统计绝对电流峰值与全域活跃格比例。3×3、5×5、半径 10 km 圆盘统计前一小时次数，含中心，越界补零。按任务书 2 km 边长计算，圆盘含 81 个格心。空间位置由行列和距中心距离给出，日内时间用正余弦编码。
+
+小时气象假设观测小时结束后可用，在 t=06:15 取 05:00 的记录。首个有效起报前 6 小时的观测用于拟合分要素均值，随后冻结。五个缺失标记区分填补值与真实零值。首小时气象覆盖作为海陆代理，不能识别真实海岸线。改动起报及以后观测不得改变当前特征。
+
+train_heads.py 使用 taskbook_split.training_ranges()，与 origins.npz 逐段一致。仅训练段拟合标准化。旧的 leakage_safe_start_ranges() 只检查标签窗，不能单独用作特征训练范围。#8 试跑时需隔离测试集，原有 SGD 演示入口会执行测试评估，留待冻结后使用。
+
+## 接口与模拟数据
+
+- `schemas/probability_frame.schema.json` 定义大屏和智能体共用字段。
+- `mock/probability_frame.mock.json` 是明确标记 `is_mock: true` 的合成 65×71 概率帧。
+- `scripts/validate_csv.py` 可查看字段、缺测率、时间范围、重复主键、外键及导出符合口径的完整概率帧。
 
 ## 固定口径
 
@@ -11,13 +49,8 @@
 - 1h×24 为 24 个每头 4 帧标签，3h×8 为 8 个每头 12 帧标签，1h&3h 为 0–1 h 与 0–3 h 两个头。
 - 标签以起报帧 t 为公式起点，最大跨度 96 帧，因此全月可构造 2,784 个起报帧。
 
-## 本地数据与安全
 
-本仓库已有的原始 CSV 按用户确认保留，文件内容不作修改。本次交付不新增或改动原始 CSV。真实数据衍生帧、标签包、特征张量和模型权重输出到 `model_training/local_outputs/`，该目录由本目录的 `.gitignore` 忽略，不纳入本次提交。
-
-任务书要求 Python 3.10+。当前环境 `python --version` 检查结果为 Python 3.13.12，满足版本要求。单元测试在该环境下通过。
-
-## 审计与标签重建
+## 单独复查审计和标签
 
 ```powershell
 python model_training/scripts/audit_source_data.py --data-dir "02_原始数据" --output "model_training/local_outputs/source_audit.json"
@@ -26,20 +59,6 @@ python -m unittest discover -s model_training/tests -v
 ```
 
 审计报告仅保存汇总统计。标签脚本将 `in_grid=1` 的落雷记录按事件时间向下对齐到 15 min 帧，输出次数场、每格最大绝对电流和 bit-packed 标签。manifest 记录数据 SHA-256、输入行数、聚合总数、帧数、标签头形状与各头正样本率。
-
-任务书 split 数为 train 2,006、validation 429、test 431，合计 2,866，比全月少 14 帧。`taskbook_split.py` 明确记录这一差异，并给出整段 96 帧目标窗口不跨 split 边界的起报范围。最终报告应说明采用的边界和有效样本数。
-
-## 34 头训练入口
-
-`train_heads.py` 独立拟合 24 + 8 + 2 个 SGD 逻辑回归基线。它接收形状为 `(2784, 65, 71, F)` 或 `(2784, 4615, F)` 的本地特征 NPY，并读取上述标签 NPZ。特征张量尚未由本次前期任务生成，所以训练入口只完成了编译与参数入口检查，尚未拟合真实模型。
-
-训练脚本默认随机种子为 2026，也可通过 `--seed` 指定。脚本按安全时间范围运行，标准化只在训练段拟合，类别权重只由训练标签计算，阈值在验证段按 CSI 选择，测试段只进行最终评估。训练结果、模型权重都必须保存到仓库外或已忽略的本地输出目录。
-
-## 数据契约
-
-- `schemas/probability_frame.schema.json` 定义大屏和智能体共用字段。
-- `mock/probability_frame.mock.json` 是明确标记 `is_mock: true` 的合成 65×71 概率帧。
-- `scripts/validate_csv.py` 可查看字段、缺测率、时间范围、重复主键、外键及导出符合口径的完整概率帧。
 
 ## 文件说明
 

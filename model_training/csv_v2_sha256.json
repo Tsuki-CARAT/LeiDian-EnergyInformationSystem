@@ -1,0 +1,10 @@
+{
+  "faults.csv": "27de9ca36be21d1cdc2507c5960e33fe6478690db89f3301dda3bf99a1d3671a",
+  "grid_2km.csv": "a39f50e2144284173a3958952766cb4f0d8260712223a98f86154f0d060c5d5d",
+  "lightning_points_202606.csv": "ea22e9a145d85316b7d12692b74b370f084ec8649d41e92d73d7f0f73e9c4940",
+  "lines.csv": "60687ed6a4d5d9b7fd5bb47bd8eccc45ada58e1ea3f7ecb41f46cc913c2daa82",
+  "measures_library.csv": "92cbc334d4935b73e52b586afa2a7813000b0a61f5fcf8add02744fc5bb266a1",
+  "regulations_index.csv": "4ba81b526b368fe8e7e8a2db607805ff0637587c3ed69899fcd9e1eeca00c2d9",
+  "towers.csv": "18921bd2ba6f5687bc841555d6038ce67e273a52af15f07ae3d6d010fd8ddf69",
+  "weather_1h_2km.csv": "ee1833976e7073a14eeaebda5e2f4e3bb1486896ce9e59d9847e9536cc5c9b6a"
+}

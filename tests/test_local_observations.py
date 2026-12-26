@@ -60,6 +60,35 @@ def query(**kwargs):
     return execute_tool("query_lightning", {"start_time": START, **kwargs})
 
 
+def test_local_joint_degrades_and_requeries(source):
+    with TestClient(app) as c:
+        context = {}
+        for q, line in [
+            (LINE + " 风险怎么样", LINE),
+            (END + "，双头产品未来 3 小时，结合前一小时实况。", LINE),
+            ("那 FDR-92 呢？", "FDR-92"),
+        ]:
+            r = c.post("/api/chat", json=dict(message=q, context=context)).json()
+            context = r["context"]
+            if not r["trace"]:
+                assert q.startswith(LINE) and r["outcome"] == "clarify"
+                continue
+            assert not r["ok"] and r["outcome"] == "partial"
+            assert r["completed_steps"] == [1] and r["plan"][-1]["status"] == "skipped"
+            assert context["line_id"] == line and context["head"] == 2
+            assert context["valid_end"] == "2026-06-15T15:45:00+08:00"
+            assert r["trace"][0]["result"] == query(
+                start_time=context["start_time"], end_time=context["end_time"], line_id=line
+            )
+            assert r["trace"][0]["result"]["summary"] in r["answer"]
+            assert "预测" in r["answer"] and "模拟走廊" not in r["answer"]
+        report = c.post(
+            "/api/chat", json=dict(message="生成同一时刻的预警报告。", context=context)
+        ).json()
+        assert report["outcome"] == "error" and "不可用" in report["answer"]
+        assert [t["tool"] for t in report["trace"]] == ["get_data_capabilities"]
+
+
 def test_area_and_corridor(source):
     area = query()
     validate(area["data"], TOOL_SCHEMAS["query_lightning"]["output"])

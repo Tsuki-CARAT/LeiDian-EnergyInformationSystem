@@ -1,4 +1,4 @@
-"""Offline planning for the first integration sprint. No remote model is called."""
+"""Offline slot collection, task decomposition and evidence-based replies."""
 
 import re
 from dataclasses import dataclass
@@ -10,12 +10,15 @@ from langchain_core.messages import AIMessage
 from agent.data_provider import (
     MAX_CELL_ID,
     STEP,
+    DataError,
     ToolInputError,
     align,
     data_source,
+    observations,
     parse_time,
     usage_note,
 )
+from agent.forecast import HEAD, HORIZON, PRODUCT, forecast_args, selection
 
 # Require a real boundary after a value. A decimal point is part of the token.
 DELIMITERS = r"\s，。！？、,;；?!（）()\u4e00-\u9fff~～—–"
@@ -50,7 +53,7 @@ TOWER = re.compile(
     re.I,
 )
 OUTSIDE = re.compile(
-    r"带电作业|跳闸|逐小时|未来\s*[\d一二三四五六七八九十]|第\s*\d+\s*(?:小时|h)|3h_8|1h_3h|3h×8|1h&3h|24\s*(?:小时|h).{0,8}(?:预报|预测|巡检)",
+    r"带电作业|跳闸|逐小时|未来\s*(?!(?:1|3|一|三)\s*(?:小时|h))[\d一二三四五六七八九十]|第\s*\d+\s*(?:小时|h)|24\s*(?:小时|h).{0,8}(?:预报|预测|巡检)",
     re.I,
 )
 
@@ -198,8 +201,9 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     if re.search(r"能力|数据范围|能做什么|支持什么", q):
         return Plan({}, [("get_data_capabilities", {})])
     try:
-        dates = parse_times(q)
-        cell = parse_cell(q)
+        dates = parse_times(PRODUCT.sub("，", q))
+        cell = parse_cell(PRODUCT.sub("，", q))
+        forecast = selection(q, previous)
     except ToolInputError as exc:
         return Plan({}, [], str(exc))
     line_error = ""
@@ -214,6 +218,7 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         # Never substitute a previous cell, a line or the entire domain for invalid input.
         return Plan({}, [("query_grid_probability", {"time": when, "cell_id": cell})])
     intent = previous.get("intent", "")
+    selected = PRODUCT.search(q) or HEAD.search(q) or HORIZON.search(q)
     if "报告" in q:
         intent = "report"
     elif re.search(r"措施|规程|建议|接地|避雷器", q):
@@ -224,7 +229,14 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan({}, [], "单格点和线路走廊是不同查询范围，请只指定一种。")
     elif cell is not None:
         intent = "grid"
-    elif "联合" in q or ("落雷" in q and re.search("风险|研判|概率", q)):
+    elif "联合" in q or (
+        re.search("落雷|实况", q)
+        and (
+            re.search("风险|研判|概率", q)
+            or selected
+            or (intent in ("line", "joint") and "结合" in q)
+        )
+    ):
         intent = "joint"
     elif "概率" not in q and re.search(r"活跃格|热点格点|正闪|负闪|雷电流", q):
         intent = "lightning"
@@ -232,10 +244,16 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         intent = "grid"
     elif re.search(r"风险|研判", q):
         intent = "line"
-    elif re.search(r"落雷|实况|历史|热点", q) or live:
+    elif re.search(r"落雷|实况|历史|热点", q) or (live and not intent):
         intent = "lightning"
     elif not (
-        dates or line or line_error or "全域" in q or (intent == "lightning" and CORRIDOR.search(q))
+        dates
+        or line
+        or line_error
+        or selected
+        or live
+        or "全域" in q
+        or (intent == "lightning" and CORRIDOR.search(q))
     ):
         return Plan({}, [], "请说明要查询的落雷、格点、线路、措施或报告。")
     if line_error and intent != "lightning":
@@ -244,17 +262,50 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         intent = "line" if line else ""
     if intent != "lightning" and "全域" in q and not line:
         line_id = None
-    if live and not dates and not current_frame:
-        return Plan({}, [], "没有可用的当前回放帧，请先开始回放或提供明确时间。")
-    context = {"intent": intent, "line_id": line_id, "time": when}
+    context = {"intent": intent, "line_id": line_id, "time": when, **forecast}
+    if intent == "grid":
+        if cell is None and not line and "全域" not in q and not CORRIDOR.search(q):
+            cell = previous.get("cell_id")
+        context["cell_id"] = cell
+        if cell is not None:
+            context["line_id"] = None
+        pending_line = previous.get("intent") == "grid" and previous.get("pending_scope") == "line"
+        if (
+            cell is None
+            and not line_id
+            and "全域" not in q
+            and (CORRIDOR.search(q) or pending_line)
+        ):
+            context["pending_scope"] = "line"
+    if live and not dates:
+        if not current_frame:
+            return Plan(context, [], "没有可用的当前回放帧，请先开始回放或提供明确时间。")
+        try:
+            frame = parse_time(current_frame)
+            src = observations()
+            if frame != align(frame) or not src.start <= frame < src.end:
+                raise ToolInputError("当前帧不在可用范围。")
+            context["time"] = when = frame.isoformat()
+        except (ToolInputError, DataError):
+            context["time"] = None
+            return Plan(
+                context, [], "当前回放帧未对齐、越界或数据不可用，请检查回放或提供明确时间。"
+            )
     if not intent:
         return Plan(context, [], "请说明要查询的内容。")
     if len(dates) > 1 and intent != "lightning":
         return Plan({}, [], "该查询需要一个起报时刻，请指定一个时间。")
+    if context.get("head") and when:
+        try:
+            options = forecast_args(context)
+        except ToolInputError as exc:
+            return Plan({}, [], str(exc))
+    else:
+        options = {}
     if intent == "measures":
         key = next((x for x in ("接地", "避雷器", "绝缘", "巡视") if x in q), None)
         return Plan(context, [("search_measures", {"line_id": line_id, "query": key})])
-    if intent in ("line", "joint") and not line_id:
+    if (intent in ("line", "joint") or context.get("pending_scope") == "line") and not line_id:
         return Plan(
             context,
             [],
@@ -263,40 +314,41 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     if intent == "lightning":
         return plan_lightning(q, previous, context, dates, line, live, line_error)
     if not when:
-        if cell is not None:
-            context["cell_id"] = cell
         return Plan(context, [], "请补充起报时刻，例如 2026-06-01 08:00（北京时间）。")
+    if context.get("product") and context.get("head") is None:
+        return Plan(context, [], "请选择该产品的预测头，例如第 1 头。")
     if intent == "grid":
-        grid_id = cell
-        if grid_id is None and not line and "全域" not in q:
-            grid_id = previous.get("cell_id")
-        context["cell_id"] = grid_id
-        if grid_id is not None:
-            context["line_id"] = None
         steps = [
             (
                 "query_grid_probability",
-                {"time": when, "cell_id": grid_id, "line_id": context["line_id"]},
+                {"time": when, "cell_id": cell, "line_id": context["line_id"], **options},
             )
         ]
     elif intent == "line":
-        steps = [("assess_line_risk", {"time": when, "line_id": line_id})]
+        steps = [("assess_line_risk", {"time": when, "line_id": line_id, **options})]
     elif intent == "rank":
-        steps = [("rank_risk_lines", {"time": when})]
+        steps = [("rank_risk_lines", {"time": when, **options})]
     elif intent == "joint":
         try:
             dt = align(parse_time(when))
             start = (dt - timedelta(hours=1)).isoformat()
             end = dt.isoformat()
+            context.update(start_time=start, end_time=end)
         except (ToolInputError, OverflowError):
             start = end = when
         steps = [
             ("query_lightning", {"start_time": start, "end_time": end, "line_id": line_id}),
-            ("assess_line_risk", {"time": when, "line_id": line_id}),
-            ("query_grid_probability", {"time": when, "line_id": line_id}),
+            ("assess_line_risk", {"time": when, "line_id": line_id, **options}),
+            ("query_grid_probability", {"time": when, "line_id": line_id, **options}),
         ]
     elif intent == "report":
-        steps = [("get_data_capabilities", {}), ("build_report", {"time": when})]
+        steps = [
+            ("get_data_capabilities", {}),
+            (
+                "build_report",
+                {"time": when, **options, **({"line_id": line_id} if line_id else {})},
+            ),
+        ]
     else:
         return Plan({}, [], "请说明要查询的内容。")
     return Plan(context, steps)
@@ -307,13 +359,22 @@ class RulePlanner:
 
     def chat(self, state):
         plan = state["plan"]
-        observations = [x["result"] for x in state["trace"]]
+        observations = state["evidence"]
         if plan.prompt:
             return AIMessage(content=plan.prompt)
-        if observations and not observations[-1]["ok"]:
-            return AIMessage(content=observations[-1]["error"])
-        if len(observations) < len(plan.steps):
-            tool, args = plan.steps[len(observations)]
+        if state["problem"]:
+            lines = []
+            if state["decision"] == "partial":
+                lines.append("仅有部分证据，无法完成联合研判。")
+                lines.extend(obs["summary"] for obs in observations)
+                lines.extend(
+                    dict.fromkeys(
+                        n for obs in observations for n in obs["caveats"] if n != usage_note()
+                    )
+                )
+            return AIMessage(content="\n".join([*lines, state["problem"]]))
+        if state["remaining"]:
+            tool, args = state["remaining"][0]
             return AIMessage(
                 content="", tool_calls=[{"name": tool, "args": args, "id": uuid4().hex}]
             )

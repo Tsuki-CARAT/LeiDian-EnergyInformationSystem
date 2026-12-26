@@ -33,7 +33,14 @@ input{flex:1;min-width:150px}summary{cursor:pointer;color:#06665e}pre{font-size:
 <select id="speed" aria-label="回放速度"><option value="0.25">0.25 倍</option><option selected value="1">1 倍</option><option value="4">4 倍</option></select>
 </div>
 <small id="boundary">复用单帧模拟空间场。仅演示事件时间推进，未接入实时监测。</small><hr>
-<h2>试一试</h2><div class="examples">
+<h2>连续研判</h2>
+<div class="examples" id="sequence">
+<button data-q="MOCK-LINE-001 风险怎么样？">1　询问线路风险</button>
+<button data-q="2026-06-01 08:00，双头产品未来 3 小时，结合前一小时实况。">2　补充时刻与产品，联合研判</button>
+<button data-q="那 MOCK-LINE-002 呢？">3　换一条线路</button>
+<button data-q="生成同一时刻的预警报告。">4　生成同一时刻的报告</button>
+</div><hr>
+<h2>试一试</h2><div class="examples" id="examples">
 <button data-q="2026-06-01 08:00 格点 2307 概率">单格概率</button>
 <button data-q="2026-06-01 08:00 联合研判 MOCK-LINE-001 风险">联合研判 · 三轮工具调用</button>
 <button data-q="当前落雷情况">查询当前回放帧</button>
@@ -41,7 +48,7 @@ input{flex:1;min-width:150px}summary{cursor:pointer;color:#06665e}pre{font-size:
 <button data-q="能预测哪基塔会被雷击吗？">超范围拒答</button>
 </div></section>
 <section><div class="row" style="justify-content:space-between"><h2>研判对话</h2><button id="clear">新对话</button></div>
-<div id="messages" aria-live="polite"><p class="sub">点击左侧示例，或先问“MOCK-LINE-001 风险如何？”，再补充“2026-06-01 08:00”。</p></div>
+<div id="messages" aria-live="polite"><p class="sub">按左侧 1 至 4 的顺序体验多轮研判。指定预测头时使用独立合成测试场。</p></div>
 <form id="ask" class="row"><input id="q" required maxlength="500" autocomplete="off" aria-label="问题" placeholder="输入线路、时间或查询问题"><button id="send" class="primary">发送</button></form>
 <small>当前窗口保存追问上下文。展开每次回复下方的记录可核对工具、耗时、来源及结果。</small>
 </section></div>
@@ -94,7 +101,12 @@ async function configure(){
       el("speed").disabled=true;
       const query="查询 2026-06-15 11:45 至 12:45 全域实况落雷，并统计 FDR-05 走廊落雷";
       el("messages").textContent="先查全域落雷，再问“那 FDR-05 呢？”以复用同一时段。";
-      const examples=document.querySelector(".examples");
+      const steps=el("sequence").querySelectorAll("button");
+      steps[0].dataset.q="FDR-05 风险怎么样？";
+      steps[1].dataset.q="2026-06-15 12:45，双头产品未来 3 小时，结合前一小时实况。";
+      steps[2].dataset.q="那 FDR-01 呢？";
+      steps[3].textContent="4　核对报告可用性";
+      const examples=el("examples");
       examples.replaceChildren();
       for(const [label,q] of [["AQ3 · 全域与走廊",query],["查询全域落雷","2026-06-15 11:45 至 12:45 全域落雷"],["切换走廊","那 FDR-05 呢？"],["查看可用数据","数据范围"]]){
         const btn=document.createElement("button");btn.textContent=label;btn.onclick=()=>ask(q);examples.append(btn);
@@ -116,10 +128,21 @@ async function ask(message){
     const data=await res.json();
     if(!res.ok){append("answer",data.error||"服务暂不可用");return}
     context=data.context;append("answer",data.answer);
-    if(data.trace.length){
+    const outcomes={answered:"已答复",partial:"证据不全",limit:"达到上限",clarify:"等待补充",refused:"超出能力",error:"停止执行"};
+    const decisions={continue:"继续",finish:"完成",partial:"降级",stop:"停止",clarify:"追问"};
+    append("sub",outcomes[data.outcome]+" · "+data.iterations+" / "+data.max_iterations+" 轮 · "+data.evidence.length+" 条证据");
+    if(data.plan.length){
       const info=document.createElement("details"), title=document.createElement("summary"), body=document.createElement("pre");
-      title.textContent=data.trace.map(t=>t.agent+" "+t.elapsed_ms+" ms").join(" → ");
-      body.textContent=JSON.stringify(data.trace,null,2);info.append(title,body);box.append(info);
+      title.textContent=data.plan.map(s=>s.subgraph+(s.status==="skipped"?"（跳过）":"")).join(" → ");
+      info.append(title);
+      for(const step of data.plan){
+        const row=document.createElement("div"), t=data.trace[step.step-1];
+        row.textContent=step.step+" · "+step.tool+" · "+(t?decisions[t.decision]+" · "+t.elapsed_ms+" ms · "+t.reason:"未执行");
+        info.append(row);
+      }
+      const raw=document.createElement("details"), label=document.createElement("summary");
+      label.textContent="查看参数、证据与完整答复";
+      body.textContent=JSON.stringify(data,null,2);raw.append(label,body);info.append(raw);box.append(info);
     }
   }catch{append("answer","连接失败，请检查本地服务。")}
   finally{busy=false;el("clear").disabled=false;el("send").disabled=false;box.scrollTop=box.scrollHeight}

@@ -63,6 +63,7 @@ class Context(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     intent: Literal["", "line", "grid", "joint", "measures", "rank", "report", "lightning"] = ""
     time: str | None = Field(None, max_length=100)
+    end_time: str | None = Field(None, max_length=100)
     line_id: str | None = Field(None, max_length=100)
     cell_id: int | None = None
 

@@ -166,6 +166,12 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         if plan.refuse
         else "answered"
     )
+    context = plan.context.copy() if ok else {}
+    if outcome == "answered" and context.get("intent") == "lightning" and trace:
+        # Carry the actual window, including the tool's one-hour default, across turns.
+        last = trace[-1]["result"]
+        if last["tool"] == "query_lightning":
+            context["end_time"] = last["data"]["end_time"]
     return dict(
         ok=ok,
         query=query,
@@ -175,7 +181,7 @@ def run_agent(query: str, *, context=None, current_frame=None, max_iterations=6,
         max_iterations=max_iterations,
         status=state["status"],
         outcome=outcome,
-        context=plan.context if ok else {},
+        context=context,
         trace=trace,
         sources=sorted({s for t in trace for s in t["result"].get("sources", [])}),
         answer=f"【模拟 · {MODE}】\n" + answer + ("\n" + LIMIT if LIMIT not in answer else ""),

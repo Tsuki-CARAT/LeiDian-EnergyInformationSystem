@@ -9,16 +9,31 @@ from langchain_core.messages import AIMessage
 
 from agent.data_provider import LIMIT, MAX_CELL_ID, STEP, ToolInputError, align, parse_time
 
-TIME = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?")
-LINE = re.compile(r"(?:MOCK-LINE-|FDR-)[A-Z0-9_-]+", re.I)
+# Require a real boundary after a value. A decimal point is part of the token.
+DELIMITERS = r"\s，。！？、,;；?!（）()\u4e00-\u9fff~～—–"
+BOUNDARY = rf"(?=$|[{DELIMITERS}])"
+CELL_VALUE = re.compile(rf"[^{DELIMITERS}]+|[零〇一二三四五六七八九十百千万负点]+")
+CLOCK = r"\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?"
+TIME = re.compile(
+    rf"(?<![A-Za-z0-9_.+-])\d{{4}}-\d{{2}}-\d{{2}}[T ]{CLOCK}"
+    rf"(?:Z|[+-]\d\d:\d\d)?{BOUNDARY}"
+)
+SHORT_END = re.compile(rf"{CLOCK}{BOUNDARY}")
+RANGE = re.compile(r"\s*(?:至|到|~|～|—|–|-)\s*")
+LINE_PREFIX = re.compile(r"MOCK-LINE-|FDR-", re.I)
+LINE = re.compile(rf"(?<![A-Z0-9_.-])(?:{LINE_PREFIX.pattern})[A-Z0-9_-]+{BOUNDARY}", re.I)
 CELL = re.compile(
-    r"(?:格点|网格|cell_id)\s*(?:编号\s*)?[=:：#为]?\s*"
-    r"([^\s，。！？、,;；?!\u4e00-\u9fff]+|[零〇一二三四五六七八九十百千万负点]+)",
+    r"(?P<label>格点|网格|cell_id)\s*(?P<number>的?\s*(?:编号|ID))?\s*"
+    r"(?P<assign>[是为]?\s*[=:：#]|[是为])?\s*",
     re.I,
 )
+NUMERAL = r"[\d零〇一二三四五六七八九十百千万]+"
 TOWER = re.compile(
-    r"单塔|塔级|哪一?[基个座根些号]?\s*(?:杆)?塔|(?:第\s*)?\d+\s*号(?:杆)?塔"
-    r"|杆塔.{0,6}(?:落雷|雷击|风险最高|风险排[名行])|风险最高的?杆塔"
+    r"单塔|塔级|哪一?[基个座根些号]?\s*杆?塔"
+    rf"|第\s*{NUMERAL}\s*[基个座根号]?\s*杆?塔|{NUMERAL}\s*[号#]\s*杆?塔"
+    rf"|杆?塔\s*(?:的?\s*编号|号|ID|[：:#]|{NUMERAL})"
+    r"|杆塔.{0,6}(?:落雷|雷击|风险最高|风险排[名行])|风险最高的?杆塔",
+    re.I,
 )
 OUTSIDE = re.compile(
     r"带电作业|跳闸|逐小时|未来\s*[\d一二三四五六七八九十]|第\s*\d+\s*(?:小时|h)|3h_8|1h_3h|3h×8|1h&3h|24\s*(?:小时|h).{0,8}(?:预报|预测|巡检)",
@@ -36,26 +51,78 @@ class Plan:
 
 def parse_cell(query: str) -> int | str | None:
     """Keep malformed IDs intact for strict tool validation. Only omission means no ID."""
-    match = CELL.search(TIME.sub("，", LINE.sub("，", query)))
-    if not match:
-        return None
-    token = match[1]
-    return int(token) if re.fullmatch(r"-?\d+", token) else token
+    text = TIME.sub("，", LINE.sub("，", query))
+    cell = None
+    for label in CELL.finditer(text):
+        match = CELL_VALUE.match(text, label.end())
+        if match:
+            token = match[0]
+            if not re.fullmatch(r"-?\d+", token):
+                return token
+            if cell is not None and cell != int(token):
+                raise ToolInputError("单格点查询一次只能指定一个格点编号。")
+            cell = int(token)
+        elif label["number"] or label["assign"] or label["label"].lower() == "cell_id":
+            # An explicit but unreadable ID must still fail strict validation.
+            return ""
+    return cell
+
+
+def parse_line(query: str) -> str | None:
+    """Only accept complete line IDs, even when a valid prefix exists in the data."""
+    lines = LINE.findall(query)
+    if len(lines) != len(LINE_PREFIX.findall(query)):
+        raise ToolInputError("线路编号格式有误，请提供完整编号，例如 MOCK-LINE-001。")
+    identifiers = {line.upper() for line in lines}
+    if len(identifiers) > 1:
+        raise ToolInputError("请指定一条要查询的线路。")
+    if not identifiers and "线路编号" in query:
+        raise ToolInputError("无法识别线路编号，请提供完整编号，例如 MOCK-LINE-001。")
+    return next(iter(identifiers), None)
+
+
+def parse_times(query: str) -> list[str]:
+    """An explicit range needs both endpoints. A short end uses the start date."""
+    dates = []
+    remaining = query
+    start = TIME.search(query)
+    if start:
+        dates.append(start[0])
+        tail = query[start.end() :]
+        separator = RANGE.match(tail)
+        if separator:
+            value = tail[separator.end() :]
+            if end := TIME.match(value):
+                dates.append(end[0])
+            elif end := SHORT_END.match(value):
+                if re.search(r"Z|[+-]\d\d:\d\d$", start[0]):
+                    raise ToolInputError("开始时间包含时区，请提供带时区的完整结束时间。")
+                hour, rest = end[0].split(":", 1)
+                dates.append(f"{start[0][:10]} {hour.zfill(2)}:{rest}")
+            else:
+                raise ToolInputError("结束时间不完整，请提供有效时分，例如 08:15。")
+            tail = value[end.end() :]
+        elif second := TIME.search(tail):
+            dates.append(second[0])
+            tail = tail[: second.start()] + "，" + tail[second.end() :]
+        remaining = query[: start.start()] + "，" + tail
+    if re.search(r"\d{4}[-/]\d|\d{1,2}[:：]|(?:至|到|~|～)\s*\d", remaining):
+        raise ToolInputError("时间不完整，请补充日期和时分，例如 2026-06-01 08:00 至 08:15。")
+    return dates
 
 
 def make_plan(query: str, previous: dict, current_frame: str | None = None) -> Plan:
     """Collect explicit slots, ask before guessing, and plan only supported actions."""
     q = query.strip()
-    dates = TIME.findall(q)
-    line = LINE.search(q)
-    line_id = line[0].upper() if line else previous.get("line_id")
     if TOWER.search(q):
-        target = line_id or "该线路"
-        prefix = f"{dates[0]} " if dates else ""
+        line = LINE.search(q)
+        date = TIME.search(q)
+        target = line[0].upper() if line else previous.get("line_id") or "该线路"
+        prefix = f"{date[0]} " if date else ""
         return Plan(
             {},
             [("get_data_capabilities", {})],
-            refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断哪座杆塔风险最高。"
+            refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。"
             f"可以改问“{prefix}{target} 的走廊风险如何？”",
         )
     if OUTSIDE.search(q):
@@ -66,8 +133,14 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         )
     if re.search(r"能力|数据范围|能做什么|支持什么", q):
         return Plan({}, [("get_data_capabilities", {})])
-    cell = parse_cell(q)
-    live = any(word in q for word in ("当前", "现在", "实时"))
+    try:
+        line = parse_line(q)
+        dates = parse_times(q)
+        cell = parse_cell(q)
+    except ToolInputError as exc:
+        return Plan({}, [], str(exc))
+    line_id = line or previous.get("line_id")
+    live = any(word in q for word in ("当前", "现在", "实时", "本帧"))
     when = dates[0] if dates else (current_frame if live else previous.get("time"))
     if cell is not None and (isinstance(cell, str) or not 0 <= cell <= MAX_CELL_ID):
         # Never substitute a previous cell, a line or the entire domain for invalid input.
@@ -79,20 +152,22 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         intent = "measures"
     elif re.search(r"排行|排名|哪些线路|重点值守", q):
         intent = "rank"
+    elif cell is not None and ("联合" in q or line):
+        return Plan({}, [], "单格点和线路走廊是不同查询范围，请只指定一种。")
+    elif cell is not None:
+        intent = "grid"
     elif "联合" in q or ("落雷" in q and re.search("风险|研判|概率", q)):
         intent = "joint"
-    elif cell is not None or re.search("格点|概率|网格", q):
+    elif re.search("格点|概率|网格", q):
         intent = "grid"
     elif re.search(r"风险|研判", q):
         intent = "line"
     elif re.search(r"落雷|实况|历史", q) or live:
         intent = "lightning"
-    elif not (dates or line):
+    elif not (dates or line or "全域" in q):
         return Plan({}, [], "请说明要查询的落雷、格点、线路、措施或报告。")
     if not intent:
         intent = "line" if line else ""
-    if not dates and re.search(r"\d{4}[-/]\d|\d{1,2}:\d", q):
-        return Plan({}, [], "时间不完整，请补充日期和时分，例如 2026-06-01 08:00。")
     if "全域" in q and not line:
         line_id = None
     if live and not dates and not current_frame:
@@ -100,6 +175,8 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     context = {"intent": intent, "line_id": line_id, "time": when}
     if not intent:
         return Plan(context, [], "请说明要查询的内容。")
+    if len(dates) > 1 and intent != "lightning":
+        return Plan({}, [], "该查询需要一个起报时刻，请指定一个时间。")
     if intent == "measures":
         key = next((x for x in ("接地", "避雷器", "绝缘", "巡视") if x in q), None)
         return Plan(context, [("search_measures", {"line_id": line_id, "query": key})])
@@ -142,14 +219,15 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         steps = [("get_data_capabilities", {}), ("build_report", {"time": when})]
     else:
         end = dates[1] if len(dates) > 1 else None
-        short = re.search(r"(?:至|到|~)\s*(\d{1,2}:\d{2})", q)
-        if short and not end:
-            end = when[:10] + " " + short[1]
-        if (live or "本帧" in q) and not end:
+        if live and not end:
             try:
                 end = (align(parse_time(when)) + STEP).isoformat()
             except (ToolInputError, OverflowError):
                 end = when
+        elif not dates and previous.get("intent") == "lightning":
+            end = previous.get("end_time")
+            if not end:
+                return Plan({}, [], "上次落雷查询的结束时间不明确，请补充完整起止时间。")
         args = {"start_time": when, "end_time": end}
         steps = [("query_lightning", dict(args, line_id=line_id))]
         if "全域" in q and line:

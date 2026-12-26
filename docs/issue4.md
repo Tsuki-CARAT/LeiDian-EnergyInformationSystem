@@ -49,12 +49,17 @@ VS Code 命令面板“任务: 运行任务”也可选择“课设｜Issue 4 �
 | POST /api/chat | 提交 message，按需传入上次的 context、当前展示帧 current_frame、max_iterations。返回 answer、status、outcome、context、trace、sources |
 | GET /api/replay | SSE 流。参数 speed 为 0.1–100，start 为 0–95，loop 为 0 或 1。默认 1、0、0 |
 
-聊天接口用 `outcome` 判断答复类型。`status=answered` 仅表示 LangGraph 已生成最终回复，错误提示和拒答也会结束本轮对话。下面三个问句可用 `python -m pytest -q tests/test_chat.py` 复核。
+聊天接口用 `outcome` 判断答复类型。`status=answered` 仅表示 LangGraph 已生成最终回复，错误提示和拒答也会结束本轮对话。可用 `python -m pytest -q tests/test_chat.py` 复核以下行为。
 
 | 问句（均以 `2026-06-01 08:00` 开头） | 预期结果 | 工具轨迹 |
 |---|---|---|
 | 格点 1.5 概率、格点 abc 概率 | `ok=false`，`outcome=error` | `query_grid_probability` 保留原编号，入参校验失败。读取 `trace[0].result.error`，无概率数据 |
 | MOCK-LINE-001 哪座杆塔风险最高 | `ok=true`，`outcome=refused` | 只调用 `get_data_capabilities`，说明 2 km 格点无法定位单塔，建议查询这条线路的走廊风险 |
+| 格点编号是 2307，概率是多少？ | `answered` | `query_grid_probability` 只查 2307，模拟概率为 18%。若改为 4615 则返回 `error` |
+| MOCK-LINE-001 第3基杆塔风险如何？ | `refused` | 只调用 `get_data_capabilities`。按杆塔编号询问时同样拒答 |
+| 至 08:150 的落雷次数、MOCK-LINE-001.5 风险 | `clarify` | 无工具调用，请用户补充完整有效的时间或线路编号 |
+
+落雷追问需原样传回上次的 `context`。其中 `time` 为开始时间，`end_time` 为工具实际采用的结束时间，查询区间左闭右开。例如先问“2026-06-01 08:00 至 08:15 全域落雷”，再问“那 MOCK-LINE-001 呢？”，两次均查同一时段，模拟结果均为 1 次。只换范围时，即使回放已推进也保留原时段。明确说“当前”会改用新帧，明确指定新的开始时间则重新计算结束时间。旧版落雷上下文缺失结束时间时会先追问。
 
 ```powershell
 $body = @{ message = '2026-06-01 08:00 联合研判 MOCK-LINE-001 风险' } | ConvertTo-Json

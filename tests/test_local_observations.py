@@ -201,3 +201,95 @@ def test_missing_corridor_prompts_and_retains_window(source):
     assert reply["outcome"] == "answered"
     assert reply["trace"][0]["result"]["data"]["total_strokes"] == 3
     assert reply["context"]["end_time"] == "2026-06-15T12:15:00+08:00"
+
+
+@pytest.fixture
+def ask_local(source):
+    with TestClient(app) as client:
+
+        def ask(message, previous=None):
+            context = previous["context"] if previous else {}
+            response = client.post("/api/chat", json={"message": message, "context": context})
+            assert response.status_code == 200
+            reply = response.json()
+            assert not reply["is_mock"]
+            return reply
+
+        yield ask
+
+
+def assert_window(reply, scopes):
+    assert reply["outcome"] == "answered" and reply["ok"]
+    assert "pending_scope" not in reply["context"]
+    assert [step["args"]["line_id"] for step in reply["trace"]] == scopes
+    for step in reply["trace"]:
+        assert step["tool"] == "query_lightning"
+        data = step["result"]["data"]
+        assert data["start_time"] == "2026-06-15T11:45:00+08:00"
+        assert data["end_time"] == "2026-06-15T12:15:00+08:00"
+        assert len(data["frames"]) == 2
+        assert step["result"]["summary"] in reply["answer"]
+
+
+@pytest.mark.parametrize(
+    "window",
+    [
+        "2026-06-15 11:45-12:15",
+        "2026-06-15 11:45- 12:15",
+        "2026-06-15 11:45 - 12:15",
+        "2026-06-15T03:45:00Z 至 2026-06-15T04:15:00Z",
+        "2026-06-14T22:45-05:00 至 2026-06-14T23:15-05:00",
+        "2026-06-14 22:45-05:00 至 2026-06-14 23:15-05:00",
+    ],
+)
+def test_local_range_and_offset_pairs(ask_local, window):
+    reply = ask_local(f"查询 {window} 全域实况落雷，并统计 {LINE} 走廊落雷")
+    assert_window(reply, [None, LINE])
+
+
+def test_single_iso_offset_remains_an_instant(source):
+    stamp = "2026-06-14T22:45:00-05:00"
+    direct = query(start_time=stamp)
+    assert direct["data"]["start_time"] == "2026-06-15T11:45:00+08:00"
+    reply = run_agent(f"{stamp} 全域落雷")
+    assert reply["trace"][0]["result"]["data"] == direct["data"]
+
+
+@pytest.mark.parametrize(
+    "label", ["线路", "走廊", "馈线", "FDR92 线路", "fdr_92", "FDR 92", "FDR-92.5"]
+)
+@pytest.mark.parametrize("in_context", [True, False])
+def test_line_must_be_confirmed_before_query(ask_local, label, in_context):
+    window = f"{START} 至 12:15"
+    old = ask_local(f"{window} {LINE} 走廊落雷") if in_context else None
+    reply = ask_local(f"{'那' if old else window} {label}落雷次数", old)
+    assert reply["outcome"] == "clarify" and reply["trace"] == []
+    assert "线路编号" in reply["answer"] and reply["context"]["line_id"] is None
+    assert_window(ask_local("FDR-92", reply), ["FDR-92"])
+
+
+@pytest.mark.parametrize(
+    "turns",
+    [
+        [f"全域落雷和 {LINE} 走廊落雷", f"{START} 至 12:15"],
+        [f"{START}-12:15 全域落雷和走廊落雷", LINE],
+        ["全域和线路落雷", LINE, f"{START}-12:15"],
+        ["全域和走廊落雷", f"{START} 至 12:15", "FDR91", LINE],
+    ],
+)
+def test_pending_aq3_survives_partial_answers_once(ask_local, turns):
+    reply = None
+    for message in turns[:-1]:
+        reply = ask_local(message, reply)
+        assert reply["outcome"] == "clarify" and not reply["trace"]
+        assert reply["context"]["pending_scope"] == "both"
+    complete = ask_local(turns[-1], reply)
+    assert_window(complete, [None, LINE])
+    assert_window(ask_local("那 FDR-92 呢？", complete), ["FDR-92"])
+
+
+def test_pending_scopes_can_be_overridden(ask_local):
+    pending = ask_local(f"{START}-12:15 全域落雷和线路落雷")
+    assert_window(ask_local("只查全域", pending), [None])
+    assert_window(ask_local(f"改查 {LINE} 走廊", pending), [LINE])
+    assert_window(ask_local(f"{START}-12:15 全域落雷"), [None])

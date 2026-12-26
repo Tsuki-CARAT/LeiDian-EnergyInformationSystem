@@ -65,6 +65,7 @@ class Context(BaseModel):
     intent: Literal["", "line", "grid", "joint", "measures", "rank", "report", "lightning"] = ""
     time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)
+    pending_scope: Literal["area", "line", "both"] | None = None
     line_id: str | None = Field(None, max_length=100)
     cell_id: int | None = None
 

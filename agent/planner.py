@@ -27,9 +27,15 @@ TIME = re.compile(
     rf"(?:Z|[+-]\d\d:\d\d)?{BOUNDARY}"
 )
 SHORT_END = re.compile(rf"{CLOCK}{BOUNDARY}")
+# A space-separated date and two clock readings are local chat shorthand.
+# Keep ISO timestamps with T and explicitly paired offset timestamps intact.
+COMPACT_WINDOW = re.compile(
+    rf"(?P<start>\d{{4}}-\d{{2}}-\d{{2}} {CLOCK})-\s*(?P<end>{CLOCK}){BOUNDARY}"
+)
 RANGE = re.compile(r"\s*(?:至|到|~|～|—|–|-)\s*")
 LINE_PREFIX = re.compile(r"MOCK-LINE-|FDR-", re.I)
 LINE = re.compile(rf"(?<![A-Z0-9_.-])(?:{LINE_PREFIX.pattern})[A-Z0-9_-]+{BOUNDARY}", re.I)
+CORRIDOR = re.compile(r"线路|走廊|馈线")
 CELL = re.compile(
     r"(?P<label>格点|网格|cell_id)\s*(?P<number>的?\s*(?:编号|ID))?\s*"
     r"(?P<assign>[是为]?\s*[=:：#]|[是为])?\s*",
@@ -79,18 +85,21 @@ def parse_cell(query: str) -> int | str | None:
 def parse_line(query: str) -> str | None:
     """Only accept complete line IDs, even when a valid prefix exists in the data."""
     lines = LINE.findall(query)
-    if len(lines) != len(LINE_PREFIX.findall(query)):
-        raise ToolInputError("线路编号格式有误，请提供完整编号，例如 MOCK-LINE-001。")
+    if re.search(r"FDR|MOCK[-_ ]?LINE", LINE.sub(" ", query), re.I):
+        example = "FDR-05" if data_source() == "local" else "MOCK-LINE-001"
+        raise ToolInputError(f"线路编号格式有误，请提供完整编号，例如 {example}。")
     identifiers = {line.upper() for line in lines}
     if len(identifiers) > 1:
         raise ToolInputError("请指定一条要查询的线路。")
-    if not identifiers and ("线路编号" in query or re.search(r"\bFDR\b", query, re.I)):
-        raise ToolInputError("无法识别线路编号，请提供完整编号，例如 MOCK-LINE-001。")
+    if not identifiers and "线路编号" in query:
+        raise ToolInputError("无法识别线路编号，请提供台账中的完整编号。")
     return next(iter(identifiers), None)
 
 
 def parse_times(query: str) -> list[str]:
     """An explicit range needs both endpoints. A short end uses the start date."""
+    if len(re.findall(r"\d{4}-\d{2}-\d{2}[T ]", query)) == 1:
+        query = COMPACT_WINDOW.sub(r"\g<start> 至 \g<end>", query)
     dates = []
     remaining = query
     start = TIME.search(query)
@@ -119,6 +128,52 @@ def parse_times(query: str) -> list[str]:
     return dates
 
 
+def plan_lightning(q, previous, context, dates, line, live, line_error):
+    """Keep scope only while collecting slots. Completed turns retain the actual window."""
+    when = context["time"]
+    pending = previous.get("pending_scope") if previous.get("intent") == "lightning" else None
+    area = "全域" in q
+    corridor = bool(line or line_error or CORRIDOR.search(q))
+    if area:
+        scope = "both" if corridor else "area"
+    elif pending == "both" and not (corridor and re.search(r"只查|仅查|改查|只看", q)):
+        scope = "both"
+    elif corridor or pending == "line" or context["line_id"]:
+        scope = "line"
+    else:
+        scope = "area"
+
+    # A fresh, unnamed corridor is not permission to guess the last line.
+    refers_back = re.search(r"(?:该|这条|上一条|同一条)(?:线路|走廊|馈线)", q)
+    if line_error or scope == "area" or (corridor and not line and not refers_back):
+        context["line_id"] = None
+
+    end = dates[1] if len(dates) == 2 else None
+    if live and not end:
+        try:
+            end = (align(parse_time(when)) + STEP).isoformat()
+        except (ToolInputError, OverflowError):
+            return Plan({}, [], "请提供有效的落雷查询时间。")
+    elif not dates and previous.get("intent") == "lightning":
+        end = previous.get("end_time")
+        if when and not end and not pending:
+            return Plan({}, [], "上次落雷查询的结束时间不明确，请补充完整起止时间。")
+
+    if (scope != "area" and not context["line_id"]) or not when:
+        context.update(pending_scope=scope, end_time=end)
+        if scope != "area" and not context["line_id"]:
+            return Plan(context, [], line_error or "请提供要查询的线路编号。")
+        return Plan(context, [], "请补充落雷查询的起始时间，例如 2026-06-15 11:45。")
+
+    args = {"start_time": when, "end_time": end}
+    steps = []
+    if scope in ("area", "both"):
+        steps.append(("query_lightning", dict(args, line_id=None)))
+    if scope in ("line", "both"):
+        steps.append(("query_lightning", dict(args, line_id=context["line_id"])))
+    return Plan(context, steps)
+
+
 def make_plan(query: str, previous: dict, current_frame: str | None = None) -> Plan:
     """Collect explicit slots, ask before guessing, and plan only supported actions."""
     q = query.strip()
@@ -143,12 +198,16 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     if re.search(r"能力|数据范围|能做什么|支持什么", q):
         return Plan({}, [("get_data_capabilities", {})])
     try:
-        line = parse_line(q)
         dates = parse_times(q)
         cell = parse_cell(q)
     except ToolInputError as exc:
         return Plan({}, [], str(exc))
-    line_id = line or previous.get("line_id")
+    line_error = ""
+    try:
+        line = parse_line(q)
+    except ToolInputError as exc:
+        line, line_error = None, str(exc)
+    line_id = None if line_error else line or previous.get("line_id")
     live = any(word in q for word in ("当前", "现在", "实时", "本帧"))
     when = dates[0] if dates else (current_frame if live else previous.get("time"))
     if cell is not None and (isinstance(cell, str) or not 0 <= cell <= MAX_CELL_ID):
@@ -175,11 +234,15 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         intent = "line"
     elif re.search(r"落雷|实况|历史|热点", q) or live:
         intent = "lightning"
-    elif not (dates or line or "全域" in q):
+    elif not (
+        dates or line or line_error or "全域" in q or (intent == "lightning" and CORRIDOR.search(q))
+    ):
         return Plan({}, [], "请说明要查询的落雷、格点、线路、措施或报告。")
+    if line_error and intent != "lightning":
+        return Plan({}, [], line_error)
     if not intent:
         intent = "line" if line else ""
-    if "全域" in q and not line:
+    if intent != "lightning" and "全域" in q and not line:
         line_id = None
     if live and not dates and not current_frame:
         return Plan({}, [], "没有可用的当前回放帧，请先开始回放或提供明确时间。")
@@ -197,20 +260,8 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
             [],
             "请提供线路编号，例如 FDR-05。" if local else "请提供线路编号，例如 MOCK-LINE-001。",
         )
-    if intent == "lightning" and "走廊" in q and not line_id:
-        if len(dates) == 2:
-            context["end_time"] = dates[1]
-        elif not dates and not live and previous.get("end_time"):
-            context["end_time"] = previous["end_time"]
-        elif when:
-            try:
-                dt = parse_time(when)
-                context["end_time"] = (
-                    align(dt) + STEP if live else dt + timedelta(hours=1)
-                ).isoformat()
-            except (ToolInputError, OverflowError):
-                return Plan({}, [], "请提供有效的落雷查询时间。")
-        return Plan(context, [], "请提供要查询的走廊线路编号。")
+    if intent == "lightning":
+        return plan_lightning(q, previous, context, dates, line, live, line_error)
     if not when:
         if cell is not None:
             context["cell_id"] = cell
@@ -247,20 +298,7 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     elif intent == "report":
         steps = [("get_data_capabilities", {}), ("build_report", {"time": when})]
     else:
-        end = dates[1] if len(dates) > 1 else None
-        if live and not end:
-            try:
-                end = (align(parse_time(when)) + STEP).isoformat()
-            except (ToolInputError, OverflowError):
-                end = when
-        elif not dates and previous.get("intent") == "lightning":
-            end = previous.get("end_time")
-            if not end:
-                return Plan({}, [], "上次落雷查询的结束时间不明确，请补充完整起止时间。")
-        args = {"start_time": when, "end_time": end}
-        steps = [("query_lightning", dict(args, line_id=line_id))]
-        if "全域" in q and line:
-            steps.insert(0, ("query_lightning", args))
+        return Plan({}, [], "请说明要查询的内容。")
     return Plan(context, steps)
 
 

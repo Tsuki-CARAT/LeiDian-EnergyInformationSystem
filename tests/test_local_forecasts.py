@@ -402,6 +402,146 @@ def test_future_quantities_do_not_run_history(bundle, scope, line, quantity):
         assert prior["trace"][0]["args"]["end_time"] == TIME
 
 
+@pytest.fixture
+def chat(bundle, monkeypatch):
+    monkeypatch.setenv("LIGHTNING_AGENT_PLANNER", "rule")
+    with TestClient(app) as client:
+
+        def ask(message, previous=None, **options):
+            context = previous["context"] if previous else {}
+            response = client.post(
+                "/api/chat", json=dict(message=message, context=context, **options)
+            )
+            response.raise_for_status()
+            return response.json()
+
+        yield ask
+
+
+@pytest.mark.parametrize(
+    "question", ["预测全域落雷总数", "全域预报的落雷频次", "双头第2头 FDR-91 走廊落雷总次数"]
+)
+def test_aggregate_forecast_requires_confirmation(chat, question):
+    pending = chat("2026-06-15 12:45 " + question)
+    assert pending["outcome"] == "clarify" and not pending["trace"]
+    assert "条件" in pending["answer"] and "不能" in pending["answer"]
+    assert "预测头" in pending["answer"]
+    ready = chat("改查双头第2头的条件次数", pending)
+    assert ready["outcome"] == "answered"
+    (step,) = ready["trace"]
+    assert step["tool"] == GRID and step["result"]["data"]["frame_time"] == TIME
+    assert step["args"]["line_id"] == (LINE if LINE in question else None)
+
+
+@pytest.mark.parametrize(
+    "scope,line,cell", [("全域", None, None), ("格点 143", None, 143), ("FDR-91 走廊", LINE, None)]
+)
+def test_change_forecast_origin_never_substitutes_observations(chat, scope, line, cell):
+    first = chat(f"2026-06-15 12:45 双头未来3小时{scope}落雷次数和强度")
+    assert first["outcome"] == "answered"
+    for clock in ("13:00", "13:15"):
+        when = "2026-06-15 " + clock
+        reply = chat(f"那 {when} 的落雷次数和强度呢？", first)
+        (step,) = reply["trace"]
+        assert step["tool"] == GRID
+        assert step["args"] == dict(
+            time=when, line_id=line, cell_id=cell, forecast=dict(product="1h_3h", head=2)
+        )
+        assert "999 kA" not in reply["answer"]
+        if clock == "13:15":
+            assert reply["outcome"] == "error" and "不可用" in reply["answer"]
+            continue
+        assert reply["outcome"] == "answered"
+        data = step["result"]["data"]
+        assert data["frame_time"] == data["valid_start"] == "2026-06-15T13:00:00+08:00"
+        assert data["valid_end"] == "2026-06-15T16:00:00+08:00"
+        for key in ("valid_start", "valid_end", "product", "head", "line_id", "cell_id"):
+            assert reply["context"][key] == data[key]
+        if cell is not None:
+            assert data["prob_mean"] == pytest.approx(0.91)
+
+
+@pytest.mark.parametrize(
+    "anchor", ["2026-06-15 13:00 前一小时", "2026-06-15T05:00:00Z 过去1小时", "当前帧前一个小时"]
+)
+def test_joint_to_previous_hour_uses_new_anchor(chat, anchor):
+    first = chat("2026-06-15 12:45 双头第2头 联合研判 FDR-91 风险")
+    assert first["outcome"] == "answered"
+    end = "2026-06-15T13:00:00+08:00"
+    reply = chat(f"{anchor} FDR-91 走廊实况落雷次数", first, current_frame=end)
+    assert reply["outcome"] == "answered"
+    (step,) = reply["trace"]
+    assert step["tool"] == "query_lightning"
+    assert step["args"] == dict(start_time="2026-06-15T12:00:00+08:00", end_time=end, line_id=LINE)
+    data = step["result"]["data"]
+    for key in ("start_time", "end_time", "line_id"):
+        assert step["args"][key] == data[key] == reply["context"][key]
+    # Both neighboring windows have one event. Only its peak distinguishes them.
+    assert data["total_strokes"] == 1 and data["max_current_ka"] == 1
+    assert "999 kA" not in reply["answer"]
+
+
+@pytest.mark.parametrize("line_first", [True, False])
+def test_previous_hour_survives_missing_time_and_line(chat, line_first):
+    pending = chat("前一小时走廊实况落雷次数")
+    assert pending["outcome"] == "clarify" and not pending["trace"]
+    stamp = "2026-06-15 13:00"
+    second = chat(LINE if line_first else stamp, pending)
+    assert second["outcome"] == "clarify" and not second["trace"]
+    if line_first:
+        assert "截止时刻" in second["answer"]
+    reply = chat(stamp if line_first else LINE, second)
+    assert reply["outcome"] == "answered" and "pending_previous_hour" not in reply["context"]
+    (step,) = reply["trace"]
+    assert step["tool"] == "query_lightning"
+    assert step["args"] == dict(
+        start_time="2026-06-15T12:00:00+08:00", end_time="2026-06-15T13:00:00+08:00", line_id=LINE
+    )
+    assert step["result"]["data"]["max_current_ka"] == 1
+
+
+def test_pending_previous_hour_allows_explicit_window_override(chat):
+    pending = chat("前一小时全域落雷次数")
+    assert "截止时刻" in pending["answer"]
+    reply = chat("改为 2026-06-15 13:00 至 13:30", pending)
+    assert "pending_previous_hour" not in reply["context"]
+    (step,) = reply["trace"]
+    assert step["args"]["end_time"] == "2026-06-15 13:30"
+    assert step["result"]["data"]["max_current_ka"] == 999
+
+
+def test_forecast_history_switch_requires_clear_intent(chat):
+    first = chat(f"{TIME} 双头第2头 全域落雷次数")
+    ambiguous = chat("预测和实况落雷次数呢？", first)
+    assert ambiguous["outcome"] == "clarify" and not ambiguous["trace"]
+    actual = chat("那 2026-06-15 13:00 至 13:30 的全域落雷次数呢？", first)
+    (step,) = actual["trace"]
+    assert actual["outcome"] == "answered" and step["tool"] == "query_lightning"
+    assert step["result"]["data"]["max_current_ka"] == 999
+    forecast = chat("那 2026-06-15 13:00 的预报呢？", actual)
+    assert forecast["outcome"] == "clarify" and not forecast["trace"]
+
+
+@pytest.mark.parametrize("metric", ["落雷", "落雷数量", "落雷次数和强度"])
+def test_forecast_without_product_collects_selection_before_query(chat, metric):
+    pending = chat(f"{TIME} 全域预报的{metric}")
+    assert pending["outcome"] == "clarify" and not pending["trace"]
+    assert "产品" in pending["answer"] and "预测头" in pending["answer"]
+    ready = chat("双头第2头", pending)
+    assert ready["outcome"] == "answered" and [s["tool"] for s in ready["trace"]] == [GRID]
+    changed = chat("那 2026-06-15 13:00 呢？", ready)
+    (step,) = changed["trace"]
+    assert (
+        step["tool"] == GRID and step["result"]["data"]["frame_time"] == "2026-06-15T13:00:00+08:00"
+    )
+
+
+@pytest.mark.parametrize("question", ["预测正闪次数", "预报落雷热点", "格点 143 实况落雷次数"])
+def test_unsupported_scope_or_metric_does_not_switch_sources(chat, question):
+    reply = chat(f"{TIME} {question}")
+    assert reply["outcome"] == "clarify" and not reply["trace"]
+
+
 def field(x):
     return [[x] * 71 for _ in range(65)]
 

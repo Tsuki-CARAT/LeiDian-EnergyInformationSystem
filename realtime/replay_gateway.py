@@ -96,6 +96,7 @@ class Context(BaseModel):
     start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)
     pending_scope: Literal["area", "line", "both"] | None = None
+    pending_previous_hour: bool = False
     line_id: str | None = Field(None, max_length=100)
     cell_id: int | None = Field(None, ge=0, le=4614)
     product: Product | None = None

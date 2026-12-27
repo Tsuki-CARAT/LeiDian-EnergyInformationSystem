@@ -1,6 +1,7 @@
 import {test,expect} from 'vitest'
 import raw from '../../model_training/mock/probability_frame.mock.json'
-import {adapt,shared,demo} from './course'
+import {adapt} from './course'
+import {shared,demo} from './fixtures'
 test('团队 JSON、格点和缺失值',()=>{
  const f=shared()
  expect(f.probability).toEqual(raw.probability_grid.flat())

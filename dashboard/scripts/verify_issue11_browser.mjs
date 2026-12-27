@@ -25,7 +25,7 @@ function send(method,params={}){const id=++nextId;return new Promise((resolve,re
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 async function evaluate(expression){const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value}
 const checks=[]
-const capabilities=await fetch('http://127.0.0.1:8765/api/capabilities').then(r=>r.json())
+const capabilities=await fetch(new URL('/api/dashboard/catalog',origin)).then(r=>r.json())
 function beijingIso(value){const ms=typeof value==='number'?value:Date.parse(value);return new Date(ms+8*60*60*1000).toISOString().slice(0,19)+'+08:00'}
 async function inspectFreshTarget(url){
  const created=await fetch('http://127.0.0.1:9222/json/new?'+encodeURIComponent(url),{method:'PUT'}).then(r=>r.json())
@@ -149,13 +149,19 @@ try{
  interceptMode=null;await send('Fetch.disable');await evaluate(`(()=>{const t=document.querySelector('[aria-label="冻结起报时间"]');t.dispatchEvent(new Event('change',{bubbles:true}))})()`);await pause(900)
  const recovered=await evaluate(`(()=>document.querySelector('.monitor')?.innerText||'')()`)
  const recoveredCell=await evaluate(`(()=>document.querySelector('.cell-detail')?.innerText||'')()`)
- if(!recovered.includes('同窗校验')||!recoveredCell.includes('格点 2307')||recoveredCell.includes('事件不可用'))throw Error('verification did not recover with the selected cell intact after 503')
+ if(!recovered.includes('同窗实况')||!recoveredCell.includes('格点 2307')||recoveredCell.includes('事件不可用'))throw Error('verification did not recover with the selected cell intact after 503')
  const missing=await evaluate(`(async()=>{const r=await fetch('/api/forecast?time=2026-06-21T21%3A15%3A00%2B08%3A00&product=1h_24&head=1');return {status:r.status,text:await r.text()}})()`)
  if(missing.status<400||missing.text.includes('probability_grid'))throw Error('unexported forecast did not return a clean error')
- const nav=await evaluate(`(()=>{const b=[...document.querySelectorAll('nav button')].find(x=>x.textContent.includes('动态演示'));b.click();return new Promise(resolve=>setTimeout(()=>resolve({pressed:b.getAttribute('aria-pressed'),badge:document.querySelector('.badge').textContent,timeline:!!document.querySelector('.timeline'),label:document.querySelector('.tools')?.innerText||''}),100))})()`)
- if(nav.pressed!=='true'||!nav.badge.includes('MOCK')||!nav.timeline||nav.label.includes('冻结模型'))throw Error('dynamic-demo navigation failed to restore its own state '+JSON.stringify(nav))
- const navCycle=await evaluate(`(async()=>{const buttons=[...document.querySelectorAll('nav button')],sample=buttons.find(x=>x.textContent.includes('团队样例')),ask=buttons.find(x=>x.textContent.includes('智能问答')),demo=buttons.find(x=>x.textContent.includes('动态演示'));sample.click();await new Promise(r=>setTimeout(r,100));const sampleOk=sample.getAttribute('aria-pressed')==='true';ask.click();await new Promise(r=>setTimeout(r,100));const askOk=ask.getAttribute('aria-pressed')==='true';demo.click();await new Promise(r=>setTimeout(r,100));return {sampleOk,askOk,demoOk:demo.getAttribute('aria-pressed')==='true'}})()`)
- if(!navCycle.sampleOk||!navCycle.askOk||!navCycle.demoOk)throw Error('navigation cycle failed '+JSON.stringify(navCycle))
+ const nav=await evaluate("Array.from(document.querySelectorAll('nav button'),b=>b.textContent.trim())")
+ if(nav.join('|')!=='冻结预测|历史回放|观测流回放|智能问答')throw Error('unexpected dashboard navigation '+nav)
+ const navCycle=await evaluate(`(async()=>{
+  const [forecast,,,ask]=document.querySelectorAll('nav button')
+  ask.click();await new Promise(r=>setTimeout(r,100))
+  const askOk=ask.getAttribute('aria-pressed')==='true'
+  forecast.click();await new Promise(r=>setTimeout(r,100))
+  return {askOk,forecastOk:forecast.getAttribute('aria-pressed')==='true'&&!!document.querySelector('.stats')}
+ })()`)
+ if(!navCycle.askOk||!navCycle.forecastOk)throw Error('navigation cycle failed '+JSON.stringify(navCycle))
  const atlasUrl=new URL(origin);atlasUrl.hash='atlas';const atlasState=await inspectFreshTarget(atlasUrl.toString())
  if(!atlasState.atlas||!atlasState.text.includes('配电网雷电态势感知'))throw Error('merged main Atlas entry is not reachable at #atlas '+JSON.stringify(atlasState))
  console.log(JSON.stringify({browser:'Chrome headless CDP',defaultDashboard:true,atlasEntry:atlasState,framesChecked:checks.length,checks,clickedCell:cellCheck.cell,signedEventLegend:cellCheck.eventLegend,retained,displayParameterIsolation:true,verification503:'retained prediction, hid event absence, and allowed cell selection',verificationRecovery:true,recoveredCell,missingFrameStatus:missing.status,modeSwitch:nav,navigationCycle:navCycle,layouts,screenshot},null,2))

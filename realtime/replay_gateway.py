@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -25,12 +26,14 @@ from agent.data_provider import (
 from agent.forecast import HEAD_COUNTS, Product, Selection
 from agent.openai_planner import configured_planner
 from agent.planner import TIME, requests_current
+from realtime.dashboard import router as dashboard_router
 from realtime.history import ReplayBinding, assemble, bind_reply
 from realtime.observations import ObservationDataError, observation_provider
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
 
 app = FastAPI(title="雷电研判 · 本地联调", version="1.0.0")
+app.include_router(dashboard_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -55,6 +58,9 @@ async def unavailable(request, exc):
 
 @app.get("/", include_in_schema=False)
 def page(live: str = "0"):
+    if os.getenv("LIGHTNING_DASHBOARD") == "1":
+        return FileResponse(Path(__file__).resolve().parents[1] / "dashboard/dist/index.html",
+                            headers={"Cache-Control": "no-store"})
     if live == "1" and data_source() == "local":
         return history_page()
     return FileResponse(Path(__file__).with_name("demo.html"))

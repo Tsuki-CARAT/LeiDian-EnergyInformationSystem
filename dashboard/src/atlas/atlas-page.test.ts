@@ -3,11 +3,15 @@ import {mount} from '@vue/test-utils'
 import {expect,test,vi} from 'vitest'
 import {nextTick} from 'vue'
 
+vi.mock('../useFrozen',async importOriginal=>({
+ ...await importOriginal<typeof import('../useFrozen')>(),
+ loadCatalog:async()=>({lines:[],version:'test',evaluation:[],forecast_ranges:[]})
+}))
+
 vi.mock('./data',async importOriginal=>{
  const actual=await importOriginal<typeof import('./data')>()
  return {
   ...actual,
-  load:async<T>()=>({lines:[],totals:Array(30*96).fill(0),version:'test',evaluation:[]} as T),
   loadRange:async()=>({today:{frames:Array.from({length:96},()=>[]),outside:Array(96).fill(0)},previous:[],next:[],version:'test'})
  }
 })
@@ -37,7 +41,7 @@ test('智能研判不继承待回放、正在回放、已停止或服务结束�
   const source=ReplaySource.current!
   const frameTime='2026-06-15T00:00:00+08:00'
   source.dispatchEvent(new MessageEvent('frame',{data:JSON.stringify({
-   mode:'observation_replay',status:'playing',frame_index:0,frame_time:frameTime,
+   mode:'observation_replay',is_mock:false,source_kind:'csv_historical_observation',status:'playing',frame_index:0,frame_time:frameTime,
    observation:{schema_version:'observation.frame.v2',frame_time:frameTime,events:[],summary:{in_grid_count:0,out_of_grid_count:0}}
   })}))
   await nextTick()
@@ -55,7 +59,7 @@ test('智能研判不继承待回放、正在回放、已停止或服务结束�
   await vi.waitFor(()=>expect(ReplaySource.current).not.toBe(source))
   const active=ReplaySource.current!
   active.dispatchEvent(new MessageEvent('frame',{data:JSON.stringify({
-   mode:'observation_replay',status:'playing',frame_index:0,frame_time:frameTime,
+   mode:'observation_replay',is_mock:false,source_kind:'csv_historical_observation',status:'playing',frame_index:0,frame_time:frameTime,
    observation:{schema_version:'observation.frame.v2',frame_time:frameTime,events:[],summary:{in_grid_count:0,out_of_grid_count:0}}
   })}))
   await nextTick()

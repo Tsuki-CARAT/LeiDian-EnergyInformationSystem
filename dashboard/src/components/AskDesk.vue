@@ -6,7 +6,7 @@ import ChatProgress from './ChatProgress.vue'
 import Icon from '../atlas/Icon.vue'
 import {exportText} from '../course'
 import {makeSamples,products,readChat,updateTurn,type Capabilities,type Turn} from '../chat'
-const props=defineProps<{visible?:boolean;local?:boolean;stamp:string;line:string;cell:number|null;currentFrame:string|null}>()
+const props=defineProps<{visible?:boolean;forecast?:{product:string;head:number;sidecar_sha256:string;frame_time:string};local?:boolean;stamp:string;line:string;cell:number|null;currentFrame:string|null}>()
 const md=new MarkdownIt({html:false,breaks:true}).disable(['image','link','autolink'])
 const caps=ref<Capabilities>(),unavailable=ref(false)
 const line=ref(props.line),product=ref(products[1].key),stamp=ref(props.stamp.slice(0,16))
@@ -25,14 +25,18 @@ const context=computed(()=>turns.value.findLast(t=>t.reply)?.reply?.context||{})
 const answerText=(text:string)=>text.replace(/^【[^】]* · [^】]*】\n/,'')
 const markdown=computed(()=>turns.value.map(t=>md.render(answerText(t.reply?.answer||''))))
 const template=computed(()=>samples.value[selected.value]?.[3])
+watch(()=>props.forecast,f=>{
+ if(f)product.value=products.find(p=>p.product===f.product&&p.head===f.head)?.key||product.value
+},{immediate:true})
 let controller:AbortController|undefined
 const settings=new AbortController()
 watch(()=>props.visible,async visible=>{
  if(!visible||caps.value)return
+ unavailable.value=false
  try{
-  const response=await fetch('/api/capabilities',{signal:settings.signal})
+  const response=await fetch(props.local?'/api/dashboard/catalog':'/api/capabilities',{signal:settings.signal})
   const body=await response.json()
-  if(!body.ok||!body.data.line_ids?.length)throw Error()
+  if(!body.ok||(props.local&&body.data?.is_mock!==false)||!body.data.line_ids?.length)throw Error()
   caps.value=body.data
   if(!lines.value.includes(line.value))line.value=lines.value.includes('FDR-05')?'FDR-05':lines.value[0]
   const available=caps.value!.forecast_ranges||[]
@@ -43,6 +47,7 @@ watch(()=>props.visible,async visible=>{
   const start=localTime(body.data.time.start)
   // Joint analysis needs an hour of observations before the issue time.
   const earliest=new Date(Date.parse(start.replace(' ','T')+'Z')+3600000).toISOString().slice(0,16).replace('T',' ')
+  if(props.local&&stamp.value>=start&&stamp.value<localTime(body.data.time.end_exclusive))return
   if(ranges.value.length&&(noForecast.value||stamp.value<earliest)){
    const range=ranges.value.find(r=>localTime(r.end_exclusive)>earliest)||ranges.value[0]
    stamp.value=localTime(range.start)<earliest&&localTime(range.end_exclusive)>earliest?earliest:localTime(range.start)
@@ -118,8 +123,10 @@ function bottom(){
 }
 async function send(){
  const query=input.value.trim()
- if(busy.value||!query||input.value.length>500||choice.value>=0)return
- const payload={message:query,context:context.value,current_frame:props.currentFrame}
+ if((props.local&&!caps.value)||busy.value||!query||input.value.length>500||choice.value>=0)return
+ const f=props.forecast
+ const payload={message:query,context:context.value,current_frame:f?.frame_time??props.currentFrame,
+  replay:f?{product:f.product,head:f.head,sidecar_sha256:f.sidecar_sha256,line_id:line.value||undefined}:undefined}
  const turn=reactive<Turn>({query,phase:'connecting',context:{},plan:[],trace:[],elapsed:0})
  turns.value.push(turn)
  busy.value=true
@@ -233,7 +240,7 @@ onBeforeUnmount(()=>{controller?.abort();settings.abort()})
    <textarea v-model="input" ref="area" maxlength="500" rows="1" aria-label="问题" placeholder="请输入您的问题…" @input="edit" @keydown.enter="e=>{if(!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send()}}"/>
    <small v-if="input">{{input.length}} / 500</small>
    <button type="button" :disabled="!input" @click="clear">清空</button>
-   <button class="primary" :disabled="busy||!input.trim()||choice>=0">{{busy?'研判中…':'发送 ↑'}}</button>
+   <button class="primary" :disabled="(local&&!caps)||busy||!input.trim()||choice>=0">{{busy?'研判中…':'发送 ↑'}}</button>
   </form>
  </div>
 </article>

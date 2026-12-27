@@ -1,0 +1,151 @@
+{
+  "case": "both",
+  "variant": "no_met",
+  "product": "1h_3h",
+  "seed": 2027,
+  "cap": 12,
+  "epochs": 12,
+  "early_stop": false,
+  "chosen": 10,
+  "curve": [
+    {
+      "epoch": 1,
+      "train": 0.44112831354141235,
+      "validation": 0.1962757706642151,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 1.5174401000003854,
+      "peak_mib": 1418.7607421875
+    },
+    {
+      "epoch": 2,
+      "train": 0.3072687089443207,
+      "validation": 0.1928209811449051,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 2.913057599998865,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 3,
+      "train": 0.30289557576179504,
+      "validation": 0.2000337392091751,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 4.266485100000864,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 4,
+      "train": 0.30199533700942993,
+      "validation": 0.19850175082683563,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 5.610786699999153,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 5,
+      "train": 0.2946493923664093,
+      "validation": 0.19265694916248322,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 7.119135900000401,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 6,
+      "train": 0.2929452955722809,
+      "validation": 0.19278453290462494,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 8.539024400000926,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 7,
+      "train": 0.28974953293800354,
+      "validation": 0.1883062720298767,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 9.953883800000767,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 8,
+      "train": 0.2854642868041992,
+      "validation": 0.18548502027988434,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 11.561386199999106,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 9,
+      "train": 0.2830827236175537,
+      "validation": 0.18415193259716034,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 13.237861900001008,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 10,
+      "train": 0.2808786928653717,
+      "validation": 0.18088209629058838,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 14.78372490000038,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 11,
+      "train": 0.2789984941482544,
+      "validation": 0.18171022832393646,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 16.30230289999963,
+      "peak_mib": 1419.15185546875
+    },
+    {
+      "epoch": 12,
+      "train": 0.2783404588699341,
+      "validation": 0.18450802564620972,
+      "updates": 118,
+      "positives": 636622,
+      "negatives": 16780388,
+      "seconds": 18.042321199998696,
+      "peak_mib": 1419.15185546875
+    }
+  ],
+  "parameters": 48114,
+  "history": 4,
+  "masked": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "pos_weight": [
+    6.38209867477417,
+    4.398838520050049
+  ],
+  "sha256": "d8640ca4612f0ab91d26a74d8284c2c53d33259eb0c21b92cb0e16a6197986f6"
+}

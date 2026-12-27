@@ -1,0 +1,95 @@
+{
+  "product": "1h_3h",
+  "version": "1h_3h-f98ebeacaf95",
+  "weights": "1h_3h.pt",
+  "sha256": "f98ebeacaf95c292bf58c8a4e4b3e9afb27aa730bfbffddae779cd5ca969dd0d",
+  "parameters": 35406,
+  "seconds": 8.273650999999518,
+  "peak_cuda_mib": 1389.17529296875,
+  "epoch": 3,
+  "curve": [
+    {
+      "epoch": 1,
+      "train": 0.49678853154182434,
+      "validation": 0.16304054856300354,
+      "routing": []
+    },
+    {
+      "epoch": 2,
+      "train": 0.3647281527519226,
+      "validation": 0.15528227388858795,
+      "routing": []
+    },
+    {
+      "epoch": 3,
+      "train": 0.32224348187446594,
+      "validation": 0.15113624930381775,
+      "routing": []
+    },
+    {
+      "epoch": 4,
+      "train": 0.3068046271800995,
+      "validation": 0.15228191018104553,
+      "routing": []
+    }
+  ],
+  "validation": [
+    {
+      "samples": 1541410,
+      "positive_rate": 0.003699210472404957,
+      "threshold": 0.25999999046325684,
+      "tp": 583,
+      "fp": 10013,
+      "fn": 5119,
+      "tn": 1525695,
+      "CSI": 0.037098313713013045,
+      "POD": 0.10224482637670992,
+      "FAR": 0.9449792374480936,
+      "HSS": 0.06705503879760366,
+      "precision": 0.05502076255190638,
+      "brier": 0.005770364310592413,
+      "ECE_10_bins": 0.02355349442714054,
+      "head": 1,
+      "window": [
+        0,
+        4
+      ],
+      "train_positive_rate": 0.023962896317243576,
+      "positive_weight": 6.38209867477417,
+      "count_event_mae": 0.4414137899875641,
+      "peak_ka_event_mae": 6.480381011962891
+    },
+    {
+      "samples": 1541410,
+      "positive_rate": 0.010645448230206966,
+      "threshold": 0.20000000298023224,
+      "tp": 2696,
+      "fp": 40836,
+      "fn": 13713,
+      "tn": 1484165,
+      "CSI": 0.04709581622849157,
+      "POD": 0.16430007922481565,
+      "FAR": 0.9380685472755674,
+      "HSS": 0.07566259281910763,
+      "precision": 0.0619314527244326,
+      "brier": 0.014395689591765404,
+      "ECE_10_bins": 0.0361901252705353,
+      "head": 2,
+      "window": [
+        0,
+        12
+      ],
+      "train_positive_rate": 0.049140579998493195,
+      "positive_weight": 4.398838520050049,
+      "count_event_mae": 0.40171435475349426,
+      "peak_ka_event_mae": 6.290871620178223
+    }
+  ],
+  "reload_verified": true,
+  "preview": {
+    "time": "2026-06-21T21:30:00+08:00",
+    "head": 1,
+    "frame": "1h_3h.json",
+    "calibrated": false
+  }
+}

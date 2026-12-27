@@ -1,0 +1,32 @@
+{
+  "in_grid": 372914,
+  "outside": 5827,
+  "lines": 10,
+  "towers": 2272,
+  "checked": {
+    "蓝": 33320,
+    "1h_3h": 196,
+    "3h_8": 784,
+    "1h_24": 2352
+  },
+  "frame": {
+    "observations": 203,
+    "positive": 115,
+    "negative": 88,
+    "window_events": 424,
+    "max_ka": 183.6999969482422,
+    "active": 218,
+    "predicted": 461,
+    "peak_probability": 0.43793046474456787,
+    "metrics": {
+      "tp": 101,
+      "fp": 360,
+      "fn": 117,
+      "tn": 4037,
+      "POD": 0.463302752293578,
+      "FAR": 0.7809110629067245,
+      "CSI": 0.17474048442906576
+    },
+    "exposure": 0
+  }
+}

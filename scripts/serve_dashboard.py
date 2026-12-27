@@ -18,6 +18,13 @@ def main():
     os.environ["LIGHTNING_DATA_SOURCE"] = "local"
     os.environ.setdefault("LIGHTNING_DATA_DIR", "02_原始数据")
     monthly = ROOT / "results/forecast_history/june-2026"
+    # A fresh clone contains the lossless LFS parts, not multi-GiB Git blobs.
+    if ("LIGHTNING_FORECAST_DIR" not in os.environ
+            and (ROOT / "june_artifacts/manifest.json").is_file()
+            and any(not (monthly / f"{key}.f32").is_file() for key in ("1h_24", "1h_3h", "3h_8"))):
+        from scripts.june_artifacts import restore
+
+        restore(dashboard=True)
     default = monthly if (monthly / "month.json").is_file() else monthly.parent / "2026-06-23"
     os.environ.setdefault("LIGHTNING_FORECAST_DIR", str(default))
     os.environ["LIGHTNING_DASHBOARD"] = "1"

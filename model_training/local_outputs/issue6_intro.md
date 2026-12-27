@@ -1,0 +1,35 @@
+# 模型训练模块
+
+Issue #6 已将 CSV 清洁版 v2 接入训练输入流程。先读 [数据校验记录](results/data_check.md)。所有命令从仓库根目录执行。
+
+## 复现训练输入
+
+使用 Python 3.10+，本次验证为 Python 3.12.8。按需在独立环境安装下列依赖。已配置本机项目依赖时，只需设置 PYTHONPATH 并运行测试和构建命令。
+
+~~~powershell
+py -3.12 -m pip install --target model_training/local_outputs/issue6_deps -r model_training/requirements-inputs.txt
+$env:PYTHONPATH = 'model_training/local_outputs/issue6_deps'
+py -3.12 -m unittest discover -s model_training/tests -v
+py -3.12 model_training/scripts/01_data_check.py --run issue6_v1
+~~~
+
+默认读取 02_原始数据，可用 --data-dir 指向同版本的八张 CSV。--run 使用新目录名，重复执行改为 issue6_v2 等。脚本不会覆盖已有运行。若退出码非零或缺少最后生成的 data_quality.json，禁止使用该次输出。对账失败按报错定位帧格，源表哈希失败先找回原始文件。自建清单允许 Git 的 CRLF/LF 转换，原始 SHA-256 另行保存。官方原包和切分索引仍待核对。
+
+## 输出与训练约定
+
+本地目录为 model_training/local_outputs/加运行名。禁止上传数据、分区、张量或权重。训练输入构建无随机采样，无模型阈值。两次运行可核对 data_quality.json 内的特征哈希。
+
+| 产物 | 使用方法 |
+|---|---|
+| source_audit.json、lightning/date=YYYY-MM-DD/ | 八表审计与全量按日落雷明细，查询入格点须限定 in_grid=1 |
+| lightning_grid_15min.npz | 逐格次数、最大绝对电流和三线小端位压缩标签。时间使用虚拟 +08:00，按帧号与特征对齐 |
+| features.npy | 按起报、行、列、特征排列，用 numpy.load 的 mmap_mode="r" 分批读取 |
+| feature_config.json | 固定列顺序、单位、窗口、填补参数及有效范围。首 24 帧占位，不参与训练 |
+| origins.npz | frame、time、valid、train、validation、test、last_lightning、weather_hour，布尔掩码直接索引第一维 |
+| data_quality.json、data_check.md | 版本、校验值、逐头正样本率、对账结果和可读报告 |
+
+所有时间窗口左闭右开。历史次数覆盖 1/4/12/24 帧，上一帧统计绝对电流峰值与全域活跃格比例。3×3、5×5、半径 10 km 圆盘统计前一小时次数，含中心，越界补零。按任务书 2 km 边长计算，圆盘含 81 个格心。空间位置由行列和距中心距离给出，日内时间用正余弦编码。
+
+小时气象假设观测小时结束后可用，在 t=06:15 取 05:00 的记录。首个有效起报前 6 小时的观测用于拟合分要素均值，随后冻结。五个缺失标记区分填补值与真实零值。首小时气象覆盖作为海陆代理，不能识别真实海岸线。改动起报及以后观测不得改变当前特征。
+
+train_heads.py 使用 taskbook_split.training_ranges()，与 origins.npz 逐段一致。仅训练段拟合标准化。旧的 leakage_safe_start_ranges() 只检查标签窗，不能单独用作特征训练范围。#8 试跑时需隔离测试集，原有 SGD 演示入口会执行测试评估，留待冻结后使用。

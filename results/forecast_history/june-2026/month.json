@@ -1,0 +1,23 @@
+{
+  "format": "june-hindcast-v1",
+  "freeze_id": "00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+  "start": 24,
+  "stop": 2880,
+  "products": {
+    "1h_3h": {
+      "heads": 2,
+      "version": "1h_3h-12d7e1b660fd3700",
+      "index_sha256": "6d12eae97945b4573912e15886e087ad6f9c920a047f7da0ad10280dd1254dd7"
+    },
+    "3h_8": {
+      "heads": 8,
+      "version": "3h_8-35826c68f2bdedc4",
+      "index_sha256": "66eb777b637160f94d425a13efd370817449aeb58c6cf5c3747fdda939276552"
+    },
+    "1h_24": {
+      "heads": 24,
+      "version": "1h_24-bcc835f6767da979",
+      "index_sha256": "7a764ecd66368a764b700683822b7b2de1395fe2d26a4a180b7c09ce07e0c4bd"
+    }
+  }
+}

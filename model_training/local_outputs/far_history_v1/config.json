@@ -1,0 +1,27 @@
+{
+  "plan": "5532349eb17a9d8e1b4b8e93dc905c13410dc3a85c32f344beab680411108d75",
+  "trainer": "c36c199a7ff485c1ed1861e1ae9d46d812f75b84664fc894afd5dfc1807224cc",
+  "cases": [
+    "recent",
+    "long",
+    "balanced",
+    "rank"
+  ],
+  "parent": "096f9f09d18f1bd1772e6da1f4871a9869cd34df0277d0b7bea7dac5c13f3afb",
+  "test_evaluated": false,
+  "seeds": [
+    2026,
+    2027
+  ],
+  "train": [
+    24,
+    1911
+  ],
+  "validation": [
+    2006,
+    2340
+  ],
+  "batch": 64,
+  "lr": 0.01,
+  "epochs": 20
+}

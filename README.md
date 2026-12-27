@@ -1,5 +1,31 @@
 # 雷电-能源信息系统设计综合实践
 
+## 6 月全量版本
+
+本分支 `release/june-full-forecast` 保存项目源码、前端构建、课程 CSV、模型权重、训练特征及全月预测。大文件使用 Git LFS 存储，无损分块合计约 4.43 GB。请使用 Git LFS 克隆。GitHub 的 ZIP 下载可能只含指针。完整恢复建议预留 20 GB 空间。
+
+~~~powershell
+git lfs install
+git clone --single-branch --branch release/june-full-forecast https://github.com/Tsuki-CARAT/LeiDian-EnergyInformationSystem.git
+cd LeiDian-EnergyInformationSystem
+git lfs pull
+py -3.12 scripts/june_artifacts.py
+~~~
+
+恢复脚本只用 Python 标准库，按 SHA-256 核对每个块和最终文件，遇到不同版本的本地文件会停止。已有完整文件时可以重复执行。运行 `py -3.12 scripts/june_artifacts.py --verify` 可在不写文件的情况下检查全部分块。原始大小、分块顺序和校验值见 [分块清单](june_artifacts/manifest.json)。
+
+### 本机运行
+
+~~~powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m scripts.serve_dashboard --port 8876
+~~~
+
+打开 [风险预测](http://127.0.0.1:8876/?view=forecast#atlas)。仅查看大屏时，服务首次启动会自动恢复缺失的预测文件。训练特征需运行上面的完整恢复命令。分支已包含前端构建，修改前端源码后按 [大屏说明](dashboard/README.md) 重新构建。
+
+预测以 15 分钟起报，覆盖 6 月 1 日 06:00 至 6 月 30 日 23:45，共 2,856 个起报、34 个预测头。97,104 组预测中 95,490 组具有完整实况。训练段回算仅供对照。时间、位置均按课程脱敏口径使用。原导出的 6 月 21 日和 23 日预测仍在原目录，供复验使用。历史脚本 `scripts/verify_history.py` 对应旧网关，当前全月接口的检查见 `tests/test_june_hindcasts.py`。
+
 ## 真实数据大屏
 
 在已配置好 Python 环境、原始 CSV 和冻结导出的 Windows 项目里，双击 [启动大屏](start-dashboard.cmd)。看到服务启动成功后访问 [雷迹地图](http://127.0.0.1:8876/#atlas) 或 [冻结预测](http://127.0.0.1:8876/?view=forecast#atlas)。[启动步骤、模型目录和验收口径](dashboard/README.md) 中列出了完整配置。下方 M5 / M6 独立联调页仅用于对应模块测试。

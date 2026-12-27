@@ -1,0 +1,12 @@
+{
+  "plan": "1cc43269d39fd6672422b5a1847f340f72eddf0688ad2976788de8481a6cc150",
+  "trainer": "ae454663d04a0bc713f3ba1f73916b595d1be56c301f730ab008aad6625afd94",
+  "source": "247b2d908f282cbec52cc5a991698f5fdd4e0b013fc523c546425db3b01a238a",
+  "cases": [
+    "trend",
+    "polarity",
+    "both",
+    "spatial"
+  ],
+  "test_evaluated": false
+}

@@ -1,0 +1,50 @@
+{
+  "line": "1h_3h",
+  "seed": 2027,
+  "case": "pyramid",
+  "chosen": 0,
+  "epochs": 4,
+  "seconds": 1.2001405999981216,
+  "curve": [
+    {
+      "epoch": 0,
+      "train": null,
+      "validation": 0.11541495472192764,
+      "seconds": 0.0
+    },
+    {
+      "epoch": 1,
+      "train": 0.2388727366924286,
+      "validation": 0.11574907600879669,
+      "seconds": 0.30715760000020964
+    },
+    {
+      "epoch": 2,
+      "train": 0.23785464465618134,
+      "validation": 0.11610651761293411,
+      "seconds": 0.6046596999985923
+    },
+    {
+      "epoch": 3,
+      "train": 0.23692983388900757,
+      "validation": 0.11596444249153137,
+      "seconds": 0.9019929999994929
+    },
+    {
+      "epoch": 4,
+      "train": 0.23597565293312073,
+      "validation": 0.11601825803518295,
+      "seconds": 1.2001405999981216
+    }
+  ],
+  "peak_mib": 3172.93896484375,
+  "parameters": 17970,
+  "parent_parameters": 48114,
+  "parent_sha256": "3ca62c4d4f553ea574a68568c8ecec30170302a94f823c5075c04d2bd60c76f2",
+  "sha256": "454e234e72700eb2f6150823e4304f501e56d3482a0dabed6cd46f85e17e4504",
+  "updates": 118,
+  "pos_weight": [
+    6.38209867477417,
+    4.398838520050049
+  ]
+}

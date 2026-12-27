@@ -1,0 +1,43 @@
+{
+  "freeze_id": "00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+  "seed": 2026,
+  "test_evaluated": false,
+  "products": {
+    "1h_3h": {
+      "model_version": "1h_3h-12d7e1b660fd3700",
+      "frozen_sha256": "ec9639334904f39953929db863a0caf700c331a47d7380479d90bc4c59357d84",
+      "repeat_sha256": "ec9639334904f39953929db863a0caf700c331a47d7380479d90bc4c59357d84",
+      "chosen": 4,
+      "epochs": 8,
+      "tensors": 60,
+      "max_abs_difference": 0.0,
+      "validation_max_difference": 0.0,
+      "same_epoch": true,
+      "seconds": 11.657162500006962
+    },
+    "3h_8": {
+      "model_version": "3h_8-35826c68f2bdedc4",
+      "frozen_sha256": "cdd14a49fd72e6cb4460fd1e7f1da6a5ac61652ef1dd0e2d68b69c67e779bcdb",
+      "repeat_sha256": "cdd14a49fd72e6cb4460fd1e7f1da6a5ac61652ef1dd0e2d68b69c67e779bcdb",
+      "chosen": 11,
+      "epochs": 12,
+      "tensors": 60,
+      "max_abs_difference": 0.0,
+      "validation_max_difference": 0.0,
+      "same_epoch": true,
+      "seconds": 16.087444699995103
+    },
+    "1h_24": {
+      "model_version": "1h_24-bcc835f6767da979",
+      "frozen_sha256": "2969a9caf19db4b6b93b7b5ee5989701d9303c220db6556a674bb2c7592a9ca5",
+      "repeat_sha256": "2969a9caf19db4b6b93b7b5ee5989701d9303c220db6556a674bb2c7592a9ca5",
+      "chosen": 11,
+      "epochs": 12,
+      "tensors": 64,
+      "max_abs_difference": 0.0,
+      "validation_max_difference": 0.0,
+      "same_epoch": true,
+      "seconds": 16.005068600003142
+    }
+  }
+}

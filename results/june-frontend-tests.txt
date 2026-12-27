@@ -1,0 +1,25 @@
+
+> test
+> node node_modules/vitest/vitest.mjs run
+
+
+ RUN  v3.2.7 E:/能源电力课设/电力&能源/能源信息系统设计综合实践/dashboard
+
+ ✓ src/strikes.test.ts (4 tests) 6ms
+ ✓ src/projection.test.ts (4 tests) 12ms
+ ✓ src/atlas/city.test.ts (4 tests) 4ms
+ ✓ src/atlas/atlas.test.ts (6 tests) 8ms
+ ✓ src/forecast.test.ts (5 tests) 24ms
+ ✓ src/course.test.ts (2 tests) 29ms
+ ✓ src/chat.test.ts (6 tests) 163ms
+ ✓ src/atlas/atlas-page.test.ts (2 tests) 438ms
+   ✓ 智能研判不继承待回放、正在回放、已停止或服务结束的旧帧  369ms
+ ✓ src/app.test.ts (5 tests) 357ms
+ ✓ src/map.test.ts (6 tests) 767ms
+   ✓ 3D地形 五层独立显隐，平滑、阈值和透明度不改原值  353ms
+
+ Test Files  10 passed (10)
+      Tests  44 passed (44)
+   Start at  20:54:40
+   Duration  2.28s (transform 1.04s, setup 0ms, collect 1.96s, tests 1.81s, environment 2.39s, prepare 1.58s)
+

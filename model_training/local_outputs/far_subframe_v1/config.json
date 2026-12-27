@@ -1,0 +1,74 @@
+{
+  "parent": {
+    "1h_3h": "prior",
+    "3h_8": "balance",
+    "1h_24": "previous"
+  },
+  "settings": "d6a0ecb11cec31bcd9d7d58c908e7f4f383e4ac7cbe97c8599d84ab364448545",
+  "plan": "700e5faf114a219e8ff288cbd36b43c8339bc2258fc5e4b87c86b310fde539fc",
+  "trainer": "70034a3bfa6f0d387bab067cd7c71613ff91462e687c7df715d7fe1c51bf2cc5",
+  "seeds": [
+    2026,
+    2027
+  ],
+  "cases": [
+    "coarse",
+    "fine",
+    "spatial",
+    "quiet"
+  ],
+  "train": [
+    24,
+    1911
+  ],
+  "validation": [
+    2006,
+    2340
+  ],
+  "torch": "2.8.0+cu128",
+  "device": "NVIDIA GeForce RTX 4080 Laptop GPU",
+  "cuda": "12.8",
+  "test_evaluated": false,
+  "batch": 16,
+  "lr": 0.001,
+  "epochs": 12,
+  "patience": 4,
+  "spatial": 0.05,
+  "quiet_scale": 8,
+  "columns": {
+    "pipeline": "issue6-v2",
+    "columns": [
+      "count_15m",
+      "count_60m",
+      "count_180m",
+      "count_360m",
+      "max_abs_ka",
+      "box3",
+      "box5",
+      "disk10km",
+      "active_share",
+      "precip",
+      "temp",
+      "rh",
+      "press",
+      "ws",
+      "precip_missing",
+      "temp_missing",
+      "rh_missing",
+      "press_missing",
+      "ws_missing",
+      "land_proxy",
+      "row_norm",
+      "col_norm",
+      "center_km",
+      "day_sin",
+      "day_cos"
+    ],
+    "hashes": {
+      "features.npy": "5db6991085c92f04b6df908251b1fd55359af5629dbc4c276769a99277492128",
+      "origins.npz": "42d17d69c2a2ca150d804f777497f93851b9937b8ebcb0b0ee52fa9734d5e7c2",
+      "feature_config.json": "3575f0149bcc4b1ed1018e7621d3350011f5d7569f5ab6ca75119040e5254caa",
+      "lightning_grid_15min.npz": "989e98722cda708e0c70e8d8df34a382fb3f7502e78f7da0acc354d42498969c"
+    }
+  }
+}

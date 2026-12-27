@@ -1,0 +1,97 @@
+{
+  "case": "prior",
+  "variant": "no_met",
+  "product": "1h_3h",
+  "seed": 2026,
+  "cap": 12,
+  "epochs": 8,
+  "chosen": 4,
+  "early_stop": true,
+  "curve": [
+    {
+      "epoch": 1,
+      "train": 0.43676093220710754,
+      "validation": 0.17168650031089783,
+      "updates": 118,
+      "seconds": 2.1398789000013494,
+      "peak_mib": 1450.6279296875
+    },
+    {
+      "epoch": 2,
+      "train": 0.3262959122657776,
+      "validation": 0.15578162670135498,
+      "updates": 118,
+      "seconds": 4.3207202999983565,
+      "peak_mib": 1452.109375
+    },
+    {
+      "epoch": 3,
+      "train": 0.30791813135147095,
+      "validation": 0.1527407467365265,
+      "updates": 118,
+      "seconds": 6.517525700000988,
+      "peak_mib": 1452.109375
+    },
+    {
+      "epoch": 4,
+      "train": 0.29930517077445984,
+      "validation": 0.15055230259895325,
+      "updates": 118,
+      "seconds": 8.78567810000095,
+      "peak_mib": 1452.109375
+    },
+    {
+      "epoch": 5,
+      "train": 0.2940957844257355,
+      "validation": 0.15122222900390625,
+      "updates": 118,
+      "seconds": 10.800266499998543,
+      "peak_mib": 1452.109375
+    },
+    {
+      "epoch": 6,
+      "train": 0.28997233510017395,
+      "validation": 0.15166166424751282,
+      "updates": 118,
+      "seconds": 12.488895300000877,
+      "peak_mib": 1452.109375
+    },
+    {
+      "epoch": 7,
+      "train": 0.28653424978256226,
+      "validation": 0.15199509263038635,
+      "updates": 118,
+      "seconds": 14.172838399998,
+      "peak_mib": 1452.109375
+    },
+    {
+      "epoch": 8,
+      "train": 0.2839469313621521,
+      "validation": 0.1517133265733719,
+      "updates": 118,
+      "seconds": 15.810997600001429,
+      "peak_mib": 1452.109375
+    }
+  ],
+  "parameters": 48114,
+  "history": 4,
+  "masked": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "pos_weight": [
+    6.38209867477417,
+    4.398838520050049
+  ],
+  "sha256": "ec9639334904f39953929db863a0caf700c331a47d7380479d90bc4c59357d84",
+  "bias": "frozen_bias.npy",
+  "weight_range": null
+}

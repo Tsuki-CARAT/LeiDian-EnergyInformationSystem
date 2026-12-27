@@ -1,2 +1,11 @@
 /results/forecast_history/** -text
 /results/forecast_exports/** -text
+/june_artifacts/*.zpart filter=lfs diff=lfs merge=lfs -text
+/02_原始数据/** -text
+/model_training/local_outputs/** -text
+/dashboard/dist/** -text
+/results/forecast_history/june-2026/** -text
+/results/*.json -text
+/results/*.html -text
+/results/*.png -text
+/results/*.txt -text

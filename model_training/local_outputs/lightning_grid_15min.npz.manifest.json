@@ -1,0 +1,391 @@
+{
+  "source_file": "lightning_points_202606.csv",
+  "source_sha256": "f30fc2737ed2c76e0e7600b1fc3cd17d0b34528b9a92abdbcbeab63b9f36cee6",
+  "python_version": "3.9.13",
+  "numpy_version": "1.26.4",
+  "source_rows": 378741,
+  "in_grid_rows": 372914,
+  "outside_virtual_time_rows": 0,
+  "aggregated_count": 372914,
+  "frame_count": 2880,
+  "frame_start": "2026-06-01T00:00:00",
+  "frame_end": "2026-06-30T23:45:00",
+  "grid_shape": [
+    65,
+    71
+  ],
+  "resolution_km": 2,
+  "cell_id_formula": "row * 71 + col",
+  "aggregation": "in_grid=1 points floored to 15-minute event-time frame; count and max abs(current_ka) per cell",
+  "valid_start_frames": 2784,
+  "dropped_tail_start_frames": 96,
+  "label_definitions": {
+    "1h_24": "24 heads, each any lightning count over its consecutive 4 future frames",
+    "3h_8": "8 heads, each any lightning count over its consecutive 12 future frames",
+    "1h_3h": "head0 any count over first 4 frames; head1 any count over first 12 frames",
+    "origin": "t; labels include frame t exactly as specified in the course task book",
+    "packed_bit_order": "little; unpack with count=4615"
+  },
+  "positive_cell_rate_by_head": {
+    "1h_24": [
+      {
+        "head": 1,
+        "all_valid_start_positive_cell_rate": 0.018989567377741247,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023696419146039947,
+          "validation": 0.003699210463147378,
+          "test": 0.017443120260021667
+        }
+      },
+      {
+        "head": 2,
+        "all_valid_start_positive_cell_rate": 0.01899306982478425,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023700274342589773,
+          "validation": 0.003684289060016478,
+          "test": 0.017457307950265698
+        }
+      },
+      {
+        "head": 3,
+        "all_valid_start_positive_cell_rate": 0.018994859964384006,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023707984735689424,
+          "validation": 0.003682342790042883,
+          "test": 0.017486973120775937
+        }
+      },
+      {
+        "head": 4,
+        "all_valid_start_positive_cell_rate": 0.01899314765694076,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023717395950796354,
+          "validation": 0.003656392523728275,
+          "test": 0.01754049940669659
+        }
+      },
+      {
+        "head": 5,
+        "all_valid_start_positive_cell_rate": 0.018993303321253784,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023721477923613815,
+          "validation": 0.003638876093965914,
+          "test": 0.01757016457720683
+        }
+      },
+      {
+        "head": 6,
+        "all_valid_start_positive_cell_rate": 0.018989411713428227,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023724312626959277,
+          "validation": 0.0036194133942299583,
+          "test": 0.017547593251818604
+        }
+      },
+      {
+        "head": 7,
+        "all_valid_start_positive_cell_rate": 0.018987777238141493,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023729528481114922,
+          "validation": 0.003616169610940632,
+          "test": 0.017494711860909045
+        }
+      },
+      {
+        "head": 8,
+        "all_valid_start_positive_cell_rate": 0.018988555559706605,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023731456079389836,
+          "validation": 0.0036758552234642306,
+          "test": 0.016492545013671773
+        }
+      },
+      {
+        "head": 9,
+        "all_valid_start_positive_cell_rate": 0.01900482248041743,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023732023020058928,
+          "validation": 0.0037997677451164845,
+          "test": 0.014070319352009492
+        }
+      },
+      {
+        "head": 10,
+        "all_valid_start_positive_cell_rate": 0.0191794778396284,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.02373689870981312,
+          "validation": 0.0038938374605069384,
+          "test": 0.01330805344889852
+        }
+      },
+      {
+        "head": 11,
+        "all_valid_start_positive_cell_rate": 0.01949197394802057,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023740753906362946,
+          "validation": 0.003958713126293458,
+          "test": 0.013309988133931796
+        }
+      },
+      {
+        "head": 12,
+        "all_valid_start_positive_cell_rate": 0.019771702718521564,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.02373757903861603,
+          "validation": 0.003953523073030537,
+          "test": 0.01334932672960842
+        }
+      },
+      {
+        "head": 13,
+        "all_valid_start_positive_cell_rate": 0.019963870312947534,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023727714270973827,
+          "validation": 0.003956766856319863,
+          "test": 0.01441920755301037
+        }
+      },
+      {
+        "head": 14,
+        "all_valid_start_positive_cell_rate": 0.020109649942092876,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.02364936307050531,
+          "validation": 0.003960010639609189,
+          "test": 0.016759531548263942
+        }
+      },
+      {
+        "head": 15,
+        "all_valid_start_positive_cell_rate": 0.019964415138043114,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023130158805750818,
+          "validation": 0.003956118099661998,
+          "test": 0.01933072795748852
+        }
+      },
+      {
+        "head": 16,
+        "all_valid_start_positive_cell_rate": 0.01965830126648485,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.022479424305766976,
+          "validation": 0.003965200692872111,
+          "test": 0.021090001547748028
+        }
+      },
+      {
+        "head": 17,
+        "all_valid_start_positive_cell_rate": 0.019328448587190693,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021872117461035585,
+          "validation": 0.003971688259450762,
+          "test": 0.022682247330134655
+        }
+      },
+      {
+        "head": 18,
+        "all_valid_start_positive_cell_rate": 0.019039535622221392,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021405185125971383,
+          "validation": 0.003979473339345145,
+          "test": 0.024460867770726924
+        }
+      },
+      {
+        "head": 19,
+        "all_valid_start_positive_cell_rate": 0.01895010647439011,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.02126220268922637,
+          "validation": 0.004006072362317618,
+          "test": 0.0257848372284992
+        }
+      },
+      {
+        "head": 20,
+        "all_valid_start_positive_cell_rate": 0.018925200184306545,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021213445791684455,
+          "validation": 0.004038510195210878,
+          "test": 0.02660772326265284
+        }
+      },
+      {
+        "head": 21,
+        "all_valid_start_positive_cell_rate": 0.018920063261976813,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021189180731047315,
+          "validation": 0.004035915168579418,
+          "test": 0.026964995098797916
+        }
+      },
+      {
+        "head": 22,
+        "all_valid_start_positive_cell_rate": 0.01891033424241292,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021163555012804355,
+          "validation": 0.004011911172238405,
+          "test": 0.027052055925295363
+        }
+      },
+      {
+        "head": 23,
+        "all_valid_start_positive_cell_rate": 0.01888900823152887,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021124436106637005,
+          "validation": 0.003961956909582785,
+          "test": 0.027138471856781716
+        }
+      },
+      {
+        "head": 24,
+        "all_valid_start_positive_cell_rate": 0.018861377815967424,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.021082255720856556,
+          "validation": 0.003936006643268176,
+          "test": 0.027237785688489915
+        }
+      }
+    ],
+    "3h_8": [
+      {
+        "head": 1,
+        "all_valid_start_positive_cell_rate": 0.04012551213558984,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04862083178133325,
+          "validation": 0.010645447998910089,
+          "test": 0.04120363204870247
+        }
+      },
+      {
+        "head": 2,
+        "all_valid_start_positive_cell_rate": 0.0401237998281466,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04867605180250282,
+          "validation": 0.010497531480916823,
+          "test": 0.04147126347830573
+        }
+      },
+      {
+        "head": 3,
+        "all_valid_start_positive_cell_rate": 0.04012893675047633,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04870507916476033,
+          "validation": 0.010672695778540428,
+          "test": 0.03780890471031316
+        }
+      },
+      {
+        "head": 4,
+        "all_valid_start_positive_cell_rate": 0.04108121318538997,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.0487270764627211,
+          "validation": 0.011283175793591583,
+          "test": 0.03181009131713357
+        }
+      },
+      {
+        "head": 5,
+        "all_valid_start_positive_cell_rate": 0.04179555671784909,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04809856603696567,
+          "validation": 0.011348051459378101,
+          "test": 0.03892586286952484
+        }
+      },
+      {
+        "head": 6,
+        "all_valid_start_positive_cell_rate": 0.041082302835581126,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04583681293168988,
+          "validation": 0.01139151815545507,
+          "test": 0.04859864314089666
+        }
+      },
+      {
+        "head": 7,
+        "all_valid_start_positive_cell_rate": 0.04029549756541014,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.044416739943748146,
+          "validation": 0.011551761049947776,
+          "test": 0.055891115926327194
+        }
+      },
+      {
+        "head": 8,
+        "all_valid_start_positive_cell_rate": 0.040173923736939766,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04414472181071779,
+          "validation": 0.011392166912112936,
+          "test": 0.057758086983439094
+        }
+      }
+    ],
+    "1h_3h": [
+      {
+        "head": 1,
+        "all_valid_start_positive_cell_rate": 0.018989567377741247,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.023696419146039947,
+          "validation": 0.003699210463147378,
+          "test": 0.017443120260021667
+        }
+      },
+      {
+        "head": 2,
+        "all_valid_start_positive_cell_rate": 0.04012551213558984,
+        "leakage_safe_split_positive_cell_rate": {
+          "train": 0.04862083178133325,
+          "validation": 0.010645447998910089,
+          "test": 0.04120363204870247
+        }
+      }
+    ]
+  },
+  "split_reference": {
+    "raw_segment_counts_from_task_book": {
+      "train": 2006,
+      "validation": 429,
+      "test": 431
+    },
+    "raw_segment_sum": 2866,
+    "full_month_frames": 2880,
+    "unassigned_frames": 14,
+    "raw_boundaries_half_open": {
+      "train": [
+        0,
+        2006
+      ],
+      "validation": [
+        2006,
+        2435
+      ],
+      "test": [
+        2435,
+        2866
+      ],
+      "unassigned": [
+        2866,
+        2880
+      ]
+    },
+    "leakage_safe_start_ranges_half_open": {
+      "train": [
+        0,
+        1911
+      ],
+      "validation": [
+        2006,
+        2340
+      ],
+      "test": [
+        2435,
+        2771
+      ]
+    },
+    "leakage_safe_start_counts": {
+      "train": 1911,
+      "validation": 334,
+      "test": 336
+    },
+    "policy": "chronological; purge starts whose full 96-frame target crosses a split boundary"
+  }
+}

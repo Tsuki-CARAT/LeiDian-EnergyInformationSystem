@@ -1,0 +1,789 @@
+{
+  "data_dir": "02_原始数据",
+  "tables": {
+    "faults.csv": {
+      "rows": 23,
+      "sha256": "f81338a279c5a0dfd51ae8e7197bd48a755bffb794171e39342af09aa2c26532",
+      "expected_rows_from_dictionary": 23,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "fault_id",
+        "line_id",
+        "fault_time",
+        "voltage_kv",
+        "fault_type",
+        "cause_l1",
+        "cause_l2",
+        "fault_segment",
+        "measure_category",
+        "outage_duration_min",
+        "affected_users",
+        "source"
+      ],
+      "fields": {
+        "fault_id": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "line_id": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "fault_time": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "voltage_kv": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "fault_type": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cause_l1": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cause_l2": {
+          "non_empty": 20,
+          "missing": 3,
+          "missing_rate": 0.130435
+        },
+        "fault_segment": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "measure_category": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "outage_duration_min": {
+          "non_empty": 11,
+          "missing": 12,
+          "missing_rate": 0.521739
+        },
+        "affected_users": {
+          "non_empty": 11,
+          "missing": 12,
+          "missing_rate": 0.521739
+        },
+        "source": {
+          "non_empty": 23,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": "2025-12-01T08:46:49",
+      "time_max": "2026-06-28T15:48:54",
+      "empty_timestamps": 0,
+      "unparseable_timestamps": 0,
+      "primary_key_columns": [
+        "fault_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "grid_2km.csv": {
+      "rows": 4615,
+      "sha256": "fb85f732bc61aaed793f1e075f053435134f652a45cbeab503b2e37a6f838dbc",
+      "expected_rows_from_dictionary": 4615,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "cell_id",
+        "row",
+        "col",
+        "x_min",
+        "x_max",
+        "y_min",
+        "y_max",
+        "cx_m",
+        "cy_m",
+        "lon",
+        "lat"
+      ],
+      "fields": {
+        "cell_id": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "row": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "col": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "x_min": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "x_max": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "y_min": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "y_max": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cx_m": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cy_m": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "lon": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "lat": {
+          "non_empty": 4615,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": null,
+      "time_max": null,
+      "empty_timestamps": null,
+      "unparseable_timestamps": null,
+      "primary_key_columns": [
+        "cell_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "lightning_points_202606.csv": {
+      "rows": 378741,
+      "sha256": "f30fc2737ed2c76e0e7600b1fc3cd17d0b34528b9a92abdbcbeab63b9f36cee6",
+      "expected_rows_from_dictionary": 378741,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "time",
+        "lon",
+        "lat",
+        "x_m",
+        "y_m",
+        "current_ka",
+        "stroke_type",
+        "row",
+        "col",
+        "cell_id",
+        "in_grid"
+      ],
+      "fields": {
+        "time": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "lon": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "lat": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "x_m": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "y_m": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "current_ka": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "stroke_type": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "row": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "col": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cell_id": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "in_grid": {
+          "non_empty": 378741,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": "2026-06-01T00:01:38.491000",
+      "time_max": "2026-06-30T23:59:47.706000",
+      "empty_timestamps": 0,
+      "unparseable_timestamps": 0,
+      "primary_key_columns": [],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "lines.csv": {
+      "rows": 10,
+      "sha256": "410cb94d3e69b7d8ac529fbaf64458bfa80332dda4e775c57de20996dce0bedd",
+      "expected_rows_from_dictionary": 10,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "line_id",
+        "line_name",
+        "voltage_kv",
+        "unit",
+        "district",
+        "tower_count",
+        "network_length_km",
+        "historical_fault_count",
+        "status",
+        "center_x_m",
+        "center_y_m",
+        "center_lon",
+        "center_lat"
+      ],
+      "fields": {
+        "line_id": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "line_name": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "voltage_kv": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "unit": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "district": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "tower_count": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "network_length_km": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "historical_fault_count": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "status": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "center_x_m": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "center_y_m": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "center_lon": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "center_lat": {
+          "non_empty": 10,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": null,
+      "time_max": null,
+      "empty_timestamps": null,
+      "unparseable_timestamps": null,
+      "primary_key_columns": [
+        "line_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "measures_library.csv": {
+      "rows": 18,
+      "sha256": "2c79ca868ba0174501b76d525d7401f41efd436941594054b022b2107297571a",
+      "expected_rows_from_dictionary": 18,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "measure_id",
+        "category",
+        "measure_text",
+        "applicable_voltage",
+        "source_type",
+        "citation",
+        "priority"
+      ],
+      "fields": {
+        "measure_id": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "category": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "measure_text": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "applicable_voltage": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "source_type": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "citation": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "priority": {
+          "non_empty": 18,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": null,
+      "time_max": null,
+      "empty_timestamps": null,
+      "unparseable_timestamps": null,
+      "primary_key_columns": [
+        "measure_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "regulations_index.csv": {
+      "rows": 8,
+      "sha256": "e7de1b10c51c96f1b258d01a5c439c57e7a0a53543d97394bc1fc322bd7c8267",
+      "expected_rows_from_dictionary": 8,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "reg_id",
+        "title",
+        "code",
+        "issuer",
+        "year",
+        "relevant_content",
+        "citation"
+      ],
+      "fields": {
+        "reg_id": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "title": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "code": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "issuer": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "year": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "relevant_content": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "citation": {
+          "non_empty": 8,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": null,
+      "time_max": null,
+      "empty_timestamps": null,
+      "unparseable_timestamps": null,
+      "primary_key_columns": [
+        "reg_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "towers.csv": {
+      "rows": 2272,
+      "sha256": "84130502db30f6c5d897eea8b2d8314b468a3651d02873a38bb0cdf37e742e99",
+      "expected_rows_from_dictionary": 2272,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "tower_id",
+        "tower_name",
+        "line_id",
+        "line_name",
+        "sequence",
+        "path_m",
+        "lon",
+        "lat",
+        "x_m",
+        "y_m",
+        "voltage_kv",
+        "status",
+        "grid_row",
+        "grid_col",
+        "cell_id",
+        "in_grid"
+      ],
+      "fields": {
+        "tower_id": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "tower_name": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "line_id": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "line_name": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "sequence": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "path_m": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "lon": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "lat": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "x_m": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "y_m": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "voltage_kv": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "status": {
+          "non_empty": 2197,
+          "missing": 75,
+          "missing_rate": 0.033011
+        },
+        "grid_row": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "grid_col": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cell_id": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "in_grid": {
+          "non_empty": 2272,
+          "missing": 0,
+          "missing_rate": 0.0
+        }
+      },
+      "time_min": null,
+      "time_max": null,
+      "empty_timestamps": null,
+      "unparseable_timestamps": null,
+      "primary_key_columns": [
+        "tower_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    },
+    "weather_1h_2km.csv": {
+      "rows": 1416960,
+      "sha256": "a06ed1fda35c85fe801618bbf37e2907d7c626f5756f918b21ce1aad4f5ddc54",
+      "expected_rows_from_dictionary": 1416960,
+      "row_count_matches_dictionary": true,
+      "columns": [
+        "time",
+        "row",
+        "col",
+        "cell_id",
+        "precip",
+        "temp",
+        "rh",
+        "press",
+        "ws"
+      ],
+      "fields": {
+        "time": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "row": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "col": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "cell_id": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "precip": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "temp": {
+          "non_empty": 1396800,
+          "missing": 20160,
+          "missing_rate": 0.014228
+        },
+        "rh": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "press": {
+          "non_empty": 1416960,
+          "missing": 0,
+          "missing_rate": 0.0
+        },
+        "ws": {
+          "non_empty": 1396800,
+          "missing": 20160,
+          "missing_rate": 0.014228
+        }
+      },
+      "time_min": "2026-06-01T00:00:00",
+      "time_max": "2026-06-30T23:00:00",
+      "empty_timestamps": 0,
+      "unparseable_timestamps": 0,
+      "primary_key_columns": [
+        "time",
+        "cell_id"
+      ],
+      "duplicate_primary_key_rows": 0,
+      "errors": []
+    }
+  },
+  "foreign_keys": [
+    {
+      "local_file": "02_原始数据\\faults.csv",
+      "local_column": "line_id",
+      "parent_file": "02_原始数据\\lines.csv",
+      "parent_column": "line_id",
+      "where": null,
+      "checked_non_empty_values": 23,
+      "orphan_values": 0,
+      "ok": true
+    },
+    {
+      "local_file": "02_原始数据\\towers.csv",
+      "local_column": "line_id",
+      "parent_file": "02_原始数据\\lines.csv",
+      "parent_column": "line_id",
+      "where": null,
+      "checked_non_empty_values": 2272,
+      "orphan_values": 0,
+      "ok": true
+    },
+    {
+      "local_file": "02_原始数据\\towers.csv",
+      "local_column": "cell_id",
+      "parent_file": "02_原始数据\\grid_2km.csv",
+      "parent_column": "cell_id",
+      "where": null,
+      "checked_non_empty_values": 2272,
+      "orphan_values": 0,
+      "ok": true
+    },
+    {
+      "local_file": "02_原始数据\\lightning_points_202606.csv",
+      "local_column": "cell_id",
+      "parent_file": "02_原始数据\\grid_2km.csv",
+      "parent_column": "cell_id",
+      "where": "in_grid=1",
+      "checked_non_empty_values": 372914,
+      "orphan_values": 0,
+      "ok": true
+    },
+    {
+      "local_file": "02_原始数据\\weather_1h_2km.csv",
+      "local_column": "cell_id",
+      "parent_file": "02_原始数据\\grid_2km.csv",
+      "parent_column": "cell_id",
+      "where": null,
+      "checked_non_empty_values": 1416960,
+      "orphan_values": 0,
+      "ok": true
+    }
+  ],
+  "cell_id_checks": {
+    "grid_2km.csv": {
+      "rows": 4615,
+      "out_of_grid_skipped": 0,
+      "empty_triplets": 0,
+      "formula_or_bounds_mismatches": 0,
+      "row_range": [
+        0,
+        64
+      ],
+      "col_range": [
+        0,
+        70
+      ],
+      "ok": true
+    },
+    "lightning_points_202606.csv": {
+      "rows": 378741,
+      "out_of_grid_skipped": 5827,
+      "empty_triplets": 0,
+      "formula_or_bounds_mismatches": 0,
+      "row_range": [
+        4,
+        64
+      ],
+      "col_range": [
+        2,
+        56
+      ],
+      "ok": true
+    },
+    "weather_1h_2km.csv": {
+      "rows": 1416960,
+      "out_of_grid_skipped": 0,
+      "empty_triplets": 0,
+      "formula_or_bounds_mismatches": 0,
+      "row_range": [
+        4,
+        63
+      ],
+      "col_range": [
+        3,
+        60
+      ],
+      "ok": true
+    },
+    "towers.csv": {
+      "rows": 2272,
+      "out_of_grid_skipped": 0,
+      "empty_triplets": 0,
+      "formula_or_bounds_mismatches": 0,
+      "row_range": [
+        15,
+        32
+      ],
+      "col_range": [
+        38,
+        52
+      ],
+      "ok": true
+    }
+  },
+  "lightning_in_grid_rows": 372914,
+  "lightning_in_grid_matches_dictionary": true,
+  "ok": true
+}

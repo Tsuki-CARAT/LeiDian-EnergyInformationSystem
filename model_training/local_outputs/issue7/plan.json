@@ -1,0 +1,45 @@
+[
+    {
+        "name": "HASH_GROUP_BY",
+        "children": [
+            {
+                "name": "PROJECTION",
+                "children": [
+                    {
+                        "name": "READ_PARQUET",
+                        "children": [],
+                        "extra_info": {
+                            "Function": "READ_PARQUET",
+                            "Projections": [
+                                "current_ka",
+                                "cell_id"
+                            ],
+                            "Filters": [
+                                "current_ka<-10.0",
+                                "in_grid=1"
+                            ],
+                            "File Filters": "(date = '2026-06-15'::DATE)",
+                            "Scanning Files": "1/30",
+                            "Estimated Cardinality": "9803"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Projections": [
+                        "cell_id",
+                        "abs(current_ka)"
+                    ],
+                    "Estimated Cardinality": "9803"
+                }
+            }
+        ],
+        "extra_info": {
+            "Groups": "#0",
+            "Aggregates": [
+                "count_star()",
+                "max(#1)"
+            ],
+            "Estimated Cardinality": "8884"
+        }
+    }
+]

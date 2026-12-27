@@ -1,0 +1,317 @@
+{
+  "shape": [
+    2784,
+    65,
+    71,
+    25
+  ],
+  "dtype": "float32",
+  "columns": [
+    {
+      "index": 0,
+      "name": "count_15m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-1,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 1,
+      "name": "count_60m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 2,
+      "name": "count_180m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-12,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 3,
+      "name": "count_360m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-24,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 4,
+      "name": "max_abs_ka",
+      "unit": "kA",
+      "source": "max_abs_current_ka",
+      "window": "[t-1,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 5,
+      "name": "box3",
+      "unit": "次",
+      "source": "L 3×3",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 6,
+      "name": "box5",
+      "unit": "次",
+      "source": "L 5×5",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 7,
+      "name": "disk10km",
+      "unit": "次",
+      "source": "L 欧氏距离≤5格",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 8,
+      "name": "active_share",
+      "unit": "比例",
+      "source": "L>0 格数/4615",
+      "window": "[t-1,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 9,
+      "name": "precip",
+      "unit": "mm/h",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "precip_missing"
+    },
+    {
+      "index": 10,
+      "name": "temp",
+      "unit": "°C",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "temp_missing"
+    },
+    {
+      "index": 11,
+      "name": "rh",
+      "unit": "%",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "rh_missing"
+    },
+    {
+      "index": 12,
+      "name": "press",
+      "unit": "hPa",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "press_missing"
+    },
+    {
+      "index": 13,
+      "name": "ws",
+      "unit": "m/s",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "ws_missing"
+    },
+    {
+      "index": 14,
+      "name": "precip_missing",
+      "unit": "0/1",
+      "source": "precip",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 15,
+      "name": "temp_missing",
+      "unit": "0/1",
+      "source": "temp",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 16,
+      "name": "rh_missing",
+      "unit": "0/1",
+      "source": "rh",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 17,
+      "name": "press_missing",
+      "unit": "0/1",
+      "source": "press",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 18,
+      "name": "ws_missing",
+      "unit": "0/1",
+      "source": "ws",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 19,
+      "name": "land_proxy",
+      "unit": "0/1",
+      "source": "首小时气象任一要素有值",
+      "window": "首小时结束后固定",
+      "missing_flag": null
+    },
+    {
+      "index": 20,
+      "name": "row_norm",
+      "unit": "比例",
+      "source": "row/64 向北",
+      "window": "静态",
+      "missing_flag": null
+    },
+    {
+      "index": 21,
+      "name": "col_norm",
+      "unit": "比例",
+      "source": "col/70 向东",
+      "window": "静态",
+      "missing_flag": null
+    },
+    {
+      "index": 22,
+      "name": "center_km",
+      "unit": "km",
+      "source": "2×格点至(32,35)的欧氏距离",
+      "window": "静态",
+      "missing_flag": null
+    },
+    {
+      "index": 23,
+      "name": "day_sin",
+      "unit": "1",
+      "source": "sin(2π×日内帧/96)",
+      "window": "起报日历",
+      "missing_flag": null
+    },
+    {
+      "index": 24,
+      "name": "day_cos",
+      "unit": "1",
+      "source": "cos(2π×日内帧/96)",
+      "window": "起报日历",
+      "missing_flag": null
+    }
+  ],
+  "history": 24,
+  "time": "Asia/Shanghai 虚拟本地时间，按帧号对齐",
+  "spatial": "西南原点，邻域含中心，越界补零",
+  "fill_train_frames": [
+    0,
+    24
+  ],
+  "fill_means": {
+    "precip": 9.400406270287931e-05,
+    "temp": 26.666488647460938,
+    "rh": 83.66600799560547,
+    "press": 1007.2108764648438,
+    "ws": 0.9574295282363892
+  },
+  "standardize": "保留原单位，训练器仅用 train 有效起报拟合",
+  "ranges": {
+    "train": [
+      24,
+      1911
+    ],
+    "validation": [
+      2006,
+      2340
+    ],
+    "test": [
+      2435,
+      2771
+    ]
+  },
+  "split_reference": {
+    "history_frames": 24,
+    "label_only_ranges_half_open": {
+      "train": [
+        0,
+        1911
+      ],
+      "validation": [
+        2006,
+        2340
+      ],
+      "test": [
+        2435,
+        2771
+      ]
+    },
+    "label_only_counts": {
+      "train": 1911,
+      "validation": 334,
+      "test": 336
+    },
+    "effective_origin_count": 2557,
+    "raw_segment_counts_from_task_book": {
+      "train": 2006,
+      "validation": 429,
+      "test": 431
+    },
+    "raw_segment_sum": 2866,
+    "full_month_frames": 2880,
+    "unassigned_frames": 14,
+    "raw_boundaries_half_open": {
+      "train": [
+        0,
+        2006
+      ],
+      "validation": [
+        2006,
+        2435
+      ],
+      "test": [
+        2435,
+        2866
+      ],
+      "unassigned": [
+        2866,
+        2880
+      ]
+    },
+    "leakage_safe_start_ranges_half_open": {
+      "train": [
+        24,
+        1911
+      ],
+      "validation": [
+        2006,
+        2340
+      ],
+      "test": [
+        2435,
+        2771
+      ]
+    },
+    "leakage_safe_start_counts": {
+      "train": 1887,
+      "validation": 334,
+      "test": 336
+    },
+    "policy": "chronological; require 24 past frames and a 96-frame target inside the split"
+  },
+  "prefix_replay": [
+    24,
+    1910,
+    2006,
+    2339,
+    2435,
+    2770
+  ]
+}

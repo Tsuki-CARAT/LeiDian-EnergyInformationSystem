@@ -16,7 +16,7 @@ const index=ref(Number.isInteger(origin)&&origin>=0&&origin<96?origin:0)
 const speed=ref(Math.min(100,Math.max(.1,Number(params.get('speed'))||1)))
 const loop=ref(params.get('loop')==='1'),playing=ref(false),scale=ref(1),error=ref(''),info=ref(false)
 const full=ref(false),byPeak=ref(true),filter=ref(0),selection=ref<Hit>(),active=ref('')
-const scene=ref('示意图')
+const scene=ref('上海')
 const product=ref(0),head=ref(0),metric=ref(1),model=ref(false)
 const cat=shallowRef<Catalog>(),range=shallowRef<Awaited<ReturnType<typeof loadRange>>>()
 const incoming=shallowRef<ReturnType<typeof streamFrame>>(),message=ref('')
@@ -109,6 +109,7 @@ function run(){
   if(s!==stream)return
   try{
    const f=streamFrame(day.value,JSON.parse(e.data))
+   if(f.events.length!==curve.value[f.index])throw Error('数据版本不同，请重新生成本地数据')
    index.value=f.index;incoming.value=f;message.value=''
   }catch(err){stop((err as Error).message)}
  })
@@ -133,14 +134,14 @@ async function refresh(){
 function switchMode(n:number){
  if(n===mode.value)return
  if(n===2)scene.value='3D'
- else if(n!==3)scene.value='示意图'
+ else if(n!==3)scene.value='上海'
  full.value=false;filter.value=0;mode.value=n;model.value=false
  display.threshold=n===1?.12:.35
  if(n!==3)refresh()
  else {rev++;stop()}
 }
 function chooseLine(id:string){
- if(scene.value==='示意图')scene.value='3D'
+ if(scene.value==='上海')scene.value='3D'
  active.value=id
  display.layers[2]=true
  const line=allLines.value.find(l=>l.id===id)!
@@ -291,10 +292,10 @@ const comparison=computed(()=>{
   </template>
   <template v-else>
   <p>观测来自 2026 年 6 月课程 CSV。仅统计入格记录，正负号代表极性，强度取电流绝对值。闪电标记汇总相邻点，颜色对应最强闪的极性，点击可核对其所在格点。明细展示排序前 60 条。</p>
-  <p>示意图使用程序生成的虚构区域边界、示意路网和合成落雷样本，不包含真实地图底图、地名或线路身份。格点与示意区域之间没有真实地理位置对应关系。</p>
+  <p>上海底图展示 16 个区、道路与水系。叠加模式将课程格网按示意中心投影到图上，位置没有上海实测依据。请在 2D 或 3D 核对原始格点和线路。</p>
   <p>实时监测使用历史 SSE 按北京时间回放。历史页地形显示当前 15 分钟的相对密度，颜色与高度仅用于读图。平滑不改动原始数据。</p>
   </template>
-  <p>当前页面使用程序生成的合成演示样本。教学预测基线使用起报前 1 小时格点次数，经 σ=1 格平滑后乘目标小时数及 exp(−起始提前小时数 / 6)，得到 λ。概率为 1−exp(−λ)，预计强度沿用前一小时峰值。不能作为生产告警或模型评估结果。</p>
+  <p>当前没有逐帧冻结模型文件。教学基线使用起报前 1 小时格点次数，经 σ=1 格平滑后乘目标小时数及 exp(−起始提前小时数 / 6)，得到 λ。概率为 1−exp(−λ)，预计强度沿用前一小时峰值。无落雷时按 0 计。不能作为生产告警。</p>
   <p>分级按蓝、黄、橙、红四档递增，边界取上档。校验仅对完整预报时段计算，分母为零时显示“—”。线路分数按杆塔均值、电压与历史故障系数聚合，暴露不代表单塔定位。</p>
   <template v-if="pred"><b>线路敏感性　 /　 当前起报</b><div class="scenario row" v-for="s in [{l:'标准口径',top:false,h:1},{l:'前 10 基均值',top:true,h:1},{l:'关闭故障系数',top:false,h:0},{l:'故障系数加倍',top:false,h:2}]"><span>{{s.l}}</span><span>红橙 {{rank(cat!.lines,pred.prob,s.top,.35,s.h).filter(l=>l.level>=2).length}} 条</span></div>
   <p>暴露阈值 20% / 35% / 50% 对应 {{[.2,.35,.5].map(t=>rank(cat!.lines,pred!.prob,false,t).reduce((a,b)=>a+b.exposed,0)).join(' / ')}} 基。</p></template>

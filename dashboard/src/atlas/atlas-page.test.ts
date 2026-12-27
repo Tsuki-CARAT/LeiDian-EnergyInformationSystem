@@ -3,6 +3,15 @@ import {mount} from '@vue/test-utils'
 import {expect,test,vi} from 'vitest'
 import {nextTick} from 'vue'
 
+vi.mock('./data',async importOriginal=>{
+ const actual=await importOriginal<typeof import('./data')>()
+ return {
+  ...actual,
+  load:async<T>()=>({lines:[],totals:Array(30*96).fill(0),version:'test',evaluation:[]} as T),
+  loadRange:async()=>({today:{frames:Array.from({length:96},()=>[]),outside:Array(96).fill(0)},previous:[],next:[],version:'test'})
+ }
+})
+
 class ReplaySource extends EventTarget{
  static current:ReplaySource|undefined
  closed=false

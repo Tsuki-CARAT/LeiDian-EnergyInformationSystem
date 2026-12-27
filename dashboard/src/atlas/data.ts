@@ -9,49 +9,23 @@ export const format=(n:number)=>n.toLocaleString('en-US')
 export const pct=(n:number)=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'—'
 export const signed=(n:number)=>(n>0?'+':'')+n.toFixed(1)
 export const N=65*71
-const dayCache=new Map<number,Day>()
-function random(seed:number){
- let value=seed>>>0
- return ()=>{value=(value+0x6D2B79F5)|0;let t=value;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
-}
-export function demoCatalog():Catalog{
- const lines=Array.from({length:8},(_,line)=>{
-  const x0=5+(line%4)*16,y0=7+Math.floor(line/4)*28
-  const towers=Array.from({length:24},(_,i)=>{
-   const t=i/23,x=Math.round(x0+t*14),y=Math.round(y0+Math.sin(t*Math.PI*2+line)*8+t*12)
-   return Math.max(0,Math.min(N-1,y*71+x))
-  })
-  return {id:'模拟线路-'+String.fromCharCode(65+line),kv:10,faults:line%4,towers}
- })
- const totals=Array.from({length:30*96},(_,slot)=>demoDay(Math.floor(slot/96)+1).frames[slot%96].length)
- return {lines,totals,version:'synthetic-demo-v1',evaluation:[]}
-}
-export function demoDay(day:number):Day{
- if(!Number.isInteger(day)||day<1||day>30)throw Error('演示日期超出范围')
- const cached=dayCache.get(day);if(cached)return cached
- const rng=random(day*104729+202606),frames:Strike[][]=[],outside:number[]=[]
- const center=4+(day*7%17),amp=day%5===0?15:day%3===0?8:4
- for(let index=0;index<96;index++){
-  const hour=index/4,pulse=Math.exp(-(((hour-center)/2.2)**2))*amp
-  const count=Math.max(0,Math.round(.5+rng()*1.8+pulse*(.25+rng()*.45)))
-  const focusX=8+Math.floor(rng()*54),focusY=8+Math.floor(rng()*48)
-  const frame:Strike[]=[]
-  for(let i=0;i<count;i++){
-   const x=Math.max(0,Math.min(70,Math.round(focusX+(rng()-.5)*18)))
-   const y=Math.max(0,Math.min(64,Math.round(focusY+(rng()-.5)*16)))
-   const seconds=Math.floor(rng()*900),millis=Math.floor(rng()*1000)
-   const magnitude=Number((1+rng()*34+(rng()<.06?rng()*28:0)).toFixed(1))*(rng()<.48?-1:1)
-   frame.push([y*71+x,magnitude,pad(Math.floor(seconds/3600))+':'+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60)+'.'+String(millis).padStart(3,'0')])
-  }
-  frames.push(frame);outside.push(Math.floor(rng()*3))
- }
- const result={frames,outside};dayCache.set(day,result);return result
-}
+const pending=new Map<string,Promise<any>>()
+const resolve=new Map<string,(v:any)=>void>()
 export function load<T>(key:string):Promise<T>{
- if(key==='index')return Promise.resolve(demoCatalog() as T)
- const match=/^day(\d+)$/.exec(key)
- if(match)return Promise.resolve(demoDay(Number(match[1])) as T)
- return Promise.reject(Error('未知的本地合成演示资源'))
+ if(!pending.has(key)){
+  const p=new Promise<T>((ok,fail)=>{
+   const script=document.createElement('script')
+   ;(window as any).stormAtlas=(name:string,obj:unknown)=>resolve.get(name)?.(obj)
+   resolve.set(key,obj=>{resolve.delete(key);ok(obj)})
+   script.src='./atlas/'+key+'.js'
+   const bad=()=>{pending.delete(key);resolve.delete(key);script.remove();fail(Error('本地数据不可用，请重新生成离线数据。'))}
+   script.onerror=bad
+   script.onload=()=>{if(resolve.has(key))bad();else script.remove()}
+   document.head.appendChild(script)
+  })
+  pending.set(key,p)
+ }
+ return pending.get(key)!
 }
 export function replayFrameForChat(isLive:boolean,playing:boolean,hasFrame:boolean,stamp:string):string|null{
  if(!isLive||!playing||!hasFrame||!stamp)return null
@@ -59,6 +33,7 @@ export function replayFrameForChat(isLive:boolean,playing:boolean,hasFrame:boole
 }
 export async function loadRange(d:number,version:string,extended:boolean){
  const days=extended?[d-1,d,d+1].filter(n=>n>0&&n<31):[d]
+ for(const key of pending.keys())if(key.startsWith('day')&&!resolve.has(key)&&!days.includes(+key.slice(3)))pending.delete(key)
  const result=await Promise.all(days.map(n=>load<Day>('day'+n)))
  const today=result[days.indexOf(d)]
  return {today,previous:days[0]<d?result[0].frames.slice(-4):[],next:days.at(-1)!>d?result.at(-1)!.frames:[],version}

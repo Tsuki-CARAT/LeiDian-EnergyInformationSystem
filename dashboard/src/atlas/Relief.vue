@@ -114,7 +114,7 @@ const ranges=computed(()=>[Math.max(...props.view.raw).toFixed(0)+' '+unit.value
   <div class="keyPair" v-if="view.layers[4]"><span class="plusDot">正闪</span><span class="minusDot">负闪</span><span v-if="cityMode||grouped">⚡ 次数 · 颜色取最强闪</span></div>
   <div v-if="view.layers[0]" class="heatKey"><span>低</span><i :style="{background:'linear-gradient(90deg,'+colors.join(',')+')'}"/><span>{{view.metric===1?'100%':'高'}}</span></div>
  </div>
- <div v-if="cityMode" class="cityCredit"><span class="cityScale"><i :style="{width:km*100*cityScale(sh.zoom).x+'px'}"/>示意比例 {{km}}</span><span>程序生成 · 非地理底图</span></div>
+ <div v-if="cityMode" class="cityCredit"><span class="cityScale"><i :style="{width:km*100*cityScale(sh.zoom).x+'px'}"/>{{km}} km</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
  <div v-else class="guide">{{cam.flat?'拖动平移':'拖动旋转 · Shift 平移'}}　滚轮缩放　{{Math.round(cam.zoom*100)}}%</div>
  <div v-if="cityMode&&!city" class="cityWait">正在生成虚构区域示意图…</div>
  <div v-if="hover&&!panel" class="mapTip" :style="{left:clamp(hover.x/10.8+1,1,75)+'%',top:clamp(hover.y/7.12-11,9,82)+'%'}">

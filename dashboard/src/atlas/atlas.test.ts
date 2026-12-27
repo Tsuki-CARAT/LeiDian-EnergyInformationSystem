@@ -1,19 +1,8 @@
 import {expect,test} from 'vitest'
-import {N,blur,demoCatalog,demoDay,forecast,interval,rank,replayFrameForChat,streamFrame,summarise,verify,type Strike} from './data'
+import {N,blur,forecast,interval,rank,replayFrameForChat,streamFrame,summarise,verify,type Strike} from './data'
 import {initial,project,pick} from './surface'
 
 const points:Strike[]=[[2307,5,'08:04:00'],[2307,-10,'08:05:00'],[2,0,'08:05:01'],[3,-40,'08:06:00']]
-test('演示目录可确定性生成，不依赖课程观测文件或真实线路身份',()=>{
- const a=demoCatalog(),b=demoCatalog(),day=demoDay(15)
- expect(a).toEqual(b)
- expect(a.lines).toHaveLength(8)
- expect(a.lines.every(l=>l.id.startsWith('模拟线路-'))).toBe(true)
- expect(a.evaluation).toEqual([])
- expect(a.totals).toHaveLength(30*96)
- expect(day.frames).toHaveLength(96)
- expect(day.frames.flat().every(e=>e[0]>=0&&e[0]<N&&Number.isFinite(e[1]))).toBe(true)
- expect(()=>demoDay(31)).toThrow()
-})
 test('问答只在实时回放有活动帧时携带当前帧时间',()=>{
  const stamp='2026-06-15 12:45'
  expect(replayFrameForChat(false,false,false,stamp)).toBeNull()

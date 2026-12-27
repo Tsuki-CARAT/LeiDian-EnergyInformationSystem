@@ -1,7 +1,9 @@
 import {mkdir,writeFile} from 'node:fs/promises'
 import {dirname,resolve} from 'node:path'
 
-const origin=process.argv[2]||'http://127.0.0.1:5173/'
+const inspector=new URL(process.argv[2]||'http://127.0.0.1:5173/')
+inspector.hash='classic'
+const origin=inspector.href
 const screenshot=resolve(process.argv[3]||'../results/issue11-dashboard-acceptance.png')
 const target=await fetch('http://127.0.0.1:9222/json/new?'+encodeURIComponent(origin),{method:'PUT'}).then(r=>r.json())
 const ws=new WebSocket(target.webSocketDebuggerUrl)
@@ -39,7 +41,7 @@ async function inspectFreshTarget(url){
 try{
  await send('Page.enable');await send('Runtime.enable');await pause(900)
  const defaultEntry=await evaluate(`(()=>document.body.innerText.includes('雷电风险态势大屏'))()`)
- if(!defaultEntry)throw Error('default route no longer opens the course dashboard')
+ if(!defaultEntry)throw Error('classic inspector is unavailable')
  await evaluate(`(()=>{const b=[...document.querySelectorAll('nav button')].find(x=>x.textContent.includes('冻结预测'));if(!b)throw Error('页面没有冻结预测入口');b.click()})()`)
  await pause(5000)
  await evaluate(`(()=>{const b=[...document.querySelectorAll('.map-switch button')].find(x=>x.textContent.includes('平面核验'));if(!b)throw Error('平面核验入口缺失');b.click()})()`)
@@ -162,7 +164,7 @@ try{
   return {askOk,forecastOk:forecast.getAttribute('aria-pressed')==='true'&&!!document.querySelector('.stats')}
  })()`)
  if(!navCycle.askOk||!navCycle.forecastOk)throw Error('navigation cycle failed '+JSON.stringify(navCycle))
- const atlasUrl=new URL(origin);atlasUrl.hash='atlas';const atlasState=await inspectFreshTarget(atlasUrl.toString())
+ const atlasUrl=new URL(origin);atlasUrl.hash='';const atlasState=await inspectFreshTarget(atlasUrl.toString())
  if(!atlasState.atlas||!atlasState.text.includes('配电网雷电态势感知'))throw Error('merged main Atlas entry is not reachable at #atlas '+JSON.stringify(atlasState))
- console.log(JSON.stringify({browser:'Chrome headless CDP',defaultDashboard:true,atlasEntry:atlasState,framesChecked:checks.length,checks,clickedCell:cellCheck.cell,signedEventLegend:cellCheck.eventLegend,retained,displayParameterIsolation:true,verification503:'retained prediction, hid event absence, and allowed cell selection',verificationRecovery:true,recoveredCell,missingFrameStatus:missing.status,modeSwitch:nav,navigationCycle:navCycle,layouts,screenshot},null,2))
+ console.log(JSON.stringify({browser:'Chrome headless CDP',classicDashboard:true,atlasEntry:atlasState,framesChecked:checks.length,checks,clickedCell:cellCheck.cell,signedEventLegend:cellCheck.eventLegend,retained,displayParameterIsolation:true,verification503:'retained prediction, hid event absence, and allowed cell selection',verificationRecovery:true,recoveredCell,missingFrameStatus:missing.status,modeSwitch:nav,navigationCycle:navCycle,layouts,screenshot},null,2))
 }finally{ws.close();await fetch('http://127.0.0.1:9222/json/close/'+target.id).catch(()=>{})}

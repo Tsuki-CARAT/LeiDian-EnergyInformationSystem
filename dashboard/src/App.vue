@@ -11,13 +11,13 @@ const {frame,product,head,heads,index,times,busy:forecastBusy,options,error}=sou
 const line=ref(''),cell=ref<number|null>(null),selectedPoint=ref<Point|null>(null)
 const grouped=ref(true),layers=ref([true,true,true,true,true])
 const threshold=ref(.1),sigma=ref(.8),opacity=ref(.9)
-const ask=ref(location.hash==='#ask'),scale=ref(1)
+const ask=ref(location.hash==='#classic-ask'),scale=ref(1)
 const selected=computed(()=>frame.value?.lines.find(l=>l.line_id===line.value)??frame.value?.lines[0])
 const stamp=computed(()=>frame.value?beijing(frame.value.time).slice(0,16):'')
 function fit(){scale.value=Math.min(innerWidth/1920,innerHeight/1080)}
 function showAsk(show:boolean){
  ask.value=show;source.pause()
- history.replaceState(null,'',location.pathname+location.search+(show?'#ask':''))
+ history.replaceState(null,'',location.pathname+location.search+(show?'#classic-ask':'#classic'))
 }
 function openAtlas(live:boolean){
  const target=new URL(location.href)

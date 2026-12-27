@@ -9,6 +9,7 @@ import {beijing,products} from '../course'
 import {useFrozen,loadCatalog,type Catalog} from '../useFrozen'
 import ForecastTransport from '../components/ForecastTransport.vue'
 import type {Hit} from './surface'
+import {CITY_SCENE} from './city'
 const params=new URLSearchParams(location.search)
 const live=params.get('live')==='1'
 const mode=ref(live?0:1),tabs=['观测流回放','历史回放','风险预测','智能研判']
@@ -19,7 +20,7 @@ const index=ref(Number.isInteger(origin)&&origin>=0&&origin<96?origin:0)
 const speed=ref(Math.min(100,Math.max(.1,Number(params.get('speed'))||1)))
 const loop=ref(params.get('loop')==='1'),playing=ref(false),scale=ref(1),error=ref(''),info=ref(false)
 const full=ref(false),byPeak=ref(true),filter=ref(0),selection=ref<Hit>(),active=ref('')
-const scene=ref('3D'),metric=ref(1),model=ref(false)
+const scene=ref(CITY_SCENE),metric=ref(1),model=ref(false)
 const source=useFrozen()
 const {frame,heads,head,product,times,index:issueIndex,options}=source
 const historyCat=shallowRef<Catalog>(),range=shallowRef<Awaited<ReturnType<typeof loadRange>>>()
@@ -150,12 +151,14 @@ function switchMode(n:number){
   scene.value='3D'
   void source.start(last===3?undefined:date(day.value)+'T'+time(index.value)+':00+08:00')
  }else if(n!==3){
+  scene.value=CITY_SCENE
   frame.value=undefined
   void refresh()
  }
 }
-function goHome(){history.replaceState(null,'',location.pathname);location.reload()}
+function openClassic(){history.replaceState(null,'',location.pathname+'#classic');location.reload()}
 function chooseLine(id:string){
+ if(scene.value===CITY_SCENE)scene.value='3D'
  active.value=id
  display.layers[2]=true
  const line=allLines.value.find(l=>l.id===id)!
@@ -175,7 +178,8 @@ watch(frame,()=>{selection.value=undefined})
 watch(filter,()=>selection.value=undefined)
 onMounted(()=>{
  resize();window.addEventListener('resize',resize);window.addEventListener('keydown',escape)
- if(params.get('view')==='forecast')switchMode(2)
+ if(location.hash==='#ask')switchMode(3)
+ else if(params.get('view')==='forecast')switchMode(2)
  else void refresh()
 })
 onBeforeUnmount(()=>{stop();rev++;window.removeEventListener('resize',resize);window.removeEventListener('keydown',escape)})
@@ -194,7 +198,7 @@ const comparison=computed(()=>{
 <template>
 <div id="atlas" :style="{transform:'translate(-50%,-50%) scale('+scale+')'}">
  <div class="mast">
-  <button class="identity" title="返回预测大屏" @click="goHome"><svg viewBox="0 0 54 54"><path d="M26 4A23 23 0 0 0 6 36M28 50a23 23 0 0 0 20-32" fill="none" stroke="currentColor" stroke-width="3.7"/><path d="M36 1 10 30h15l-6 23 26-32H30z" fill="currentColor"/></svg><strong>雷迹</strong><i/>配电网雷电态势感知</button>
+  <button class="identity" title="打开经典网格核验页" @click="openClassic"><svg viewBox="0 0 54 54"><path d="M26 4A23 23 0 0 0 6 36M28 50a23 23 0 0 0 20-32" fill="none" stroke="currentColor" stroke-width="3.7"/><path d="M36 1 10 30h15l-6 23 26-32H30z" fill="currentColor"/></svg><strong>雷迹</strong><i/>配电网雷电态势感知</button>
   <div class="tabs"><button v-for="(tab,i) in tabs" :class="{active:mode===i}" @click="switchMode(i)"><I :name="['live','history','predict','ask'][i]"/>{{tab}}</button></div>
   <div class="system"><span class="status">{{instant?'历史流回放':predict?'冻结模型':mode===3?'本地研判':'历史观测'}}</span><span class="stamp">{{isReady||mode===3?stamp:'—'}}</span><button title="数据口径" @click="info=true"><I name="info"/></button></div>
  </div>
@@ -315,6 +319,7 @@ const comparison=computed(()=>{
   </template>
   <template v-else>
   <p>观测来自 2026 年 6 月课程 CSV。仅统计入格记录，正负号代表极性，强度取电流绝对值。闪电标记汇总相邻点，颜色对应最强闪的极性，点击可核对其所在格点。明细展示排序前 60 条。</p>
+  <p>上海底图仅提供地形与道路示意，叠加的课程网格没有上海实测定位依据。请切换到 2D 或 3D 核对原始格点。</p>
   <p>使用脱敏 2 km 网格。线路按杆塔序号连接，不能据此定位真实线路或单塔。观测流回放来自历史记录，未接入在线供应商。</p>
   </template>
   <p>预测展示训练后冻结的格点概率、有雷条件下的次数和峰值绝对电流。同窗实况按预报有效窗左闭右开统计，仅用于事后校验。</p>

@@ -11,13 +11,13 @@ export const signed=(n:number)=>(n>0?'+':'')+n.toFixed(1)
 export const N=65*71
 const pending=new Map<string,Promise<any>>()
 const resolve=new Map<string,(v:any)=>void>()
-export function load<T>(key:string):Promise<T>{
+export function load<T>(key:'shanghai'):Promise<T>{
  if(!pending.has(key)){
   const p=new Promise<T>((ok,fail)=>{
    const script=document.createElement('script')
    ;(window as any).stormAtlas=(name:string,obj:unknown)=>resolve.get(name)?.(obj)
    resolve.set(key,obj=>{resolve.delete(key);ok(obj)})
-   script.src='./atlas/'+key+'.js'
+   script.src=new URL('../../public/atlas/shanghai.js',import.meta.url).href
    const bad=()=>{pending.delete(key);resolve.delete(key);script.remove();fail(Error('本地数据不可用，请重新生成离线数据。'))}
    script.onerror=bad
    script.onload=()=>{if(resolve.has(key))bad();else script.remove()}

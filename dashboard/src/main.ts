@@ -5,4 +5,6 @@ import './styles/tokens.css'
 import './styles/course.css'
 import './atlas/atlas.css'
 
-createApp(location.hash==='#atlas'?Atlas:App).mount('#app')
+// Keep the previous grid inspector available without making it the landing page.
+const classic=['#classic','#classic-ask'].includes(location.hash)
+createApp(classic?App:Atlas).mount('#app')

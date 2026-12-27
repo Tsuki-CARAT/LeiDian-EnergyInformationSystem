@@ -15,20 +15,24 @@ function addFrameTime(start:string,steps:number){const zone=start.match(/(?:Z|[+
 const availableRanges=computed(()=>ranges.value.filter(r=>r.product===product.value&&r.head===head.value))
 const frozenTimes=computed(()=>{const r=availableRanges.value[0];return r?Array.from({length:r.frames},(_,i)=>addFrameTime(r.start,i)):[]})
 async function loadSelectedFrozen(){
- const id=++requestId;frozenFrame.value=null;cell.value=null;line.value='';forecastError.value='';forecastBusy.value=true
- try{if(!availableRanges.value.length||!frozenTime.value)throw Error('当前产品、预测头或起报时间没有冻结数据。');const f=await loadFrozenForecast(frozenTime.value,product.value,head.value);if(id===requestId)frozenFrame.value=f}
- catch(e){if(id===requestId)forecastError.value=e instanceof Error?e.message:'冻结预测读取失败。'}
+ const id=++requestId;forecastError.value='';forecastBusy.value=true
+ try{
+  if(!availableRanges.value.length||!frozenTime.value)throw Error('当前产品、预测头或起报时间没有冻结数据。')
+  const f=await loadFrozenForecast(frozenTime.value,product.value,head.value)
+  if(id===requestId){frozenFrame.value=f;if(line.value&&!f.lines.some(l=>l.line_id===line.value))line.value='';if(cell.value!==null&&(cell.value<0||cell.value>=f.probability.length))cell.value=null;if(selectedPoint.value&&!f.points.some(p=>p[0]===selectedPoint.value?.[0]&&p[2]===selectedPoint.value?.[2]&&p[3]===selectedPoint.value?.[3]))selectedPoint.value=null}
+ }
+ catch(e){if(id===requestId){frozenFrame.value=null;line.value='';cell.value=null;selectedPoint.value=null;forecastError.value=e instanceof Error?e.message:'冻结预测读取失败。'}}
  finally{if(id===requestId)forecastBusy.value=false}
 }
 function updateFrozenRange(){const productRanges=ranges.value.filter(r=>r.product===product.value);if(!productRanges.some(r=>r.head===head.value))head.value=productRanges[0]?.head??0;timeIndex.value=0;frozenTime.value=frozenTimes.value[0]||'';void loadSelectedFrozen()}
 async function chooseFrozen(){
  const id=++requestId
  frozen.value=true;example.value=false;ask.value=false;playing.value=false;line.value='';cell.value=null;index.value=0
- closeReplay('冻结预测');frozenFrame.value=null;forecastError.value='正在读取冻结预测能力…'
+ closeReplay('冻结预测');selectedPoint.value=null;frozenFrame.value=null;forecastError.value='正在读取冻结预测能力…'
  try{const available=await loadForecastRanges();if(id!==requestId||!frozen.value)return;ranges.value=available;if(!ranges.value.length)throw Error('服务未发布冻结预测范围。');product.value=ranges.value[0].product;head.value=ranges.value[0].head;timeIndex.value=0;frozenTime.value=addFrameTime(ranges.value[0].start,0);await loadSelectedFrozen()}
  catch(e){if(id!==requestId)return;frozenFrame.value=null;forecastError.value=e instanceof Error?e.message:'冻结预测能力读取失败。'}
 }
-const line=ref(''),cell=ref<number|null>(null),playing=ref(false),speed=ref(1)
+const line=ref(''),cell=ref<number|null>(null),selectedPoint=ref<Frame['points'][number]|null>(null),playing=ref(false),speed=ref(1)
 const grouped=ref(true)
 const layers=ref([true,true,true,true,true])
 const threshold=ref(.35),sigma=ref(1.2),opacity=ref(.9)
@@ -61,6 +65,7 @@ function closeReplay(label:string){
  incoming.value=null
  replayLabel.value=label
  cell.value=null
+ selectedPoint.value=null
 }
 function startReplay(){
  closeReplay('正在连接…')
@@ -102,12 +107,12 @@ const stats=computed(()=>{
  return [['概率峰值',pct(Math.max(...f.probability))],['热点格',f.probability.filter(v=>v>=threshold.value).length],['高风险线路',f.lines.filter(l=>l.risk_level==='红').length],[frozen.value?'同窗实况落雷':'本帧落雷',observationUnavailable?'不可用':f.points.length+' 次'],[frozen.value?'同窗活跃格':'活跃格',observationUnavailable?'不可用':new Set(f.points.map(p=>p[0])).size]]
 })
 const levels=computed(()=>['红','橙','黄','蓝','未知'].map((k,i)=>({label:['红','橙','黄','蓝','未知'][i],color:colors[k],n:frame.value?.lines.filter(l=>l.risk_level===k).length||0})))
-function select(id:number|null,l:string){cell.value=id;if(l)line.value=l}
+function select(id:number|null,l:string,point:Frame['points'][number]|null=null){cell.value=id;if(l)line.value=l;selectedPoint.value=point}
 function source(s:boolean){
  ask.value=false;history.replaceState(null,'',location.pathname+location.search)
  if(example.value===s&&!frozen.value)return
  closeReplay('未开始回放')
- frozen.value=false;requestId++;frozenFrame.value=null;example.value=s;index.value=0;line.value='';cell.value=null;playing.value=false;product.value='1h_24';head.value=0
+ frozen.value=false;requestId++;frozenFrame.value=null;example.value=s;index.value=0;line.value='';cell.value=null;selectedPoint.value=null;playing.value=false;product.value='1h_24';head.value=0
 }
 function step(n:number){index.value=(index.value+n+96)%96}
 let timer:number|undefined
@@ -127,7 +132,7 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
 <section class="workspace" v-show="ask">
  <AskDesk :stamp="stamp" :line="example&&selected?selected.line_id:'MOCK-LINE-001'" :cell="example?cell:null" :current-frame="currentFrame"/>
 </section>
-<section v-if="frame" v-show="!ask" class="monitor">
+<section v-if="frame" v-show="!ask" class="monitor" :aria-busy="forecastBusy">
  <div class="tools top">
   起报 · 北京时间 <strong>{{beijing(frame.time)}}</strong>
   <select v-if="example" aria-label="产品线" disabled><option :value="frame.productKey">{{frame.product}}</option></select>
@@ -156,20 +161,21 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
   <aside class="box settings">
    <h2>显示参数</h2>
    <div class="toggles"><template v-for="(v,i) in ['预测热力','线路走向','重点线路','风险塔格',frozen?'同窗实况落雷':'模拟落雷']" :key="i"><label v-if="!frozen||![1,2,3].includes(i)"><input type="checkbox" v-model="layers[i]" :disabled="example&&i>0&&i<4"/> {{v}}</label></template></div>
-   <div class="switch" v-if="layers[4]" aria-label="落雷显示方式">
+ <div class="switch" v-if="layers[4]" aria-label="落雷显示方式">
     <button :aria-pressed="grouped" @click="grouped=true">分区次数</button>
-    <button :aria-pressed="!grouped" @click="grouped=false">逐格查看</button>
+    <button :aria-pressed="!grouped" @click="grouped=false">逐事件查看</button>
    </div>
    <div class="symbol-key" aria-label="地图图例">
     <span v-if="layers[4]"><i :class="grouped?'strike':'tile'"/>{{frozen?'同窗实况落雷':'模拟落雷'}}</span>
     <span v-if="!frozen&&!example&&layers[2]"><i class="line-cell"/>重点线路</span>
     <span v-if="!frozen&&!example&&layers[3]"><i class="exposed"/>模拟风险塔格</span>
    </div>
+   <div v-if="layers[4]&&!grouped" class="event-legend" aria-label="正负闪图例"><span><i class="positive"/>正闪</span><span><i class="negative"/>负闪</span><span><i class="zero"/>零电流</span><small>点径随 |电流| 增大</small></div>
    <label class="slider">显示阈值<input type="range" min=".05" max=".95" step=".05" v-model.number="threshold"/>{{pct(threshold)}}</label>
    <label class="slider">热力浓度<input type="range" min="0" max="1" step=".05" v-model.number="opacity"/>{{pct(opacity)}}</label>
    <label class="slider">图像平滑<input type="range" min="0" max="3" step=".1" v-model.number="sigma"/>{{sigma.toFixed(1)}}</label>
    <h2>网格详情</h2>
-   <div v-if="cell!==null" class="cell-detail"><b>格点 {{cell}} · 行 {{Math.floor(cell/71)}} · 列 {{cell%71}}</b><template v-if="frozen"><div>预测概率 {{pct(frame.probability[cell])}} · {{gradeName('probability',frame.probability[cell],cell)}}</div><div>条件次数 {{frame.conditionalCount?.[Math.floor(cell/71)]?.[cell%71]?.toFixed(2)??'—'}} 次 · {{gradeName('conditional_count',frame.conditionalCount?.[Math.floor(cell/71)]?.[cell%71]??0,cell)}}</div><div>条件最大绝对电流 {{frame.conditionalPeak?.[Math.floor(cell/71)]?.[cell%71]?.toFixed(2)??'—'}} kA · {{gradeName('conditional_peak_ka',frame.conditionalPeak?.[Math.floor(cell/71)]?.[cell%71]??0,cell)}}</div><div v-if="frame.verification">同窗实况 {{frame.verification.actual_count[Math.floor(cell/71)][cell%71]}} 次 · 峰值 {{frame.verification.actual_peak_ka[Math.floor(cell/71)][cell%71].toFixed(1)}} kA</div><div v-else>同窗实况不可用</div><div>事件 <span v-for="(event,i) in frame.points.filter(p=>p[0]===cell).slice(0,3)" :key="i">{{event[2]}} {{event[3]===undefined?'电流缺失':event[3]>0?'正闪 '+event[3].toFixed(1)+' kA':event[3]<0?'负闪 '+Math.abs(event[3]).toFixed(1)+' kA':'0.0 kA'}}<span v-if="i<Math.min(2,frame.points.filter(p=>p[0]===cell).length-1)">；</span></span><span v-if="!frame.points.some(p=>p[0]===cell)">无事件</span></div><small>等级下界 概率 {{frame.gradeLowerBounds?.probability?.map(pct).join(' / ')}}；次数 {{frame.gradeLowerBounds?.conditional_count?.join(' / ')}} 次；电流 {{frame.gradeLowerBounds?.conditional_peak_ka?.join(' / ')}} kA</small></template><template v-else><div>概率 {{pct(frame.probability[cell])}}</div><div>落雷时间 {{frame.points.filter(p=>p[0]===cell).map(p=>p[2]).join('、')||'无记录'}}</div></template></div>
+   <div v-if="cell!==null" class="cell-detail"><b>格点 {{cell}} · 行 {{Math.floor(cell/71)}} · 列 {{cell%71}}</b><template v-if="frozen"><div>预测概率 {{pct(frame.probability[cell])}} · {{gradeName('probability',frame.probability[cell],cell)}}</div><div>条件次数 {{frame.conditionalCount?.[Math.floor(cell/71)]?.[cell%71]?.toFixed(2)??'—'}} 次 · {{gradeName('conditional_count',frame.conditionalCount?.[Math.floor(cell/71)]?.[cell%71]??0,cell)}}</div><div>条件最大绝对电流 {{frame.conditionalPeak?.[Math.floor(cell/71)]?.[cell%71]?.toFixed(2)??'—'}} kA · {{gradeName('conditional_peak_ka',frame.conditionalPeak?.[Math.floor(cell/71)]?.[cell%71]??0,cell)}}</div><div v-if="frame.verification">同窗实况 {{frame.verification.actual_count[Math.floor(cell/71)][cell%71]}} 次 · 峰值 {{frame.verification.actual_peak_ka[Math.floor(cell/71)][cell%71].toFixed(1)}} kA</div><div v-else>同窗实况不可用</div><div v-if="frame.verification">事件 <span v-for="(event,i) in (selectedPoint?[selectedPoint]:frame.points.filter(p=>p[0]===cell).slice(0,3))" :key="i">{{event[2]}} {{event[3]===undefined||event[3]===null?'电流缺失':event[3]>0?'正闪 +'+event[3].toFixed(1)+' kA':event[3]<0?'负闪 '+event[3].toFixed(1)+' kA':'零电流'}}</span><span v-if="!frame.points.some(p=>p[0]===cell)">无事件</span></div><div v-else>事件不可用</div><small>等级下界 概率 {{frame.gradeLowerBounds?.probability?.map(pct).join(' / ')}}；次数 {{frame.gradeLowerBounds?.conditional_count?.join(' / ')}} 次；电流 {{frame.gradeLowerBounds?.conditional_peak_ka?.join(' / ')}} kA</small></template><template v-else><div>概率 {{pct(frame.probability[cell])}}</div><div>落雷时间 {{frame.points.filter(p=>p[0]===cell).map(p=>p[2]).join('、')||'无记录'}}</div></template></div>
    <p v-else>点击地图、闪电或线路查看对应格点。</p>
    <div v-if="frozen" class="hint"><h3>冻结预测 · 同窗实况</h3><p>预测等级边界来自 sidecar：概率 0.20/0.35/0.50；次数 2/5/10 次；电流 10/30/60 kA。绘图阈值不改变等级。</p><p v-if="frame.verification">实况来源 {{frame.verification.source_kind}} · {{frame.verification.actual_count.flat().reduce((a,b)=>a+b,0)}} 次 · 峰值 {{Math.max(...frame.verification.actual_peak_ka.flat()).toFixed(1)}} kA</p><p v-else>实况与校验指标不可用。{{frame.verificationError}}</p><div v-if="frame.verification" class="metrics"><span>TP <b>{{frame.verification.metrics.tp}}</b></span><span>FP <b>{{frame.verification.metrics.fp}}</b></span><span>FN <b>{{frame.verification.metrics.fn}}</b></span><span>POD <b>{{frame.verification.metrics.POD===null?'—':pct(frame.verification.metrics.POD)}}</b></span><span>FAR <b>{{frame.verification.metrics.FAR===null?'—':pct(frame.verification.metrics.FAR)}}</b></span><span>CSI <b>{{frame.verification.metrics.CSI===null?'—':pct(frame.verification.metrics.CSI)}}</b></span></div><p>颜色、阈值、平滑和透明度仅作用于绘图。</p></div>
    <div v-else class="hint"><h3>预测校验 · 演示模式</h3><p>动态演示不提供冻结预测校验数据，显示参数只影响绘图。</p></div>
@@ -191,7 +197,7 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
     <span>Schema 1.0.0　·　{{incoming?'SSE 模拟帧':'共享样例'}}　·　产品线随当前帧显示</span>
     <button class="minor push" @click="showAsk()">前往问答 →</button>
   </template>
-  <template v-else><b role="status">{{forecastBusy?'读取冻结帧…':forecastError||'冻结预测已加载'}}</b><span>冻结模型 · {{frame?.sourceMeta?.model_version}} · 同窗校验按 sidecar digest 对账</span><button class="minor push" @click="loadSelectedFrozen">重新读取</button></template>
+  <template v-else><b role="status">{{forecastBusy?'正在读取冻结帧，暂时显示上一帧…':forecastError||'冻结预测已加载'}}</b><span>冻结模型 · {{frame?.sourceMeta?.model_version}} · 同窗校验按 sidecar digest 对账</span><button class="minor push" :disabled="forecastBusy" @click="loadSelectedFrozen">重新读取</button></template>
  </footer>
 </section>
 <div v-else v-show="!ask" role="alert" class="sample-error">

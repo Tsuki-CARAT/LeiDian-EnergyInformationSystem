@@ -51,7 +51,7 @@ $env:REPLAY_PORT = '8765'
 npm run dev -- --host 127.0.0.1 --port 5173
 ~~~
 
-`LIGHTNING_DATA_DIR` 只在本地后端进程中使用，路径可以是相对仓库根目录的路径或绝对路径。前端的 `REPLAY_PORT` 要与后端端口一致，默认值为 `8765`。前端代理转发 `/api/chat`、`/api/replay` 和 `/api/observations/*`。如果服务没有启动，地图的本地样例仍可打开，但历史 SSE 和需要后端的问答不可用。
+`LIGHTNING_DATA_DIR` 只在本地后端进程中使用，路径可以是相对仓库根目录的路径或绝对路径。前端的 `REPLAY_PORT` 要与后端端口一致，默认值为 `8765`。开发与预览代理会将整个 `/api` 路径空间转发到后端，包含 `/api/chat`、预测、同窗校验、智能体工具及 `/api/observations/*`。如果服务没有启动，地图的本地样例仍可打开，但历史 SSE、冻结预测和需要后端的问答不可用。
 
 检查后端数据来源时可访问 `http://127.0.0.1:8765/api/observations/capabilities`。若返回缺少数据或版本校验失败，先核对本地 `LIGHTNING_DATA_DIR` 和 CSV 校验清单，不要把 CSV 复制进前端 `public/`。
 

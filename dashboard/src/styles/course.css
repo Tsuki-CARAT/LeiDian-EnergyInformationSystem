@@ -154,3 +154,9 @@ nav button{padding-inline:22px}
 .monitor .settings .cell-detail{font-size:12px;line-height:1.22;overflow-wrap:anywhere}
 .monitor .settings .cell-detail b{font-size:13px;color:#fff}
 .monitor .settings .cell-detail small{display:block;font-size:10px;line-height:1.2;margin-top:2px}
+.monitor .settings .event-legend{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:11px;line-height:1.15;color:#d9e9f2}
+.monitor .settings .event-legend span{display:inline-flex;align-items:center;gap:4px}
+.monitor .settings .event-legend i{display:inline-block;width:9px;height:9px;border:1px solid #071726;border-radius:50%}
+.monitor .settings .event-legend .positive{background:#ff5b67}
+.monitor .settings .event-legend .negative{background:#45c8ff}
+.monitor .settings .event-legend .zero{background:#ffd36a}

@@ -20,7 +20,7 @@ async function loadSelectedFrozen(){
  catch(e){if(id===requestId)forecastError.value=e instanceof Error?e.message:'冻结预测读取失败。'}
  finally{if(id===requestId)forecastBusy.value=false}
 }
-function updateFrozenRange(){timeIndex.value=0;frozenTime.value=frozenTimes.value[0]||'';void loadSelectedFrozen()}
+function updateFrozenRange(){const productRanges=ranges.value.filter(r=>r.product===product.value);if(!productRanges.some(r=>r.head===head.value))head.value=productRanges[0]?.head??0;timeIndex.value=0;frozenTime.value=frozenTimes.value[0]||'';void loadSelectedFrozen()}
 async function chooseFrozen(){
  frozen.value=true;example.value=false;ask.value=false;playing.value=false;line.value='';cell.value=null;index.value=0
  closeReplay('冻结预测');requestId++;frozenFrame.value=null;forecastError.value='正在读取冻结预测能力…'

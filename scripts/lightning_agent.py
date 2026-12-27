@@ -322,6 +322,13 @@ def run_agent(
             context["end_time"] = last["data"]["end_time"]
             context["start_time"] = last["data"]["start_time"]
     mode = external.mode if external else MODE
+    label = "模拟" if mock else "本地历史"
+    if not mock and any(item["tool"] in PREDICTIONS for item in state["evidence"]):
+        label = (
+            "本地预测与观测"
+            if any(item["tool"] == "query_lightning" for item in state["evidence"])
+            else "本地预测"
+        )
     return dict(
         ok=ok,
         planner="openai" if external else "rule",
@@ -364,9 +371,7 @@ def run_agent(
         decision=state["decision"],
         trace=trace,
         sources=sorted({s for t in trace for s in t["result"].get("sources", [])}),
-        answer=f"【{'模拟' if mock else '本地历史'} · {mode}】\n"
-        + answer
-        + ("\n" + note if note not in answer else ""),
+        answer=f"【{label} · {mode}】\n" + answer + ("\n" + note if note not in answer else ""),
     )
 
 

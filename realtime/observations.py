@@ -1,8 +1,7 @@
 """Historical lightning observation frames built from the local CSV source.
 
 This adapter is deliberately separate from the probability-frame mock provider.
-It carries measured event fields that exist in the CSV and leaves unavailable
-forecast and polarity fields absent instead of inventing values.
+Signed current determines polarity. Forecasts remain separate from observations.
 """
 
 from __future__ import annotations
@@ -12,17 +11,20 @@ import hashlib
 import json
 import math
 import os
+import threading
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from agent.data_provider import DataError, data_dir as configured_data_dir
+from agent.data_provider import DataError
+from agent.data_provider import data_dir as configured_data_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "model_training/csv_v2_sha256.json"
 DATA_VERSION = "csv-v2-202606"
+_load_lock = threading.Lock()
 LOCAL = timezone(timedelta(hours=8))
 STEP = timedelta(minutes=15)
 ROWS = 65
@@ -67,7 +69,13 @@ def _frame_start(dt: datetime) -> datetime:
 
 def _event_id(row: dict[str, str], ordinal: int) -> str:
     raw = "|".join(
-        [row.get("time", ""), row.get("cell_id", ""), row.get("current_ka", ""), row.get("stroke_type", ""), str(ordinal)]
+        [
+            row.get("time", ""),
+            row.get("cell_id", ""),
+            row.get("current_ka", ""),
+            row.get("stroke_type", ""),
+            str(ordinal),
+        ]
     )
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
@@ -98,8 +106,14 @@ def _expected_sha256() -> str:
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         expected = manifest[CsvObservationProvider.filename]
     except (OSError, ValueError, KeyError, TypeError):
-        raise ObservationDataError("落雷观测数据版本清单不可用，请检查 csv_v2_sha256.json。") from None
-    if not isinstance(expected, str) or len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        raise ObservationDataError(
+            "落雷观测数据版本清单不可用，请检查 csv_v2_sha256.json。"
+        ) from None
+    if (
+        not isinstance(expected, str)
+        or len(expected) != 64
+        or any(c not in "0123456789abcdef" for c in expected)
+    ):
         raise ObservationDataError("落雷观测数据版本清单格式无效。")
     return expected
 
@@ -109,7 +123,9 @@ def _path_identity(path: Path) -> tuple[str, int, int, int]:
     return str(path.resolve()), stat.st_size, stat.st_mtime_ns, getattr(stat, "st_ino", 0)
 
 
-def _source_signature(data_dir: Path) -> tuple[tuple[str, int, int, int], tuple[str, int, int, int]]:
+def _source_signature(
+    data_dir: Path,
+) -> tuple[tuple[str, int, int, int], tuple[str, int, int, int]]:
     try:
         return _path_identity(data_dir / CsvObservationProvider.filename), _path_identity(MANIFEST)
     except OSError:
@@ -134,6 +150,7 @@ class CsvObservationProvider:
                 f"未配置落雷观测源，请设置 LIGHTNING_DATA_DIR，缺少 {self.filename}。"
             )
         self._expected_sha256 = expected_sha256
+        self._signature = _source_signature(self.data_dir) if expected_sha256 else None
         self.source_sha256: str | None = None
         self._frames: dict[datetime, list[dict[str, Any]]] = defaultdict(list)
         self._min_time: datetime | None = None
@@ -143,6 +160,14 @@ class CsvObservationProvider:
         self._load()
         if not self._frames:
             raise ObservationDataError("落雷观测源为空，无法建立历史事件链路。")
+
+    def check_snapshot(self) -> None:
+        """Check both files without scanning the monthly CSV on every tick."""
+        if self._signature is not None and (
+            self._signature != _source_signature(self.data_dir)
+            or self.source_sha256 != _expected_sha256()
+        ):
+            raise ObservationDataError("观测源已变化，请清空当前观测并重新连接。")
 
     def _load(self) -> None:
         self.source_sha256 = _normalized_sha256(self.path)
@@ -164,10 +189,16 @@ class CsvObservationProvider:
                     col = int(raw["col"])
                     cell_id = int(raw["cell_id"])
                 except (KeyError, TypeError, ValueError):
-                    raise ObservationDataError(f"落雷观测源第 {ordinal + 2} 行格点字段无效。") from None
+                    raise ObservationDataError(
+                        f"落雷观测源第 {ordinal + 2} 行格点字段无效。"
+                    ) from None
                 in_grid = raw.get("in_grid") == "1"
-                if cell_id != row * COLS + col or (in_grid and (not 0 <= row < ROWS or not 0 <= col < COLS)):
-                    raise ObservationDataError(f"落雷观测源第 {ordinal + 2} 行 cell_id 与行列不一致。")
+                if cell_id != row * COLS + col or (
+                    in_grid and (not 0 <= row < ROWS or not 0 <= col < COLS)
+                ):
+                    raise ObservationDataError(
+                        f"落雷观测源第 {ordinal + 2} 行 cell_id 与行列不一致。"
+                    )
                 current_ka = _finite(raw.get("current_ka"))
                 frame = _frame_start(event_time)
                 event = {
@@ -183,8 +214,12 @@ class CsvObservationProvider:
                 self._frames[frame].append(event)
                 self._event_count += 1
                 self.polarity_available = self.polarity_available or current_ka is not None
-                self._min_time = event_time if self._min_time is None else min(self._min_time, event_time)
-                self._max_time = event_time if self._max_time is None else max(self._max_time, event_time)
+                self._min_time = (
+                    event_time if self._min_time is None else min(self._min_time, event_time)
+                )
+                self._max_time = (
+                    event_time if self._max_time is None else max(self._max_time, event_time)
+                )
 
     @property
     def frame_count(self) -> int:
@@ -228,8 +263,10 @@ class CsvObservationProvider:
             raise ObservationDataError("日期格式无效，请使用 YYYY-MM-DD。") from None
         if base.strftime("%Y-%m-%d") != day:
             raise ObservationDataError("日期格式无效，请使用 YYYY-MM-DD。")
-        if self._min_time is None or self._max_time is None or not (
-            self._min_time.date() <= base.date() <= self._max_time.date()
+        if (
+            self._min_time is None
+            or self._max_time is None
+            or not (self._min_time.date() <= base.date() <= self._max_time.date())
         ):
             raise ObservationDataError("所选日期超出历史观测数据范围。")
         return base.replace(tzinfo=LOCAL)
@@ -305,6 +342,12 @@ def _cached_provider(
 
 
 def observation_provider() -> CsvObservationProvider:
+    # lru_cache alone can parse the entire month twice on simultaneous misses.
+    with _load_lock:
+        return _verified_provider()
+
+
+def _verified_provider() -> CsvObservationProvider:
     try:
         directory = configured_data_dir()
     except DataError as exc:

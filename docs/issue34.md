@@ -6,7 +6,9 @@
 
 观测事件保留事件时间、格点、带符号的 `current_ka`、`stroke_type` 和 `in_grid`，与预测概率帧分开，不给观测补造预测值。`current_ka > 0` 计正闪，`current_ka < 0` 计负闪，零电流只计总数。
 
-生产 provider 校验 `model_training/csv_v2_sha256.json` 中 `lightning_points_202606.csv` 的规范化 SHA-256，版本号为 `csv-v2-202606`。缓存键包含数据文件和版本清单的路径、大小、修改时间及文件标识。文件变化时重新加载并校验，校验失败或读取期间文件变化均返回中文错误，不复用旧帧。
+建连时在线程池中按 `model_training/csv_v2_sha256.json` 校验落雷文件的规范化 SHA-256，版本号为 `csv-v2-202606`。并发冷启动共享一次解析。缓存键包含文件路径、大小、修改时间、文件标识和摘要。
+
+播放期间每帧检查两个文件的元数据和清单中的摘要，避免每帧扫描整月 CSV。文件改动、缺失或清单失效时，发出 `end`，包含 `status=source_changed`、`clear_observation=true` 和 `observation=null`，随即终止。客户端应关闭 EventSource、清空旧值，重连通过完整校验后才能恢复。若原地修改 CSV 并保留全部文件元数据，完整内容差异将在下次建连时发现。循环从同日第 95 帧返回第 0 帧。
 
 ```powershell
 $env:LIGHTNING_DATA_DIR = '02_原始数据'
@@ -45,5 +47,5 @@ GET /api/observations/replay?day=2026-06-01&start=0&speed=1&loop=0
 
 - `tests/test_observations.py` 和 `tests/test_observation_regressions.py` 验证字段保留、正负极性、全量与入格峰值、日期拒绝、版本校验和缓存失效。
 - `test_every_full_month_window_reconciles_with_csv` 通过独立 CSV 计算逐窗统计，覆盖全月 2,880 个 15 分钟窗口。
-- 在完整开发环境中运行 `pytest -q tests/test_observations.py tests/test_observation_regressions.py tests/test_replay.py`。
+- `tests/test_active_observations.py` 复验播放中变更或删除文件、同日循环、断开和并发冷加载。完整验证运行 `python -m pytest -p no:cacheprovider -q -rs tests model_training/tests`。
 - 接入生产源时增加供应商连接、断线重连、事件去重、延迟、时间窗对账和坐标系审计记录。

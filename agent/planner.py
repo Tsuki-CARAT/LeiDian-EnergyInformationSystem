@@ -39,6 +39,8 @@ RANGE = re.compile(r"\s*(?:至|到|~|～|—|–|-)\s*")
 LINE_PREFIX = re.compile(r"MOCK-LINE-|FDR-", re.I)
 LINE = re.compile(rf"(?<![A-Z0-9_.-])(?:{LINE_PREFIX.pattern})[A-Z0-9_-]+{BOUNDARY}", re.I)
 CORRIDOR = re.compile(r"线路|走廊|馈线")
+PREVIOUS_HOUR = re.compile(r"(?:前|过去)\s*[一1]\s*个?小时")
+AGGREGATE = re.compile(r"总次数|总数|总量|频次|频率|一共多少次|合计多少次")
 CELL = re.compile(
     r"(?P<label>格点|网格|cell_id)\s*(?P<number>的?\s*(?:编号|ID))?\s*"
     r"(?P<assign>[是为]?\s*[=:：#]|[是为])?\s*",
@@ -166,12 +168,20 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
         context["line_id"] = None
 
     end = dates[1] if len(dates) == 2 else None
-    if live and not dates:
+    reuse_joint = not dates and not live and previous.get("intent") == "joint"
+    previous_hour = PREVIOUS_HOUR.search(q) or (pending and previous.get("pending_previous_hour"))
+    if not end and when and previous_hour and not reuse_joint:
+        try:
+            anchor = align(parse_time(when))
+            when, end = (anchor - timedelta(hours=1)).isoformat(), anchor.isoformat()
+        except (ToolInputError, OverflowError):
+            return Plan({}, [], "请提供有效的起报时刻或实况起止时间。")
+    elif live and not dates:
         try:
             end = (align(parse_time(when)) + STEP).isoformat()
         except (ToolInputError, OverflowError):
             return Plan({}, [], "请提供有效的落雷查询时间。")
-    elif not dates and previous.get("intent") == "joint":
+    elif reuse_joint:
         # The issue time anchors the forecast. Its observation ends at the aligned frame.
         when, end = previous.get("start_time"), previous.get("end_time")
         try:
@@ -200,8 +210,12 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
 
     if (scope != "area" and not context["line_id"]) or not when:
         context.update(pending_scope=scope, start_time=when, end_time=end)
+        if previous_hour and not when:
+            context["pending_previous_hour"] = True
         if scope != "area" and not context["line_id"]:
             return Plan(context, [], line_error or "请提供要查询的线路编号。")
+        if previous_hour:
+            return Plan(context, [], "请补充要往前查询一小时的截止时刻，例如 2026-06-15 12:45。")
         return Plan(context, [], "请补充落雷查询的起始时间，例如 2026-06-15 11:45。")
 
     args = {"start_time": when, "end_time": end}
@@ -234,18 +248,48 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
             [("get_data_capabilities", {})],
             refuse="已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。",
         )
+    unmatched = re.search(
+        r"未来\s*(?:3[.．]5\s*(?:小时|h)|三(?:点五小时|个?半小时)|3个?半小时)", q, re.I
+    )
+    if unmatched and not local:
+        return Plan(
+            {},
+            [("get_data_capabilities", {})],
+            refuse="已核对模拟能力。未来 3.5 小时没有对应预测头。是否改问双头产品第 2 头的累计 3 小时风险？",
+        )
+    if unmatched:
+        # Preserve requested slots but never inherit a head for the unmatched AQ1 horizon.
+        cleaned = q[: unmatched.start()] + " " + q[unmatched.end() :]
+        plan = make_plan(
+            cleaned,
+            {k: v for k, v in previous.items() if k not in ("head", "product")},
+            current_frame,
+        )
+        context = {
+            k: v for k, v in plan.context.items() if k in ("line_id", "time", "cell_id", "intent")
+        }
+        return Plan(
+            context,
+            [],
+            "未来 3.5 小时没有对应预测头，不能用 3 小时替代。请确认产品和预测头，例如双头第 2 头为累计 3 小时。",
+        )
     if OUTSIDE.search(q):
         return Plan(
             {},
             [("get_data_capabilities", {})],
             refuse="已核对能力边界。当前无法提供此类判断。可改问“指定时段内全域落雷多少次？”",
         )
-    if re.search(r"能力|数据范围|能做什么|支持什么", q):
+    if re.search(
+        r"能力|数据范围|能做什么|支持什么|(?:哪些|可用|支持).{0,5}(?:产品|预测头|起报)|(?:产品|预测头|起报).{0,5}(?:可用|有哪些|范围)",
+        q,
+    ):
         return Plan({}, [("get_data_capabilities", {})])
     try:
         dates = parse_times(PRODUCT.sub("，", q))
         cell = parse_cell(PRODUCT.sub("，", q))
-        forecast = selection(q, previous)
+        # A complete line ID may immediately follow a horizon, e.g. “3小时FDR-91”.
+        forecast_text = LINE.sub("，", q)
+        forecast = selection(forecast_text, previous)
     except ToolInputError as exc:
         return Plan({}, [], str(exc))
     line_error = ""
@@ -260,37 +304,59 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         # Never substitute a previous cell, a line or the entire domain for invalid input.
         return Plan({}, [("query_grid_probability", {"time": when, "cell_id": cell})])
     intent = previous.get("intent", "")
-    selected = PRODUCT.search(q) or HEAD.search(q) or HORIZON.search(q)
+    selected = any(pattern.search(forecast_text) for pattern in (PRODUCT, HEAD, HORIZON))
+    # A single new timestamp changes the issue frame, not the source of the data.
+    # An explicit observation window or a request for actuals overrides inheritance.
+    history = re.search(r"实况|历史|实测|观测|实际|已发生|过去", q) or PREVIOUS_HOUR.search(q)
+    explicit_forecast = selected or re.search(r"预测|预报|预计", q) or ("起报" in q and not history)
+    inherited_forecast = (
+        (intent == "grid" or (intent in ("line", "joint", "rank") and previous.get("product")))
+        and not history
+        and not live
+        and len(dates) < 2
+    )
+    forecast_query = explicit_forecast or inherited_forecast
+    aggregate = AGGREGATE.search(compact)
+    quantity = aggregate or re.search(r"次数|强度|电流|多少次|几次", q)
+    risk = re.search("风险|研判", q)
+    joint = "联合" in q or ("结合" in q and history)
+    if history and explicit_forecast and not joint:
+        return Plan({}, [], "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。")
+    if explicit_forecast and not joint and re.search(r"活跃格|热点|正闪|负闪", q):
+        return Plan({}, [], "请明确要查询的预测指标，可查格点概率、有落雷条件下的次数和强度。")
     if "报告" in q:
         intent = "report"
     elif re.search(r"措施|规程|建议|接地|避雷器", q):
         intent = "measures"
     elif re.search(r"排行|排名|哪些线路|重点值守", q):
         intent = "rank"
-    elif cell is not None and ("联合" in q or line):
+    elif cell is not None and (joint or line):
         return Plan({}, [], "单格点和线路走廊是不同查询范围，请只指定一种。")
+    elif cell is not None and history:
+        return Plan({}, [], "实况落雷支持全域或线路走廊，请明确要查询的范围。")
     elif cell is not None:
         intent = "grid"
-    elif (
-        OPTIONAL_GRID.search(compact)
-        and re.search("风险|研判", q)
-        and not re.search("全域|联合|实况|落雷", q)
-    ):
+    elif OPTIONAL_GRID.search(compact) and risk and not re.search("全域|联合|实况|落雷", q):
         intent = "adaptive_line"
-    elif "联合" in q or (
-        re.search("落雷|实况", q)
-        and (
-            re.search("风险|研判|概率", q)
-            or selected
-            or (intent in ("line", "joint") and "结合" in q)
-        )
+    elif joint:
+        intent = "joint"
+    elif history and not risk and "概率" not in q:
+        intent = "lightning"
+    elif not risk and (
+        "落雷概率" in q
+        or (forecast_query and quantity)
+        or (forecast_query and "落雷" in q and (explicit_forecast or intent == "grid"))
     ):
+        intent = "grid"
+    elif explicit_forecast and risk:
+        intent = "line"
+    elif re.search("落雷|实况", q) and (risk or "概率" in q):
         intent = "joint"
     elif "概率" not in q and re.search(r"活跃格|热点格点|正闪|负闪|雷电流", q):
         intent = "lightning"
     elif re.search("格点|概率|网格", q):
         intent = "grid"
-    elif re.search(r"风险|研判", q):
+    elif risk:
         intent = "line"
     elif re.search(r"落雷|实况|历史|热点", q) or (live and not intent):
         intent = "lightning"
@@ -306,6 +372,9 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan({}, [], "请说明要查询的落雷、格点、线路、措施或报告。")
     if line_error and intent != "lightning":
         return Plan({}, [], line_error)
+    if intent == "lightning" and explicit_forecast:
+        # A partial follow-up such as “那下一帧的预报呢？” must not reuse an AQ3 plan.
+        return Plan({}, [], "请说明要查询的预测指标、产品和预测头。")
     if not intent:
         intent = "line" if line else ""
     if intent != "lightning" and "全域" in q and not line:
@@ -344,6 +413,13 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     if len(dates) > 1 and intent != "lightning":
         return Plan({}, [], "该查询需要一个起报时刻，请指定一个时间。")
     product, head = context.get("product"), context.get("head")
+    if intent == "grid" and aggregate and forecast_query:
+        return Plan(
+            context,
+            [],
+            "各格点有落雷条件下的预测次数不能直接作为全域或走廊的落雷总数、频次。"
+            "如需改查条件次数，请确认预测产品和预测头，例如双头第 2 头。",
+        )
     if head is not None and not product:
         return Plan(context, [], "请说明该预测头所属产品，例如 3h_8。")
     if head is not None and head > HEAD_COUNTS[product]:
@@ -375,6 +451,15 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
         return Plan(context, [], "请补充起报时刻，例如 2026-06-01 08:00（北京时间）。")
     if product and head is None:
         return Plan(context, [], "请选择该产品的预测头，例如第 1 头。")
+    if local and not product and intent in ("grid", "line", "rank", "joint", "adaptive_line"):
+        from agent.local_forecasts import root
+
+        if root() is not None:
+            return Plan(
+                context,
+                [],
+                "请明确预测产品和预测头，例如 1h_24 第 1 头、3h_8 第 1 头或双头第 2 头。",
+            )
     if intent == "grid":
         steps = [
             (

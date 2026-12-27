@@ -1,0 +1,86 @@
+{
+  "freeze_id": "00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+  "split": "validation",
+  "origins": [
+    2006,
+    2340
+  ],
+  "lines": 10,
+  "products": {
+    "1h_3h": {
+      "version": "1h_3h-12d7e1b660fd3700",
+      "method": "isotonic",
+      "evaluated": 6680,
+      "summary": {
+        "红": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        },
+        "橙": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        },
+        "合计": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        }
+      }
+    },
+    "3h_8": {
+      "version": "3h_8-35826c68f2bdedc4",
+      "method": "platt",
+      "evaluated": 26720,
+      "summary": {
+        "红": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        },
+        "橙": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        },
+        "合计": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        }
+      }
+    },
+    "1h_24": {
+      "version": "1h_24-bcc835f6767da979",
+      "method": "platt",
+      "evaluated": 80160,
+      "summary": {
+        "红": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        },
+        "橙": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        },
+        "合计": {
+          "alerts": 0,
+          "hits": 0,
+          "misses": 0,
+          "hit_rate": null
+        }
+      }
+    }
+  }
+}

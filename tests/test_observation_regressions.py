@@ -14,7 +14,6 @@ import realtime.observations as observations
 import realtime.replay_gateway as gateway
 from realtime.observations import CsvObservationProvider, ObservationDataError, observation_provider
 
-
 HEADER = "time,lon,lat,x_m,y_m,current_ka,stroke_type,row,col,cell_id,in_grid\n"
 LOCAL = observations.LOCAL
 
@@ -81,9 +80,7 @@ def test_frame_summary_separates_all_and_in_grid_polarity_and_peak(tmp_path):
         ("2026-06-02", "所选日期超出历史观测数据范围。"),
     ],
 )
-def test_replay_rejects_invalid_or_out_of_range_day_before_sse(
-    tmp_path, monkeypatch, day, message
-):
+def test_replay_rejects_invalid_or_out_of_range_day_before_sse(tmp_path, monkeypatch, day, message):
     data_dir = write_source(
         tmp_path,
         ["2026-06-01 08:01:02.000,0,0,0,0,12.5,主放电,2,3,145,1"],
@@ -140,8 +137,7 @@ def test_provider_reloads_when_source_version_changes(tmp_path, monkeypatch):
 
         write_source(
             tmp_path,
-            rows
-            + ["2026-06-01 08:14:59.000,0,0,0,0,-4.0,单次回击,2,4,146,1"],
+            rows + ["2026-06-01 08:14:59.000,0,0,0,0,-4.0,单次回击,2,4,146,1"],
         )
         write_manifest(manifest, source)
 
@@ -222,9 +218,9 @@ def test_every_full_month_window_reconciles_with_csv(tmp_path, monkeypatch):
         expected = defaultdict(_empty_expected_window)
         with source.open("r", encoding="utf-8-sig", newline="") as handle:
             for raw in csv.DictReader(handle):
-                event_time = datetime.strptime(
-                    raw["time"], "%Y-%m-%d %H:%M:%S.%f"
-                ).replace(tzinfo=LOCAL)
+                event_time = datetime.strptime(raw["time"], "%Y-%m-%d %H:%M:%S.%f").replace(
+                    tzinfo=LOCAL
+                )
                 frame_time = event_time.replace(
                     minute=event_time.minute // 15 * 15, second=0, microsecond=0
                 )

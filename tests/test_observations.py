@@ -7,7 +7,6 @@ import realtime.observations as observations_module
 from realtime.observations import CsvObservationProvider, observation_provider
 from realtime.replay_gateway import app
 
-
 HEADER = "time,lon,lat,x_m,y_m,current_ka,stroke_type,row,col,cell_id,in_grid\n"
 
 
@@ -56,7 +55,9 @@ def test_observation_capabilities_and_sse_are_separate_from_forecast(tmp_path, m
             capabilities = client.get("/api/observations/capabilities")
             assert capabilities.status_code == 200
             assert capabilities.json()["data"]["kind"] == "csv_historical_observation"
-            response = client.get("/api/observations/replay?day=2026-06-01&start=32&speed=100&loop=0")
+            response = client.get(
+                "/api/observations/replay?day=2026-06-01&start=32&speed=100&loop=0"
+            )
         assert response.status_code == 200
         lines = response.text.splitlines()
         records = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]

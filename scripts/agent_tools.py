@@ -9,7 +9,7 @@ from typing import Annotated, Literal, get_type_hints
 
 from pydantic import ConfigDict, Field, ValidationError, create_model
 
-from agent import summaries
+from agent import local_forecasts, summaries
 from agent.data_provider import (
     MAX_CELL_ID,
     SAMPLE,
@@ -19,6 +19,7 @@ from agent.data_provider import (
     ToolInputError,
     align,
     data_dir,
+    data_source,
     index_at,
     observations,
     parse_time,
@@ -85,7 +86,13 @@ def register(outputs):
                 raise ToolInputError(reasons.get(field, "工具参数缺失或不符合接口规范。")) from None
             except TypeError:
                 raise ToolInputError("工具参数不符合接口规范。") from None
-            data, summary, sources = func(**query)
+            if (
+                name in {"query_grid_probability", "assess_line_risk", "rank_risk_lines"}
+                and data_source() == "local"
+            ):
+                data, summary, sources = local_forecasts.result(name, query)
+            else:
+                data, summary, sources = func(**query)
             return dict(
                 ok=True,
                 tool=name,
@@ -244,11 +251,12 @@ def query_grid_probability(
     line_id: Text | None = None,
     cell_id: Cell | None = None,
     top_n: Top = 5,
-    threshold: Annotated[float, Field(ge=0, le=1)] = 0.2,
+    threshold: Annotated[float, Field(ge=0, le=1)] | None = None,
     forecast: Selection | None = None,
 ):
-    """查询模拟格点概率。阈值仅供演示，线路和单格点二选一。"""
+    """查询未平滑格点概率，线路和单格点二选一。自选统计阈值不改变模型阈值。"""
     meta, probs, source = prediction(time, forecast)
+    threshold = 0.2 if threshold is None else threshold
     if line_id and cell_id is not None:
         raise ToolInputError("线路和单格点请任选一种范围。")
     src = provider()
@@ -277,8 +285,7 @@ def query_grid_probability(
     )
 
 
-def risk_level(score):
-    return "红" if score >= 0.5 else "橙" if score >= 0.35 else "黄" if score >= 0.2 else "蓝"
+risk_level = local_forecasts.risk_level
 
 
 def line_result(line_id, probs):
@@ -312,7 +319,7 @@ def line_result(line_id, probs):
     }
 )
 def assess_line_risk(line_id: Text, time: Text, forecast: Selection | None = None):
-    """按 M4 公式在合成杆塔上演示线路风险。"""
+    """查询同版线路风险，按 M4 公式核验全部杆塔。"""
     meta, probs, source = prediction(time, forecast)
     data = {**meta, **line_result(line_id, probs)}
     return (
@@ -324,7 +331,7 @@ def assess_line_risk(line_id: Text, time: Text, forecast: Selection | None = Non
 
 @register({"rank": "array", "level_distribution": "object"})
 def rank_risk_lines(time: Text, top_n: Top = 5, forecast: Selection | None = None):
-    """按未取整风险分排序，等级分布覆盖全部模拟线路。"""
+    """按未取整风险分排序，等级分布覆盖全部线路。"""
     meta, probs, source = prediction(time, forecast)
     rows = sorted(
         (line_result(line, probs) for line in provider().lines),
@@ -433,19 +440,32 @@ def get_data_capabilities():
         "单塔定位",
         "真实在线监测",
     ]
+    ranges, errors = ([], []) if src.is_mock else local_forecasts.coverage()
+    products = sorted({r["product"] for r in ranges})
     if src.is_mock:
         tools.extend(
             ["query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"]
         )
+    elif ranges:
+        unsupported.remove("真实预测头或累计预报时段")
+        unsupported.append("预警报告")
+        supported.extend(["本地格点预测", "线路风险", "线路排行"])
+        tools.extend(["query_grid_probability", "assess_line_risk", "rank_risk_lines"])
     else:
         unsupported.extend(["格点预测", "线路风险", "线路排行", "预警报告"])
     if available:
         supported.append("本地措施检索")
         tools.append("search_measures")
     data = dict(
-        registered_products=[src.product] if src.is_mock else [],
+        registered_products=[src.product] if src.is_mock else products,
+        forecast_ranges=ranges,
+        forecast_errors=errors,
+        available_heads={
+            product: sorted({r["head"] for r in ranges if r["product"] == product})
+            for product in products
+        },
         synthetic_heads=HEAD_COUNTS.copy() if src.is_mock else {},
-        schema_version=src.version if src.is_mock else None,
+        schema_version=src.version if src.is_mock else ("1.0.0" if ranges else None),
         data_version=src.version,
         available_tools=tools,
         is_mock=src.is_mock,
@@ -455,7 +475,13 @@ def get_data_capabilities():
         unsupported=unsupported,
     )
     summary = summaries.capabilities(data)
-    return data, summary, list(src.sources) + (MEASURES if available else [])
+    return (
+        data,
+        summary,
+        list(src.sources)
+        + (MEASURES if available else [])
+        + ([local_forecasts.INDEX] if ranges else []),
+    )
 
 
 @register({"markdown": "string", "evidence": "array", "top_line": "object"})

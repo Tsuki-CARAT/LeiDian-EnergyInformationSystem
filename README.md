@@ -1,6 +1,14 @@
 # 雷电-能源信息系统设计综合实践
 
+## 课程验收与复现
+
+[任务对照与复现命令](model_training/results/delivery.md) · [三线模型卡](model_training/results/model_card.md) · [损失实验](model_training/results/loss_extension.md) · [线路命中诊断](model_training/results/line_hits.md) · [离线答辩材料](model_training/results/defense.html)
+
+在仓库根目录按清单依次复核冻结指标、训练记录及导出样例。答辩材料可直接用浏览器离线打开。逐帧数据、权重和巡检简报只在本机生成。
+
 ## M5 / M6 本地联调
+
+**三线预测与风险核验（#20）** 在 VS Code 选择“课设｜Issue 20 本地预测与线路风险”。[配套索引、接入说明及对账命令](docs/issue20.md) 面向 #11 本地导出。未提供同版预测文件时保留历史查询，禁止以模拟数据补齐。
 
 **OpenAI 兼容规划器（#19）** 默认使用离线规则。VS Code 提供独立的模拟任务启动项，可在授权环境中选择兼容接口。配置、证据校验、数据边界与离线复测见 [规划器说明](docs/issue19.md)。
 
@@ -8,7 +16,7 @@
 
 **本地历史落雷（#17）** 在 VS Code 的“运行和调试”选择“课设｜Issue 17 本地历史落雷查询”，按 F5 打开 [联调页](http://127.0.0.1:8765/)。数据目录、双范围查询、DuckDB 独立复算及错误处理见 [本地历史查询说明](docs/issue17.md)。
 
-第一阶段使用共享模拟帧和 LangGraph 规则规划器。启动、验收命令和 API 示例见 [智能体与 SSE 回放说明](docs/issue4.md)。本地运行无需模型密钥，暂未接入真实预测。
+第一阶段使用共享模拟帧和 LangGraph 规则规划器。启动、验收命令和 API 示例见 [智能体与 SSE 回放说明](docs/issue4.md)。本地规则运行无需外部模型密钥。#20 通过独立的本地模式读取 #33 冻结预测，配套的 `/api/forecast/verification` 提供事后同窗对照。
 
 在已配置的项目根目录执行 `python -m scripts.verify_issue4` 可重新生成本机验收结果。使用 `python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765` 启动后访问 [本地联调页](http://127.0.0.1:8765/)。
 

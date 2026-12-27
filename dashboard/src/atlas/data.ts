@@ -9,6 +9,7 @@ export const format=(n:number)=>n.toLocaleString('en-US')
 export const pct=(n:number)=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'—'
 export const signed=(n:number)=>(n>0?'+':'')+n.toFixed(1)
 export const N=65*71
+const dayCache=new Map<number,Day>()
 function random(seed:number){
  let value=seed>>>0
  return ()=>{value=(value+0x6D2B79F5)|0;let t=value;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
@@ -22,16 +23,12 @@ export function demoCatalog():Catalog{
   })
   return {id:'模拟线路-'+String.fromCharCode(65+line),kv:10,faults:line%4,towers}
  })
- const totals=Array.from({length:30*96},(_,slot)=>{
-  const day=Math.floor(slot/96)+1,index=slot%96,hour=index/4,r=random(day*7919+index*104729)
-  const center=4+(day*7%17),amp=day%5===0?15:day%3===0?8:4
-  const pulse=Math.exp(-(((hour-center)/2.2)**2))*amp
-  return Math.max(0,Math.round(.5+r()*1.8+pulse*(.25+r()*.45)))
- })
+ const totals=Array.from({length:30*96},(_,slot)=>demoDay(Math.floor(slot/96)+1).frames[slot%96].length)
  return {lines,totals,version:'synthetic-demo-v1',evaluation:[]}
 }
 export function demoDay(day:number):Day{
  if(!Number.isInteger(day)||day<1||day>30)throw Error('演示日期超出范围')
+ const cached=dayCache.get(day);if(cached)return cached
  const rng=random(day*104729+202606),frames:Strike[][]=[],outside:number[]=[]
  const center=4+(day*7%17),amp=day%5===0?15:day%3===0?8:4
  for(let index=0;index<96;index++){
@@ -48,7 +45,7 @@ export function demoDay(day:number):Day{
   }
   frames.push(frame);outside.push(Math.floor(rng()*3))
  }
- return {frames,outside}
+ const result={frames,outside};dayCache.set(day,result);return result
 }
 export function load<T>(key:string):Promise<T>{
  if(key==='index')return Promise.resolve(demoCatalog() as T)
@@ -62,7 +59,6 @@ export function replayFrameForChat(isLive:boolean,playing:boolean,hasFrame:boole
 }
 export async function loadRange(d:number,version:string,extended:boolean){
  const days=extended?[d-1,d,d+1].filter(n=>n>0&&n<31):[d]
- for(const key of pending.keys())if(key.startsWith('day')&&!resolve.has(key)&&!days.includes(+key.slice(3)))pending.delete(key)
  const result=await Promise.all(days.map(n=>load<Day>('day'+n)))
  const today=result[days.indexOf(d)]
  return {today,previous:days[0]<d?result[0].frames.slice(-4):[],next:days.at(-1)!>d?result.at(-1)!.frames:[],version}

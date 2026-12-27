@@ -1,7 +1,5 @@
 """Seven typed, deterministic M6 tools. Only execute_tool is exposed to the graph."""
 
-import csv
-from collections import Counter
 from datetime import timedelta
 from functools import wraps
 from inspect import signature
@@ -13,20 +11,20 @@ from agent import local_forecasts, summaries
 from agent.data_provider import (
     MAX_CELL_ID,
     SAMPLE,
-    STEP,
     TOWERS,
     DataError,
     ToolInputError,
     align,
-    data_dir,
     data_source,
     index_at,
     observations,
     parse_time,
     provider,
 )
-from agent.evidence import valid_result
+from agent.evidence import PREDICTIONS, valid_result
 from agent.forecast import HEAD_COUNTS, Selection, validity
+from agent.lightning import aggregate
+from agent.measures import MEASURES, REPORT_PRIORITIES, library, select_measures
 
 Top = Annotated[int, Field(ge=1, le=20)]
 Text = Annotated[str, Field(min_length=1, max_length=100)]
@@ -35,7 +33,6 @@ Level = Literal["红", "橙", "黄", "蓝"]
 CORE_TOOLS = {}
 TOOL_SCHEMAS = {}
 TOOL_INPUTS = {}
-MEASURES = ["measures_library.csv", "regulations_index.csv"]
 
 
 def register(outputs):
@@ -86,10 +83,10 @@ def register(outputs):
                 raise ToolInputError(reasons.get(field, "工具参数缺失或不符合接口规范。")) from None
             except TypeError:
                 raise ToolInputError("工具参数不符合接口规范。") from None
-            if (
-                name in {"query_grid_probability", "assess_line_risk", "rank_risk_lines"}
-                and data_source() == "local"
-            ):
+            local_prediction = name in PREDICTIONS and data_source() == "local"
+            if local_prediction:
+                local_forecasts.require_available()
+            if local_prediction and name != "build_report":
                 data, summary, sources = local_forecasts.result(name, query)
             else:
                 data, summary, sources = func(**query)
@@ -136,7 +133,12 @@ FIXTURE = "synthetic:forecast-v1"
 
 
 def prediction(time, forecast):
-    # Always check the configured provider first. Local mode cannot use fixtures.
+    # Local mode reads the verified export. Mock mode keeps the legacy fixture.
+    if data_source() == "local":
+        if forecast is None:
+            raise ToolInputError("请明确预测产品和预测头，例如双头第 2 头。")
+        meta, probs, _, _, sources, _ = local_forecasts.lookup(time, forecast)
+        return meta, probs, sources[0]
     src = provider()
     dt = parse_time(time)
     frame = index_at(dt)
@@ -173,68 +175,8 @@ def query_lightning(
     start_time: Text, end_time: Text | None = None, line_id: Text | None = None, top_n: Top = 5
 ):
     """查询左闭右开事件窗口，默认一小时，可按线路走廊去重筛选。"""
-    src = observations()
-    start = parse_time(start_time)
-    if not src.start <= start < src.end:
-        raise ToolInputError("开始时间越界，请核对可用历史时段。")
-    end = parse_time(end_time) if end_time is not None else start + timedelta(hours=1)
-    if end <= start or end - start > timedelta(hours=24):
-        raise ToolInputError("结束时间必须晚于开始时间，单次查询跨度不能超过 24 小时。")
-    if end > src.end:
-        raise ToolInputError("结束时间越界，请核对可用历史时段。")
-
-    cells = set(src.line(line_id)["cells"]) if line_id else None
-    first = align(start)
-    counts = Counter()
-    frames = []
-    cur = first
-    while cur < end:
-        frames.append(
-            dict(
-                frame_time=cur.isoformat(),
-                count=0,
-                max_abs_ka=None,
-                positive=None if src.is_mock else 0,
-                negative=None if src.is_mock else 0,
-            )
-        )
-        cur += STEP
-    for event in src.events(start, end):
-        cell = event["cell_id"]
-        if cells is not None and cell not in cells:
-            continue
-        counts[cell] += 1
-        frame = frames[(event["event_time"] - first) // STEP]
-        frame["count"] += 1
-        if not src.is_mock:
-            current = event["current_ka"]
-            frame["max_abs_ka"] = max(frame["max_abs_ka"] or 0, abs(current))
-            frame["positive"] += int(current > 0)
-            frame["negative"] += int(current < 0)
-
-    peak = max((f["max_abs_ka"] for f in frames if f["max_abs_ka"] is not None), default=None)
-    positive = None if src.is_mock else sum(f["positive"] for f in frames)
-    negative = None if src.is_mock else sum(f["negative"] for f in frames)
-    best = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top_n]
-    data = dict(
-        requested_time=start_time,
-        frame_time=first.isoformat(),
-        product=src.product,
-        is_mock=src.is_mock,
-        data_version=src.version,
-        line_id=line_id,
-        start_time=start.isoformat(),
-        end_time=end.isoformat(),
-        total_strokes=counts.total(),
-        active_cells=len(counts),
-        max_current_ka=peak,
-        current_unit="kA",
-        positive=positive,
-        negative=negative,
-        frames=frames,
-        hotspots=[dict(cell_id=k, count=v) for k, v in best],
-    )
-    return data, summaries.lightning(data), list(src.sources if line_id else src.sources[:1])
+    data, sources = aggregate(start_time, end_time, line_id, top_n)
+    return data, summaries.lightning(data), sources
 
 
 @register(
@@ -342,34 +284,6 @@ def rank_risk_lines(time: Text, top_n: Top = 5, forecast: Selection | None = Non
     return data, summaries.ranking(data), [source, TOWERS]
 
 
-def library():
-    location = data_dir()
-    tables = []
-    for filename, keys in zip(
-        MEASURES,
-        [
-            {
-                "measure_id",
-                "category",
-                "citation",
-                "priority",
-                "applicable_voltage",
-                "measure_text",
-            },
-            {"reg_id", "code", "title"},
-        ],
-    ):
-        try:
-            with (location / filename).open(encoding="utf-8-sig", newline="") as handle:
-                rows = list(csv.DictReader(handle))
-            if not rows or not all(all(row.get(k) for k in keys) for row in rows):
-                raise ValueError()
-            tables.append(rows)
-        except (OSError, ValueError, csv.Error):
-            raise DataError(f"措施库数据不可用，请检查 {filename}。") from None
-    return tables
-
-
 @register({"items": "array"})
 def search_measures(
     query: Text | None = None,
@@ -380,39 +294,7 @@ def search_measures(
     """从本地措施库检索 10 kV 通用建议，保留原文出处，仅关联可核对的规程。"""
     if line_id:
         observations().line(line_id)
-    measures, regs = library()
-    selected = []
-    for row in measures:
-        if "10kV" not in row["applicable_voltage"].split("/"):
-            continue
-        if query and not any(
-            query.casefold() in row[key].casefold()
-            for key in ("measure_id", "category", "measure_text", "citation")
-        ):
-            continue
-        cite = row["citation"]
-        if not row["priority"].isdigit():
-            raise DataError("措施库优先级无效。")
-        priority = int(row["priority"])
-        if risk_level and priority > {"红": 1, "橙": 2, "黄": 3, "蓝": 3}[risk_level]:
-            continue
-        refs = [r["reg_id"] for r in regs if r["code"] in cite or r["title"] in cite]
-        selected.append(
-            dict(
-                measure_id=row["measure_id"],
-                measure_text=row["measure_text"],
-                citation=cite,
-                priority=priority,
-                reg_ids=refs,
-            )
-        )
-    items = sorted(selected, key=lambda x: (x["priority"], x["measure_id"]))[:top_k]
-    summary = "\n".join(f"{r['measure_id']} {r['measure_text']}〔{r['citation']}〕" for r in items)
-    return (
-        {"items": items},
-        summary or "未检索到匹配措施。",
-        MEASURES,
-    )
+    return select_measures(query, risk_level, top_k)
 
 
 @register(
@@ -441,16 +323,22 @@ def get_data_capabilities():
         "真实在线监测",
     ]
     ranges, errors = ([], []) if src.is_mock else local_forecasts.coverage()
-    products = sorted({r["product"] for r in ranges})
+    products = [] if errors else sorted({r["product"] for r in ranges})
     if src.is_mock:
         tools.extend(
             ["query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"]
         )
-    elif ranges:
+    elif ranges and not errors:
         unsupported.remove("真实预测头或累计预报时段")
-        unsupported.append("预警报告")
-        supported.extend(["本地格点预测", "线路风险", "线路排行"])
-        tools.extend(["query_grid_probability", "assess_line_risk", "rank_risk_lines"])
+        supported.extend(["本地格点预测", "线路风险", "线路排行", "本地预警报告"])
+        tools.extend(
+            [
+                "query_grid_probability",
+                "assess_line_risk",
+                "rank_risk_lines",
+                "build_report",
+            ]
+        )
     else:
         unsupported.extend(["格点预测", "线路风险", "线路排行", "预警报告"])
     if available:
@@ -465,7 +353,7 @@ def get_data_capabilities():
             for product in products
         },
         synthetic_heads=HEAD_COUNTS.copy() if src.is_mock else {},
-        schema_version=src.version if src.is_mock else ("1.0.0" if ranges else None),
+        schema_version=src.version if src.is_mock else ("1.0.0" if products else None),
         data_version=src.version,
         available_tools=tools,
         is_mock=src.is_mock,
@@ -488,10 +376,11 @@ def get_data_capabilities():
 def build_report(
     time: Text, top_n: Top = 3, forecast: Selection | None = None, line_id: Text | None = None
 ):
-    """使用工具观测生成五段式模拟预警，缺失知识库时保留缺项。"""
+    """使用工具观测生成五段式预警，缺失知识库时保留缺项。"""
     meta, _, _ = prediction(time, forecast)
     dt = align(parse_time(time))
-    if dt - provider().start < timedelta(hours=1):
+    source = provider() if data_source() == "mock" else observations()
+    if dt - source.start < timedelta(hours=1):
         raise ToolInputError("起报前一小时数据不足，请选择 01:00 或之后的时刻。")
     grid = query_grid_probability(time, forecast=forecast)
     rank = rank_risk_lines(time, top_n, forecast=forecast)
@@ -499,12 +388,15 @@ def build_report(
     results = [grid, rank, strikes]
     if line_id:
         results.append(assess_line_risk(line_id, time, forecast=forecast))
-    for level, keyword in summaries.MEASURE_QUERIES:
-        result = execute_tool(
-            "search_measures", {"risk_level": level, "query": keyword, "top_k": 1}
-        )
+    for level in REPORT_PRIORITIES:
+        result = execute_tool("search_measures", {"risk_level": level, "top_k": 1})
         if not result["ok"]:
-            break
+            # Only a genuinely unavailable library allows a report without measures.
+            try:
+                library()
+            except DataError:
+                break
+            raise DataError("措施证据校验失败，已停止生成报告。")
         results.append(result)
     evidence = [{"id": f"E{i}", **result} for i, result in enumerate(results, 1)]
     sources = sorted({src for ev in evidence for src in ev["sources"]})

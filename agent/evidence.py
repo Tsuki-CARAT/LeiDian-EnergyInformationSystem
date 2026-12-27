@@ -1,14 +1,17 @@
 """Check tool observations before exposing them to the graph, chat or report consumers."""
 
+import json
 import re
 from datetime import timedelta
 
 from jsonschema import Draft202012Validator
 
 from agent import local_forecasts
-from agent.data_provider import align, data_source, parse_time
+from agent.data_provider import DataError, align, data_source, parse_time
 from agent.forecast import validity
-from agent.summaries import MEASURE_QUERIES, RENDERERS, caveats, report_markdown, verdict
+from agent.lightning import aggregate
+from agent.measures import REPORT_PRIORITIES, library, select_measures
+from agent.summaries import RENDERERS, caveats, report_markdown, verdict
 
 PREDICTIONS = {"query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"}
 FIELD_KEYS = (
@@ -44,18 +47,6 @@ def matches_request(name, args, data):
     if name in {"assess_line_risk", "query_lightning", "query_grid_probability", "build_report"}:
         if data.get("line_id") != args.get("line_id"):
             return False
-    if name == "query_lightning":
-        start = parse_time(args["start_time"])
-        end = (
-            parse_time(args["end_time"])
-            if args.get("end_time") is not None
-            else start + timedelta(hours=1)
-        )
-        return (
-            data["start_time"] == start.isoformat()
-            and data["end_time"] == end.isoformat()
-            and data.get("frame_time") == align(start).isoformat()
-        )
     if name == "get_data_capabilities":
         heads = data.get("synthetic_heads", {})
         return (
@@ -116,11 +107,16 @@ def valid_report(args, result, schemas):
             start_time=(frame - timedelta(hours=1)).isoformat(),
             end_time=frame.isoformat(),
             line_id=None,
+            top_n=5,
         ),
     }
     if args.get("line_id"):
         required["assess_line_risk"] = dict(forecast, line_id=args["line_id"])
-    measures = iter(MEASURE_QUERIES)
+    try:
+        library()
+        measures = iter(REPORT_PRIORITIES)
+    except DataError:
+        measures = iter(())
     ids = set()
     sources = set()
     body, _, mapping = markdown.partition("## 五、说明")
@@ -135,8 +131,7 @@ def valid_report(args, result, schemas):
             selection = next(measures, None)
             if selection is None:
                 return False
-            level, keyword = selection
-            expected = dict(risk_level=level, query=keyword, top_k=1, line_id=None)
+            expected = dict(risk_level=selection, query=None, top_k=1, line_id=None)
         elif name in required:
             expected = required.pop(name)
         else:
@@ -162,6 +157,7 @@ def valid_report(args, result, schemas):
             return False
     return (
         not required
+        and next(measures, None) is None
         and sources == set(result["sources"])
         and markdown == report_markdown(report, report["evidence"])
         and ids == set(re.findall(r"\[(E\d+)\]", body))
@@ -170,22 +166,29 @@ def valid_report(args, result, schemas):
 
 
 def valid_measures(result):
-    items = result["data"]["items"]
-    if not items:
-        return result["summary"] == "未检索到匹配措施。"
-    lines = []
-    for row in items:
-        if not isinstance(row, dict) or not all(
-            isinstance(row.get(k), str) and row[k].strip()
-            for k in ("measure_id", "measure_text", "citation")
-        ):
-            return False
-        lines.append(f"{row['measure_id']} {row['measure_text']}〔{row['citation']}〕")
-    return result["summary"] == "\n".join(lines)
+    query = result["query"]
+    data, summary, sources = select_measures(query["query"], query["risk_level"], query["top_k"])
+    return (
+        all(type(row.get("priority")) is int for row in result["data"]["items"])
+        and result["data"] == data
+        and result["summary"] == summary
+        and result["sources"] == sources
+    )
 
 
-def matches_export(name, args, result):
-    if name not in PREDICTIONS or data_source() != "local":
+def matches_source(name, args, result):
+    if name == "query_lightning":
+        # Re-read by the caller's scope, never by fields echoed in the evidence.
+        data, sources = aggregate(**args)
+        # Python equality treats True as 1, even inside nested frame/hotspot rows.
+        return result["sources"] == sources and json.dumps(
+            result["data"], sort_keys=True, allow_nan=False
+        ) == json.dumps(data, sort_keys=True, allow_nan=False)
+
+    # A report is a verified composition of local tool evidence. Its own
+    # envelope is checked by valid_report below, so it has no separate export
+    # lookup to compare against.
+    if name == "build_report" or name not in PREDICTIONS or data_source() != "local":
         return True
     data, summary, sources = local_forecasts.result(name, args)
     return result["data"] == data and result["summary"] == summary and result["sources"] == sources
@@ -206,7 +209,7 @@ def valid_result(name, args, result, schemas):
         and all(k in result["query"] and result["query"][k] == v for k, v in args.items())
         and Draft202012Validator(schemas[name]["output"]).is_valid(result.get("data"))
         and matches_request(name, args, result["data"])
-        and matches_export(name, args, result)
+        and matches_source(name, args, result)
         and result.get("caveats") == caveats(name, result["data"])
         and (name not in RENDERERS or RENDERERS[name](result["data"]) == result["summary"])
         and (name != "search_measures" or valid_measures(result))

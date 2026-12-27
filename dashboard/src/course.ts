@@ -11,11 +11,21 @@ export const clock=(i:number)=>pad(Math.floor(i/4))+':'+pad(i%4*15)
 export const beijing=(iso:string)=>new Date(Date.parse(iso)+8*3600000).toISOString().slice(0,19).replace('T',' ')
 const valid=(v:number)=>Number.isFinite(v)&&v>=0&&v<=1
 const level:Record<string,string>={high:'红',medium:'黄',low:'蓝',unknown:'未知'}
+// The demo and validator use the contract, never metadata from the sample file.
+const schemaVersion='1.0.0'
+const gridSpec={
+ rows:65,cols:71,resolution_km:2,
+ cell_id_formula:'row * 71 + col',coordinate_origin:'bottom_left_zero_based'
+} as const
 export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
  const grid=raw?.grid
- if(raw?.schema_version!=='1.0.0'||grid?.rows!==65||grid.cols!==71||grid.resolution_km!==2||
-   grid.cell_id_formula!=='row * 71 + col'||grid.coordinate_origin!=='bottom_left_zero_based'||
-   !Object.hasOwn(products,raw.product)||typeof raw.is_mock!=='boolean')throw Error('帧版本、来源、产品线或网格方向无效')
+ if(raw?.schema_version!==schemaVersion)throw Error('schema_version 缺失或无效，帧版本须为 '+schemaVersion)
+ if(!grid||typeof grid!=='object'||Array.isArray(grid))throw Error('grid 缺失或无效，无法读取网格配置')
+ for(const key of Object.keys(gridSpec) as (keyof typeof gridSpec)[]){
+  if(grid[key]!==gridSpec[key])throw Error('grid.'+key+' 缺失或无效，应为 '+gridSpec[key])
+ }
+ if(!Object.hasOwn(products,raw.product))throw Error('product 产品线缺失或无效')
+ if(typeof raw.is_mock!=='boolean')throw Error('is_mock 数据来源标识缺失或无效')
  if(!Number.isFinite(Date.parse(raw.frame_time))||! /T\d\d:(00|15|30|45):00(?:\.0+)?(?:Z|[+-]\d\d:\d\d)$/.test(raw.frame_time))throw Error('帧时间须按 15 分钟对齐')
  if(!Array.isArray(raw.probability_grid)||raw.probability_grid.length!==65||!raw.probability_grid.every(r=>Array.isArray(r)&&r.length===71&&r.every(valid)))throw Error('probability_grid 缺失或无效，概率场须为 65×71，概率在 0 到 1 之间')
  if(!Array.isArray(raw.lightning_points)||raw.lightning_points.some(p=>!p))throw Error('lightning_points 落雷点字段缺失或无效')
@@ -56,7 +66,8 @@ export function demo(product:Product,i:number,head:number){
    const row=11+(j*17+i*3)%43,col=12+(j*j*3+7*i)%45
    return {row,col,cell_id:row*71+col,event_time:start+':'+pad(j)+'+08:00'}
  })
- return adapt({...sample,product,frame_time:start+':00+08:00',probability_grid,line_risks,lightning_points,is_mock:true},paths)
+ return adapt({schema_version:schemaVersion,grid:gridSpec,model_version:null,
+  product,frame_time:start+':00+08:00',probability_grid,line_risks,lightning_points,is_mock:true},paths)
 }
 export function exportText(name:string,body:string){
   const link=document.createElement('a')

@@ -23,10 +23,11 @@ const incoming=ref<Frame|null>(null)
 const connected=ref(false)
 const replayLabel=ref('未开始回放')
 const currentFrame=computed(()=>connected.value?incoming.value?.time??null:null)
-const sampleResult=computed(()=>{
- try{return {frame:shared()}}
- catch(e){return {error:e instanceof Error?e.message:'团队样例不可用'}}
-})
+function readFrame(load:()=>Frame):{frame?:Frame;error?:string}{
+ try{return {frame:load()}}
+ catch(e){return {error:e instanceof Error?e.message:'无法解析当前帧'}}
+}
+const sampleResult=computed(()=>readFrame(shared))
 const stamp=computed(()=>{
  const time=currentFrame.value??sampleResult.value.frame?.time
  return time?beijing(time).slice(0,16):''
@@ -61,7 +62,7 @@ function startReplay(){
 }
 const result=computed<{frame?:Frame;error?:string}>(()=>
  example.value ? (incoming.value?{frame:incoming.value}:sampleResult.value)
- : {frame:demo(product.value,index.value,head.value)})
+ : readFrame(()=>demo(product.value,index.value,head.value)))
 const frame=computed(()=>result.value.frame)
 const selected=computed(()=>frame.value?.lines.find(l=>l.line_id===line.value)??frame.value?.lines[0])
 const stats=computed(()=>{
@@ -157,8 +158,8 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
  </footer>
 </section>
 <div v-else v-show="!ask" role="alert" class="sample-error">
- <h2>团队样例暂时无法显示</h2><p>{{result.error}}</p>
- <button class="primary" @click="source(false)">返回动态演示</button>
+ <h2>{{example?'团队样例':'动态演示'}}暂时无法显示</h2><p>{{result.error}}</p>
+ <button class="primary" @click="source(!example)">{{example?'返回动态演示':'查看团队样例'}}</button>
 </div>
 <div class="foot">某地区电网 10 kV 线路脱敏样本（2026）　·　仅供教学联调，不能定位单塔</div>
 </main>

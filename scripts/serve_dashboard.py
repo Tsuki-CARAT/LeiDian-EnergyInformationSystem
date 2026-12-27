@@ -17,7 +17,9 @@ def main():
     args = parser.parse_args()
     os.environ["LIGHTNING_DATA_SOURCE"] = "local"
     os.environ.setdefault("LIGHTNING_DATA_DIR", "02_原始数据")
-    os.environ.setdefault("LIGHTNING_FORECAST_DIR", "results/forecast_history/2026-06-23")
+    monthly = ROOT / "results/forecast_history/june-2026"
+    default = monthly if (monthly / "month.json").is_file() else monthly.parent / "2026-06-23"
+    os.environ.setdefault("LIGHTNING_FORECAST_DIR", str(default))
     os.environ["LIGHTNING_DASHBOARD"] = "1"
     from realtime.replay_gateway import app
 

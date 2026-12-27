@@ -6,6 +6,7 @@ from bisect import bisect_right
 from collections import Counter
 
 from agent import local_forecasts as forecasts
+from agent import monthly
 from agent.data_provider import DAY, STEP, DataError, observations
 from agent.local_observations import POINTS
 
@@ -75,7 +76,58 @@ def compare_events(points, start, end):
     return counts, peaks
 
 
+def verify_hindcast(directory, time, forecast, expected_digest):
+    """Use the completed target window only. Never substitute a partial July window."""
+    meta, probs, _, side, sources, frame = monthly.lookup(directory, time, forecast)
+    if expected_digest is not None and expected_digest != meta["sidecar_sha256"]:
+        raise DataError("预测已更新，请重新加载当前帧再进行同窗对照。")
+    start, end = (forecasts.timestamp(meta[k]) for k in ("valid_start", "valid_end"))
+    src = observations()
+    if not src.start <= start < end <= src.end:
+        raise DataError("有效窗超出 6 月实况范围，完整同窗校验不可用。")
+    points = []
+    counts, peaks = [0] * 4615, [0.0] * 4615
+    for e in src.events(start, end):
+        cell, ka = e["cell_id"], e["current_ka"]
+        counts[cell] += 1
+        peaks[cell] = max(peaks[cell], forecasts.float32(abs(ka)))
+        points.append(
+            dict(
+                event_time=e["event_time"].isoformat(),
+                cell_id=cell,
+                row=e["row"],
+                col=e["col"],
+                current_ka=ka,
+            )
+        )
+    fields = dict(
+        probability=frame["probability_grid"],
+        conditional_count=side.conditional_count,
+        conditional_peak_ka=side.conditional_peak_ka,
+    )
+    grades = {
+        k: [[bisect_right(BINS[k], v) + 1 for v in row] for row in grid]
+        for k, grid in fields.items()
+    }
+    return dict(
+        ok=True,
+        source_kind="post_event_verification",
+        meta=meta,
+        sources=[*sources, POINTS],
+        units={"actual_count": "次", "actual_peak_ka": "kA"},
+        lightning_points=points,
+        grade_lower_bounds=BINS,
+        grades=grades,
+        actual_count=matrix(counts),
+        actual_peak_ka=matrix(peaks),
+        metrics=metrics(probs, counts, meta["threshold"]),
+    )
+
+
 def verify_window(time, forecast, expected_digest=None):
+    directory = forecasts.root()
+    if monthly.enabled(directory):
+        return verify_hindcast(directory, time, forecast, expected_digest)
     directory, entry = forecasts.locate(time, forecast)
     if entry.identity.stage != "frozen":
         raise DataError("同窗校验需要 #11 冻结导出，当前不可用。")

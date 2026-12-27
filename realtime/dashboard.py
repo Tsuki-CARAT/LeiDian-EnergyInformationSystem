@@ -8,6 +8,7 @@ from fastapi import APIRouter, Response
 
 from agent import local_forecasts as forecasts
 from agent import local_observations as local
+from agent import monthly
 from agent.data_provider import (
     LOCAL,
     ROOT,
@@ -57,6 +58,8 @@ def forecast_ranges():
     directory = forecasts.root()
     if directory is None:
         return []
+    if monthly.enabled(directory):
+        return list(monthly.ranges(directory))
     ranges = []
     for (dt, product, head), item in sorted(
         forecasts.catalog(directory).items(), key=lambda pair: (pair[0][1:], pair[0][0])
@@ -108,6 +111,7 @@ def catalog(response: Response):
             evaluation=evaluation(),
             time=dict(start=source.start.isoformat(), end_exclusive=source.end.isoformat()),
             forecast_ranges=ranges,
+            frame_counts=monthly.frame_counts(source) if monthly.enabled(forecasts.root()) else None,
             forecast_error=problem,
         ),
     )

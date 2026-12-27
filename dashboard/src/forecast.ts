@@ -62,6 +62,10 @@ export async function loadFrozenForecast(time:string,product:Product,head:number
   points:[],sourceMeta:meta,conditionalCount:payload.conditional_count,
   conditionalPeak:payload.conditional_peak_ka,gradeLowerBounds,verification:null,verificationError:''
  }
+ if(meta.verification_available===false){
+  frame.verificationError='有效窗超出 6 月实况范围，完整同窗校验不可用。'
+  return frame
+ }
  const vq=new URLSearchParams({...Object.fromEntries(q.entries()),sidecar_sha256:meta.sidecar_sha256})
  try{
   const check=await json('/api/forecast/verification?'+vq,signal) as unknown as Verification

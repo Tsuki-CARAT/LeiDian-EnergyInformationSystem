@@ -85,7 +85,7 @@ export function draw(c:CanvasRenderingContext2D,v:View,cam:Camera,grouped=true){
    const value=(a.val+b.val+d.val+e.val)/4
    if(value<.009)continue
    const shade=cam.flat?1:clamp(.97+(b.val-a.val)*1.45+(d.val-a.val)*1.22,.55,1.2)
-   const col=tint(v.metric===1?Math.sqrt(value):value,shade)
+   const col=tint(value,shade)
    stroke([a,b,e,d],col,1.15,col)
    if(!cam.flat){
     stroke([d,e],j%2?'#c5faff30':'#c5faff63',.72)

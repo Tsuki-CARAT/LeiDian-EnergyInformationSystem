@@ -5,6 +5,6 @@ import './styles/tokens.css'
 import './styles/course.css'
 import './atlas/atlas.css'
 
-// Keep the previous grid inspector available without making it the landing page.
-const classic=['#classic','#classic-ask'].includes(location.hash)
-createApp(classic?App:Atlas).mount('#app')
+// Keep the merged PR #16 dashboard as the stable default while Atlas is reviewed.
+// Open /#atlas to inspect the upgraded map workbench.
+createApp(location.hash==='#atlas'?Atlas:App).mount('#app')

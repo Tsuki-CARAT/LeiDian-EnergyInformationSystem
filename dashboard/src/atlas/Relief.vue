@@ -12,7 +12,7 @@ const km=computed(()=>sh.zoom<2?10:sh.zoom<5?5:sh.zoom<12?2:1)
 let cityBackup={...sh}
 const props=defineProps<{settings:{layers:boolean[],sigma:number,opacity:number,threshold:number};view:View;expanded:boolean;title:string;window:string}>()
 const emit=defineEmits<{select:[h:Hit];expand:[];clear:[]}>()
-const canvas=ref<HTMLCanvasElement>(),cam=reactive({...initial(),flat:scene.value==='2D'})
+const canvas=ref<HTMLCanvasElement>(),cam=reactive(initial())
 const hover=ref<Hit>(),panel=ref(false)
 let hits:Hit[]=[],raf=0
 function render(){
@@ -101,7 +101,7 @@ const ranges=computed(()=>[Math.max(...props.view.raw).toFixed(0)+' '+unit.value
  <div v-else class="cityHeader">
   <div><b>上海市</b><select aria-label="定位上海区域" :value="sh.district" @change="locate(($event.target as HTMLSelectElement).value)"><option value="">全市</option><option v-for="d in city?.districts" :key="d.name">{{d.name}}</option></select>
   <button class="overlayToggle" :class="{on:sh.overlay}" @click="toggleOverlay">{{sh.overlay?'查看纯底图':'叠加课程数据'}}</button></div>
-  <small>{{sh.overlay?'脱敏格网示意 · 非上海实测':'上海市道路与水系底图'}}</small>
+  <small>{{sh.overlay?'课程数据示意 · 非上海实测':'上海市道路与水系底图'}}</small>
  </div>
  <div class="mapTools">
   <div class="seg"><button v-for="t in [CITY_SCENE,'2D','3D']" :class="{on:scene===t}" :disabled="t===CITY_SCENE&&cityError" @click="change(t)">{{t}}</button></div>
@@ -112,7 +112,7 @@ const ranges=computed(()=>[Math.max(...props.view.raw).toFixed(0)+' '+unit.value
  <div class="zoomTools"><button @click="zoom(1.18)" title="放大"><I name="plus"/></button><button @click="zoom(.85)" title="缩小"><I name="minus"/></button><button @click="reset()" title="复位视角"><I name="reset"/></button></div>
  <div class="mapLegend" v-if="!cityMode||sh.overlay">
   <div class="keyPair" v-if="view.layers[4]"><span class="plusDot">正闪</span><span class="minusDot">负闪</span><span v-if="cityMode||grouped">⚡ 次数 · 颜色取最强闪</span></div>
-  <div v-if="view.layers[0]" class="heatKey"><span>低</span><i :style="{background:'linear-gradient(90deg,'+colors.map((c,i)=>view.metric===1&&!cityMode?c+' '+(i/8)**2*100+'%':c).join(',')+')'}"/><span>{{view.metric===1?'100%':'高'}}</span></div>
+  <div v-if="view.layers[0]" class="heatKey"><span>低</span><i :style="{background:'linear-gradient(90deg,'+colors.join(',')+')'}"/><span>{{view.metric===1?'100%':'高'}}</span></div>
  </div>
  <div v-if="cityMode" class="cityCredit"><span class="cityScale"><i :style="{width:km*100*cityScale(sh.zoom).x+'px'}"/>{{km}} km</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
  <div v-else class="guide">{{cam.flat?'拖动平移':'拖动旋转 · Shift 平移'}}　滚轮缩放　{{Math.round(cam.zoom*100)}}%</div>

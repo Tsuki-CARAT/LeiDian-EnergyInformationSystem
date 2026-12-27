@@ -161,19 +161,3 @@ nav button{padding-inline:22px}
 .monitor .settings .event-legend .positive{background:#ff5b67}
 .monitor .settings .event-legend .negative{background:#45c8ff}
 .monitor .settings .event-legend .zero{background:#ffd36a}
-
-.monitor .list .bars{grid-template-columns:46px 1fr 48px;line-height:23px;font-size:15px;white-space:nowrap}
-.monitor .list .risk{grid-template-columns:72px 14px 1fr 56px 56px;height:32px;min-height:32px;font-size:15px}
-.monitor .list .risk small{font-size:14px;text-align:right}
-.monitor .list .hint{margin-top:auto;padding:12px}
-.monitor .list .hint p,.monitor .settings .hint p{font-size:14px;line-height:1.4}
-.monitor .settings .hint h3,.monitor .list .hint h3{font-size:16px}
-.monitor .settings .toggles{grid-template-columns:repeat(2,1fr);font-size:15px;gap:6px}
-.monitor .settings .hint{margin-top:auto;padding:10px}
-.monitor .settings .metrics{font-size:15px;gap:6px;margin:9px 0}
-.monitor .settings .switch button,.monitor .settings .slider,.monitor .settings .symbol-key{font-size:14px}
-.monitor .settings .slider{height:28px}
-.monitor .settings{overflow-y:auto;scrollbar-width:thin}
-.timeline input{margin:6px 0}
-#atlas .transport .primary,#atlas .transport .minor{padding:10px 16px}
-.map .key i{background:linear-gradient(#112e62 0%,#155cba 2.78%,#08b8e3 11.11%,#32e2be 25%,#f2e769 44.44%,#ff8438 69.44%,#ff3555 100%)}

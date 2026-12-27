@@ -5,7 +5,7 @@ import type {Line} from './atlas/data'
 
 export type Catalog={
  version:string;lines:Line[];evaluation:string[][];forecast_ranges:ForecastRange[]
- forecast_error?:string;is_mock:false
+ forecast_error?:string;is_mock:false;frame_counts?:number[]
 }
 export async function loadCatalog():Promise<Catalog>{
  const {ok,data,error}=await json('/api/dashboard/catalog')

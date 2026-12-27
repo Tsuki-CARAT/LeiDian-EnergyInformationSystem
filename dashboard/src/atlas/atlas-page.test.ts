@@ -76,12 +76,12 @@ test('智能研判不继承待回放、正在回放、已停止或服务结束�
  }
 })
 
-test('默认历史页打开雷迹上海示意图，沿用已校验的历史观测',async()=>{
+test('默认历史页沿用 main 原版底图入口',async()=>{
  const {default:Atlas}=await import('./Atlas.vue')
  const app=mount(Atlas,{global:{stubs:{Relief:true,Trend:true,AskDesk:true}}})
  try{
   await vi.waitFor(()=>expect(app.find('relief-stub').exists()).toBe(true))
-  expect(app.get('relief-stub').attributes('scene')).toBe('上海')
+  expect(app.get('relief-stub').attributes('scene')).toBe((await import('./city')).CITY_SCENE)
   expect(app.get('.tabs .active').text()).toBe('历史回放')
   expect(app.get('.identity').text()).toContain('雷迹')
  }finally{app.unmount()}

@@ -321,6 +321,11 @@ def locate(time, forecast):
 
 
 def lookup(time, forecast):
+    from agent import monthly
+
+    directory = root()
+    if monthly.enabled(directory) and forecast:
+        return monthly.lookup(directory, time, forecast)
     directory, item = locate(time, forecast)
     meta, probs, rows, side, sources, frame = load_entry(directory, item)
     return dict(meta, requested_time=time), probs, rows, side, sources, frame
@@ -376,6 +381,11 @@ def require_available():
     directory = root()
     if directory is None:
         raise DataError("本地预测不可用，请配置 LIGHTNING_FORECAST_DIR 和同版风险表。")
+    from agent import monthly
+
+    if monthly.enabled(directory):
+        monthly.publication(directory)
+        return
     _check_publication(directory, _publication_signature(directory))
 
 
@@ -384,7 +394,11 @@ def coverage():
     directory = root()
     if directory is None:
         return [], []
+    from agent import monthly
+
     try:
+        if monthly.enabled(directory):
+            return list(monthly.ranges(directory)), []
         entries = catalog(directory)
     except (DataError, ToolInputError) as exc:
         return [], [str(exc)]

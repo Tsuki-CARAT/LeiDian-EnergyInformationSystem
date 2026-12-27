@@ -2,7 +2,7 @@
 
 ## 真实数据大屏
 
-在已配置好 Python 环境、原始 CSV 和冻结导出的 Windows 项目里，双击 [启动大屏](start-dashboard.cmd)。看到服务启动成功后访问 [雷迹地图](http://127.0.0.1:8876/) 或 [冻结预测](http://127.0.0.1:8876/?view=forecast#atlas)。[启动步骤、模型目录和验收口径](dashboard/README.md) 中列出了完整配置。下方 M5 / M6 独立联调页仅用于对应模块测试。
+在已配置好 Python 环境、原始 CSV 和冻结导出的 Windows 项目里，双击 [启动大屏](start-dashboard.cmd)。看到服务启动成功后访问 [雷迹地图](http://127.0.0.1:8876/#atlas) 或 [冻结预测](http://127.0.0.1:8876/?view=forecast#atlas)。[启动步骤、模型目录和验收口径](dashboard/README.md) 中列出了完整配置。下方 M5 / M6 独立联调页仅用于对应模块测试。
 
 ## 课程验收与复现
 

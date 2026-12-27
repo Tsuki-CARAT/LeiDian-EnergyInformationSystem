@@ -14,7 +14,7 @@ test('默认只接受本地目录，网关返回模拟能力时不显示统计�
  try{
   await vi.waitFor(()=>expect(app.get('[role=alert]').text()).toContain('本地数据'))
   expect(app.find('.stats').exists()).toBe(false)
-  expect(app.text()).not.toMatch(/动态演示|团队样例|MOCK/)
+  expect(app.text()).not.toMatch(/DEMO-|MOCK/)
  }finally{app.unmount();vi.unstubAllGlobals()}
 })
 test('冻结预测读取连续 +08:00 起报，切换后不保留旧帧且不回退 mock',async()=>{
@@ -30,9 +30,12 @@ test('冻结预测读取连续 +08:00 起报，切换后不保留旧帧且不回
  }))
  const app=mountPage()
  try{
-  await app.findAll('nav button')[0].trigger('click');await vi.waitFor(()=>expect(app.find('[aria-label="冻结起报时间"]').exists()).toBe(true))
+  await app.findAll('nav button')[2].trigger('click');await vi.waitFor(()=>expect(app.find('[aria-label="冻结起报时间"]').exists()).toBe(true))
   await vi.waitFor(()=>expect(app.get('.stats').text()).toContain('同窗实况落雷 0 次'))
   expect(app.findAll('[aria-label="冻结起报时间"] option')).toHaveLength(2)
+  const before=urls.filter(u=>u.includes('/api/forecast?')).length
+  await app.get('footer button').trigger('click')
+  await vi.waitFor(()=>expect(urls.filter(u=>u.includes('/api/forecast?')).length).toBeGreaterThan(before))
   expect(urls.some(url=>url.includes('time=2026-06-21T21%3A30%3A00%2B08%3A00'))).toBe(true)
   await app.get('[aria-label="冻结起报时间"]').setValue('1')
   await vi.waitFor(()=>expect(app.get('[role=alert]').text()).toContain('该时段预测不可用'))
@@ -52,12 +55,12 @@ test('冻结校验 503 时预测保留、实况 KPI 不冒充零，问答切回�
  }))
  const app=mountPage()
  try{
-  const nav=app.findAll('nav button');await nav[0].trigger('click')
+  const nav=app.findAll('nav button');await nav[2].trigger('click')
   await vi.waitFor(()=>expect(app.get('.monitor').text()).toContain('实况与校验指标不可用'))
   expect(app.get('.stats').text()).toContain('不可用');expect(app.get('.stats').text()).not.toContain('同窗实况落雷 0 次')
   await nav[3].trigger('click')
   expect(nav[3].attributes('aria-pressed')).toBe('true')
-  await nav[0].trigger('click')
+  await nav[2].trigger('click')
   expect(app.get('.stats').text()).toContain('不可用')
  }finally{app.unmount();vi.unstubAllGlobals()}
 })
@@ -77,7 +80,7 @@ test('切起报期间保留地图实例、线路与有效格点，并以最新�
  }))
  const app=mount(App,{global:{stubs:{CourseMap:mapStub,AskDesk:true}}})
  try{
-  await app.findAll('nav button')[0].trigger('click');await vi.waitFor(()=>expect(app.find('.map-state-test').exists()).toBe(true))
+  await app.findAll('nav button')[2].trigger('click');await app.findAll('nav button')[2].trigger('click');await vi.waitFor(()=>expect(app.find('.map-state-test').exists()).toBe(true))
   const frozenMounts=mounted,frozenUnmounts=unmounted
   await app.get('.map-state-test').trigger('click');await nextTick()
   expect(app.get('.cell-detail').text()).toContain('负闪 -12.0 kA');expect(app.get('.hint h3').text()).toContain('L2');expect(mounted).toBe(frozenMounts)

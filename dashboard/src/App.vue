@@ -98,7 +98,8 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
 <section v-if="frame" v-show="!ask" class="monitor">
  <div class="tools top">
   起报 · 北京时间 <strong>{{beijing(frame.time)}}</strong>
-  <select v-model="product" aria-label="产品线" :disabled="example" @change="head=0"><option v-for="(v,k) in products" :key="k" :value="k">{{v}}</option></select>
+  <select v-if="example" aria-label="产品线" disabled><option :value="frame.productKey">{{frame.product}}</option></select>
+  <select v-else v-model="product" aria-label="产品线" @change="head=0"><option v-for="(v,k) in products" :key="k" :value="k">{{v}}</option></select>
   <select v-if="!example" v-model="head" aria-label="时段"><option v-for="(v,i) in windows" :value="i" :key="v">{{v}}</option></select>
   <p v-else>共享帧未提供预测头</p>
   <p class="push">65 × 71　·　2 km 网格　·　每帧 15 分钟</p>
@@ -152,7 +153,7 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
     <button v-if="!connected" class="primary" @click="startReplay">▶ 开始回放</button>
     <button v-else class="primary" @click="closeReplay('回放已停止')">停止回放</button>
     <b role="status">{{replayLabel}}</b>
-    <span>Schema 1.0.0　·　{{incoming?'SSE 模拟帧':'共享样例'}}　·　模拟回放只改变事件时间</span>
+    <span>Schema 1.0.0　·　{{incoming?'SSE 模拟帧':'共享样例'}}　·　产品线随当前帧显示</span>
     <button class="minor push" @click="showAsk()">前往问答 →</button>
   </template>
  </footer>

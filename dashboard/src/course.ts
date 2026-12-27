@@ -17,15 +17,18 @@ const gridSpec={
  rows:65,cols:71,resolution_km:2,
  cell_id_formula:'row * 71 + col',coordinate_origin:'bottom_left_zero_based'
 } as const
-export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
+type FrameInput=Omit<typeof sample,'model_version'>&{model_version:string|null}
+export function adapt(raw:FrameInput,paths:Record<string,number[]>={}){
  const grid=raw?.grid
  if(raw?.schema_version!==schemaVersion)throw Error('schema_version 缺失或无效，帧版本须为 '+schemaVersion)
  if(!grid||typeof grid!=='object'||Array.isArray(grid))throw Error('grid 缺失或无效，无法读取网格配置')
  for(const key of Object.keys(gridSpec) as (keyof typeof gridSpec)[]){
   if(grid[key]!==gridSpec[key])throw Error('grid.'+key+' 缺失或无效，应为 '+gridSpec[key])
  }
- if(!Object.hasOwn(products,raw.product))throw Error('product 产品线缺失或无效')
+ if(typeof raw.product!=='string'||!Object.hasOwn(products,raw.product))throw Error('product 产品线缺失或无效')
  if(typeof raw.is_mock!=='boolean')throw Error('is_mock 数据来源标识缺失或无效')
+ if(!Object.hasOwn(raw,'model_version'))throw Error('model_version 必填字段缺失')
+ if(raw.model_version!==null&&typeof raw.model_version!=='string')throw Error('model_version 类型无效，须为字符串或 null')
  if(!Number.isFinite(Date.parse(raw.frame_time))||! /T\d\d:(00|15|30|45):00(?:\.0+)?(?:Z|[+-]\d\d:\d\d)$/.test(raw.frame_time))throw Error('帧时间须按 15 分钟对齐')
  if(!Array.isArray(raw.probability_grid)||raw.probability_grid.length!==65||!raw.probability_grid.every(r=>Array.isArray(r)&&r.length===71&&r.every(valid)))throw Error('probability_grid 缺失或无效，概率场须为 65×71，概率在 0 到 1 之间')
  if(!Array.isArray(raw.lightning_points)||raw.lightning_points.some(p=>!p))throw Error('lightning_points 落雷点字段缺失或无效')
@@ -38,7 +41,8 @@ export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
   if(typeof line_id!=='string'||!line_id||!valid(risk_probability)||!Object.hasOwn(level,risk_level))throw Error('line_risks 线路风险字段无效')
   return {line_id,risk_level:level[risk_level],risk_score:risk_probability,cells:paths[line_id]||[]}
  }).sort((a,b)=>b.risk_score-a.risk_score)
- return {time:raw.frame_time,product:products[raw.product as Product],probability:raw.probability_grid.flat(),lines,points,mock:raw.is_mock}
+ const productKey=raw.product as Product
+ return {time:raw.frame_time,productKey,product:products[productKey],probability:raw.probability_grid.flat(),lines,points,mock:raw.is_mock}
 }
 export const shared=()=>adapt(sample)
 export const countAt=(i:number)=>Math.round(15+10*Math.sin(i*.24)+4*Math.cos(i*.47))

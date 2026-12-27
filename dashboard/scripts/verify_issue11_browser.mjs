@@ -137,6 +137,13 @@ try{
  if(!unavailable.text.includes('实况与校验指标不可用')||!unavailable.stats.includes('不可用')||unavailable.stats.includes('同窗实况落雷 0 次')||!unavailableCell.includes('事件不可用')||unavailableCell.includes('无事件'))throw Error('503 must retain prediction, mark observations unavailable and hide event absence conclusions')
  await evaluate(`(()=>{document.querySelectorAll('.map-switch button').forEach(b=>{if(b.textContent.includes('平面核验'))b.click()})})()`);await pause(100)
  await evaluate(`(()=>{const canvas=document.querySelector('.map canvas'),r=canvas.getBoundingClientRect();canvas.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*420/840,clientY:r.top+r.height*399/790}))})()`);await pause(120)
+ const unavailableHover=await evaluate(`(async()=>{
+  const canvas=document.querySelector('.map canvas'),r=canvas.getBoundingClientRect()
+  canvas.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height*399/790}))
+  await new Promise(resolve=>requestAnimationFrame(resolve))
+  return document.querySelector('.map .hover')?.innerText||''
+ })()`)
+ if(!unavailableHover.includes('格点 2307')||!unavailableHover.includes('落雷不可用'))throw Error('missing verification hover: '+unavailableHover)
  const unavailableReselected=await evaluate(`(()=>document.querySelector('.cell-detail')?.innerText||'')()`)
  if(!unavailableReselected.includes('格点 2307')||!unavailableReselected.includes('事件不可用')||unavailableReselected.includes('无事件'))throw Error('cell selection after verification 503 used a false no-event conclusion '+unavailableReselected)
  interceptMode=null;await send('Fetch.disable');await evaluate(`(()=>{const t=document.querySelector('[aria-label="冻结起报时间"]');t.dispatchEvent(new Event('change',{bubbles:true}))})()`);await pause(900)

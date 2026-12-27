@@ -360,7 +360,8 @@ function inspect(e:MouseEvent,click=false){
  if(id===null){hover.value='';return}
  const line=f.lines.find(l=>l.cells.includes(id))
  const pts=f.points.filter(pt=>pt[0]===id)
- hover.value='格点 '+id+'　'+('概率 '+pct(f.probability[id])+'　落雷 '+pts.length+' 次')+'　'+(line?.line_id||'')
+ const observed=!f.mock&&!f.verification?'落雷不可用':'落雷 '+pts.length+' 次'
+ hover.value='格点 '+id+'　概率 '+pct(f.probability[id])+'　'+observed+'　'+(line?.line_id||'')
  if(hit)hover.value='分区 '+hit.area.count+' 次 · '+hit.area.active+' 格 · 最多 '+hit.area.peakCount+' 次'
  if(click)emit('select',id,line?.line_id||'',strike?.point||pts[0]||null)
 }

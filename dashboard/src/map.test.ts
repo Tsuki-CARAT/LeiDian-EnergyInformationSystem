@@ -95,3 +95,29 @@ test.each(['3D地形','平面核验'])('%s 正闪、负闪、零电流和同格�
  expect(Math.max(...eventCircles.map(e=>e.radius))).toBeGreaterThan(Math.min(...eventCircles.map(e=>e.radius)))
  app.unmount()
 })
+
+test('悬停格点区分缺少实况、有效零值和恢复后的落雷次数',async()=>{
+ const frame:Frame={...shared(),mock:false,verification:null,points:[]}
+ const {app,canvas}=setup(frame)
+ try{
+  await app.findAll('button').find(b=>b.text()==='平面核验')!.trigger('click')
+  const hover=async()=>{
+   await canvas.trigger('pointermove',{clientX:420,clientY:399})
+   return app.get('.hover').text()
+  }
+  expect(await hover()).toContain('落雷不可用')
+  const zeros=()=>Array.from({length:65},()=>Array(71).fill(0))
+  const verification={actual_count:zeros(),actual_peak_ka:zeros(),grades:{},
+   metrics:{tp:0,fp:0,fn:0,tn:4615,POD:null,FAR:null,CSI:null}}
+  await app.setProps({frame:{...frame,verification}})
+  expect(await hover()).toContain('落雷 0 次')
+  await app.setProps({frame})
+  expect(await hover()).toContain('落雷不可用')
+  const recovered=structuredClone(verification)
+  recovered.actual_count[32][35]=1
+  recovered.actual_peak_ka[32][35]=12
+  const restored:Frame={...frame,verification:recovered,points:[[2307,null,'08:04:00',12]]}
+  await app.setProps({frame:restored})
+  expect(await hover()).toContain('落雷 1 次')
+ }finally{app.unmount()}
+})

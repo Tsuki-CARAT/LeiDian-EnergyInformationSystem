@@ -92,8 +92,8 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
  <nav><button :aria-pressed="!ask&&!example" @click="source(false)">动态演示</button><button :aria-pressed="!ask&&example" @click="source(true)">团队样例</button><button :aria-pressed="ask" @click="showAsk()">智能问答</button></nav>
  <span class="badge">MOCK · 模拟数据</span>
 </header>
-<section class="workspace" v-show="ask">
- <AskDesk :stamp="stamp" :line="example&&selected?selected.line_id:'MOCK-LINE-001'" :cell="example?cell:null" :current-frame="currentFrame"/>
+<section class="workspace assistant" v-show="ask">
+ <AskDesk :visible="ask" :stamp="stamp" :line="example&&selected?selected.line_id:'MOCK-LINE-001'" :cell="example?cell:null" :current-frame="currentFrame"/>
 </section>
 <section v-if="frame" v-show="!ask" class="monitor">
  <div class="tools top">

@@ -183,7 +183,7 @@ const comparison=computed(()=>{
   <div class="tabs"><button v-for="(tab,i) in tabs" :class="{active:mode===i}" @click="switchMode(i)"><I :name="['live','history','predict','ask'][i]"/>{{tab}}</button></div>
   <div class="system"><span class="status">{{instant?'历史流回放':predict?'教学基线':'课程数据'}}</span><span class="stamp">{{isReady||mode===3?stamp:'—'}}</span><button title="数据口径" @click="info=true"><I name="info"/></button></div>
  </div>
- <div v-show="mode===3" class="workspace assistant"><AskDesk local :stamp="stamp" :line="active||'模拟线路-A'" :cell="selection?.id??null" :current-frame="currentFrame"/></div>
+ <div v-show="mode===3" class="workspace assistant"><AskDesk local :visible="mode===3" :stamp="stamp" :line="active||'FDR-05'" :cell="selection?.id??null" :current-frame="currentFrame"/></div>
  <template v-if="mode!==3">
  <div v-if="error||!range" class="blank"><b>{{error||'正在读取历史记录…'}}</b><button v-if="error" @click="refresh">重新加载</button></div>
  <template v-else>

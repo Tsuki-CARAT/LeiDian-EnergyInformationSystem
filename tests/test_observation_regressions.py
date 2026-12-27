@@ -206,11 +206,17 @@ def _empty_expected_window():
     }
 
 
-def test_every_full_month_window_reconciles_with_csv(tmp_path, monkeypatch):
+def test_every_full_month_window_reconciles_with_csv(monkeypatch):
     source = observations.ROOT / "02_原始数据" / "lightning_points_202606.csv"
     if not source.is_file():
-        pytest.skip("repository lightning CSV is unavailable")
-    monkeypatch.setenv("LIGHTNING_DATA_DIR", "02_原始数据")
+        # Sparse checkouts keep the teaching package outside the repository.
+        try:
+            source = observations.configured_data_dir() / source.name
+        except observations.DataError:
+            pytest.skip("No local lightning CSV configured")
+        if not source.is_file():
+            pytest.skip("Configured lightning CSV is unavailable")
+    monkeypatch.setenv("LIGHTNING_DATA_DIR", str(source.parent))
     observation_provider.cache_clear()
     try:
         provider = observation_provider()

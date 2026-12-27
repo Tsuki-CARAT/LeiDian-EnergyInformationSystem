@@ -14,8 +14,10 @@ from sse_starlette.sse import EventSourceResponse
 
 from agent import forecast_verification, local_forecasts
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
-from agent.forecast import Product
+from agent.forecast import HEAD_COUNTS, Product, Selection
 from agent.openai_planner import configured_planner
+from agent.planner import TIME, requests_current
+from realtime.history import assemble
 from realtime.observations import ObservationDataError, observation_provider
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
@@ -44,8 +46,20 @@ async def unavailable(request, exc):
 
 
 @app.get("/", include_in_schema=False)
-def page():
+def page(live: str = "0"):
+    if live == "1" and data_source() == "local":
+        return history_page()
     return FileResponse(Path(__file__).with_name("demo.html"))
+
+
+@app.get("/history", include_in_schema=False)
+def history_page():
+    return FileResponse(Path(__file__).with_name("history.html"))
+
+
+@app.get("/history.js", include_in_schema=False)
+def history_script():
+    return FileResponse(Path(__file__).with_name("history.js"), media_type="text/javascript")
 
 
 @app.get("/api/tools")
@@ -116,22 +130,49 @@ class Context(BaseModel):
     valid_end: str | None = Field(None, max_length=100)
 
 
+class ReplaySelection(Selection):
+    line_id: str | None = Field(None, pattern=r"^FDR-[A-Z0-9_-]{1,90}$")
+    sidecar_sha256: local_forecasts.Digest | None = None
+
+
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     message: str = Field(min_length=1, max_length=500)
     context: Context = Field(default_factory=Context)
     current_frame: str | None = Field(None, max_length=100)
+    replay: ReplaySelection | None = None
     max_iterations: int = Field(6, ge=1, le=20)
 
 
 @app.post("/api/chat")
 def chat(body: Question):
-    return run_agent(
+    context = body.context.model_dump()
+    view = body.replay
+    # Freeze UI defaults at send time only on a fresh request for the playing frame.
+    # An ordinary change of line must keep the previous issue time, head and window.
+    current = view and requests_current(body.message) and not TIME.search(body.message)
+    if current:
+        if data_source() != "local" or view.head > HEAD_COUNTS[view.product]:
+            raise ToolInputError("请核对本地历史回放模式、产品和预测头。")
+        context.update(product=view.product, head=view.head)
+        if view.line_id:
+            context.update(line_id=view.line_id, cell_id=None, selected_line=True)
+    result = run_agent(
         body.message,
-        context=body.context.model_dump(),
+        context=context,
         current_frame=body.current_frame,
         max_iterations=body.max_iterations,
     )
+    if current and view.sidecar_sha256:
+        for item in result["trace"]:
+            data = item["result"].get("data") or {}
+            if (
+                data.get("product") == view.product
+                and data.get("head") == view.head
+                and data.get("sidecar_sha256") != view.sidecar_sha256
+            ):
+                raise DataError("当前帧预测版本已变化，请刷新回放后重新提问。")
+    return result
 
 
 @app.get("/api/tools/{name}")
@@ -177,28 +218,30 @@ async def replay_events(request: Request, source, start: int, speed: float, loop
 
 
 async def observation_replay_events(
-    request: Request, source, day: str, start: int, speed: float, loop: bool
+    request: Request, source, day: str, start: int, speed: float, loop: bool, selection=None
 ):
-    """Stream historical observation windows without attaching mock forecasts."""
+    """Independent cursors for the #36 observation and #21 combined streams."""
     index = start
+    mode = "observation_replay" if selection is None else "historical_replay"
+    clear = dict(clear_observation=True, observation=None)
+    if selection is not None:
+        clear.update(clear_forecast=True, forecast=None, current_frame=None)
     while not await request.is_disconnected():
         try:
-            await asyncio.to_thread(source.check_snapshot)
+            frame, fields = await asyncio.to_thread(assemble, source, day, index, selection)
         except ObservationDataError:
             yield event(
                 "end",
                 dict(
-                    mode="observation_replay",
+                    mode=mode,
                     status="source_changed",
-                    clear_observation=True,
-                    observation=None,
+                    **clear,
                     error="观测源已变更或不可用，请清空当前观测，重新校验后再连接。",
                 ),
             )
             return
-        frame = source.day_frame(day, index)
         common = dict(
-            mode="observation_replay",
+            mode=mode,
             is_mock=False,
             source_kind="csv_historical_observation",
             frame_index=index,
@@ -207,13 +250,11 @@ async def observation_replay_events(
             progress=(index + 1) / 96,
             replay_ts=datetime.now(timezone.utc).isoformat(),
         )
-        yield event("frame", dict(common, status="playing", observation=frame))
+        yield event("frame", dict(common, status="playing", observation=frame, **fields))
         index += 1
         if index == 96:
             if not loop:
-                yield event(
-                    "end", dict(common, status="ended", clear_observation=True, observation=None)
-                )
+                yield event("end", dict(common, status="ended", **clear))
                 return
             index = 0
         await asyncio.sleep(0.8 / speed)
@@ -225,7 +266,21 @@ async def replay(
     speed: float = Query(1, ge=0.1, le=100, allow_inf_nan=False),
     start: int = Query(0, ge=0, lt=COUNT),
     loop: int = Query(0, ge=0, le=1),
+    day: str | None = None,
+    product: Product | None = None,
+    head: int | None = Query(None, ge=1, le=24),
 ):
+    if data_source() == "local":
+        if (product is None) != (head is None):
+            raise ToolInputError("产品和预测头须同时指定。")
+        selection = dict(product=product or "1h_3h", head=head or 2)
+        if selection["head"] > HEAD_COUNTS[selection["product"]]:
+            raise ToolInputError("预测头超出该产品范围。")
+        return await historical_stream(
+            request, "2026-06-15" if day is None else day, start, speed, loop, selection
+        )
+    if any(value is not None for value in (day, product, head)):
+        raise ToolInputError("指定历史日或预测产品需要 local 模式，不允许回退到模拟数据。")
     source = provider()
     return EventSourceResponse(
         replay_events(request, source, start, speed, bool(loop)),
@@ -242,6 +297,10 @@ async def observations_replay(
     start: int = Query(0, ge=0, lt=96),
     loop: int = Query(0, ge=0, le=1),
 ):
+    return await historical_stream(request, day, start, speed, loop)
+
+
+async def historical_stream(request, day, start, speed, loop, selection=None):
     try:
         source = await asyncio.to_thread(observation_provider)
     except ObservationDataError as exc:
@@ -255,7 +314,7 @@ async def observations_replay(
             status_code=422, content={"ok": False, "status": "invalid_request", "error": str(exc)}
         )
     return EventSourceResponse(
-        observation_replay_events(request, source, day, start, speed, bool(loop)),
+        observation_replay_events(request, source, day, start, speed, bool(loop), selection),
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         send_timeout=15,
     )

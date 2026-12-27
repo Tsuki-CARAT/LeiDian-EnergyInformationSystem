@@ -164,7 +164,12 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
 
     # A fresh, unnamed corridor is not permission to guess the last line.
     refers_back = re.search(r"(?:该|这条|上一条|同一条)(?:线路|走廊|馈线)", q)
-    if line_error or scope == "area" or (corridor and not line and not refers_back):
+    selected = live and previous.get("selected_line")
+    if (
+        line_error
+        or scope == "area"
+        or (corridor and not line and not refers_back and not selected)
+    ):
         context["line_id"] = None
 
     end = dates[1] if len(dates) == 2 else None
@@ -225,6 +230,10 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
     if scope in ("line", "both"):
         steps.append(("query_lightning", dict(args, line_id=context["line_id"])))
     return Plan(context, steps)
+
+
+def requests_current(query: str) -> bool:
+    return any(word in query for word in ("当前", "现在", "实时", "本帧", "这一帧", "此帧"))
 
 
 def make_plan(query: str, previous: dict, current_frame: str | None = None) -> Plan:
@@ -298,7 +307,7 @@ def make_plan(query: str, previous: dict, current_frame: str | None = None) -> P
     except ToolInputError as exc:
         line, line_error = None, str(exc)
     line_id = None if line_error else line or previous.get("line_id")
-    live = any(word in q for word in ("当前", "现在", "实时", "本帧"))
+    live = requests_current(q)
     when = dates[0] if dates else (current_frame if live else previous.get("time"))
     if cell is not None and (isinstance(cell, str) or not 0 <= cell <= MAX_CELL_ID):
         # Never substitute a previous cell, a line or the entire domain for invalid input.

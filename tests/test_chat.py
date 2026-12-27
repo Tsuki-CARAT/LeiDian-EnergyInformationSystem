@@ -8,18 +8,23 @@ from realtime.replay_gateway import app
 T = "2026-06-01 08:00"
 
 
-@pytest.mark.parametrize("window,product,head", [
-    ("短临预测未来3小时", "1h_3h", 2),
-    ("逐小时预测第6小时", "1h_24", 6),
-    ("三小时分段预测未来3–6小时", "3h_8", 2),
-])
+@pytest.mark.parametrize(
+    "window,product,head",
+    [
+        ("短临预测未来3小时", "1h_3h", 2),
+        ("逐小时预测第6小时", "1h_24", 6),
+        ("三小时分段预测未来3–6小时", "3h_8", 2),
+    ],
+)
 def test_chat_progress(client, window, product, head):
     question = f"结合实况落雷与格点概率，研判 MOCK-LINE-001 线路在 {T} 起的{window}雷电风险。"
-    response = client.post("/api/chat", headers={"Accept": "application/x-ndjson"},
-                           json={"message": question})
+    response = client.post(
+        "/api/chat", headers={"Accept": "application/x-ndjson"}, json={"message": question}
+    )
     events = [json.loads(line) for line in response.iter_lines()]
     assert [e["type"] for e in events] == (
-        ["planning", "plan"] + ["dispatch", "tool_start", "tool_end", "review"] * 3
+        ["planning", "plan"]
+        + ["dispatch", "tool_start", "tool_end", "review"] * 3
         + ["answering", "final"]
     )
     reply = events[-1]["result"]

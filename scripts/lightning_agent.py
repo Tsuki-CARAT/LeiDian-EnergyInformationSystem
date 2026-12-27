@@ -139,8 +139,20 @@ def review(state):
             if name not in caps.get("available_tools", []):
                 decision = "stop"
                 problem = "能力核查显示预测与报告不可用，未生成报告。可改查实况落雷。"
-            elif requested and requested["head"] > caps.get("synthetic_heads", {}).get(
-                requested["product"], 0
+            elif name == "build_report" and not caps["is_mock"] and not requested:
+                decision = "clarify"
+                problem = "请明确报告的预测产品和预测头，例如双头第 2 头。"
+            elif requested and (
+                (
+                    caps.get("is_mock")
+                    and requested["head"]
+                    > caps.get("synthetic_heads", {}).get(requested["product"], 0)
+                )
+                or (
+                    not caps.get("is_mock")
+                    and requested["head"]
+                    not in caps.get("available_heads", {}).get(requested["product"], [])
+                )
             ):
                 decision = "clarify"
                 problem = "当前数据不支持该产品的预测头，请改选可用产品和预测头。"
@@ -297,7 +309,13 @@ def default_graph():
 
 
 def run_agent(
-    query: str, *, context=None, current_frame=None, max_iterations=6, graph=None, planner=None,
+    query: str,
+    *,
+    context=None,
+    current_frame=None,
+    max_iterations=6,
+    graph=None,
+    planner=None,
     emit=None,
 ):
     if type(max_iterations) is not int or not 1 <= max_iterations <= 20:

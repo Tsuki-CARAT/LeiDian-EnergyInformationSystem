@@ -98,7 +98,10 @@ async function configure(){
       el("panel-title").textContent="历史与预测查询";
       el("status").textContent="北京时间 · 15 分钟分帧";
       for(const id of ["time","date","progress","play","speed"])el(id).hidden=true;
-      el("boundary").textContent="预测以已核验的本地导出为准。正式报告和历史推送暂不可用。";
+      el("boundary").textContent="预测以已核验的本地导出为准。正式报告暂不可用。";
+      const history=document.createElement("a");
+      history.href="/history"; history.textContent="打开历史回放与当前帧问答 →";
+      el("boundary").after(document.createElement("br"),history);
       el("speed").disabled=true;
       const query="查询 2026-06-15 11:45 至 12:45 全域实况落雷，并统计 FDR-05 走廊落雷";
       el("messages").textContent="先查全域落雷，再问“那 FDR-05 呢？”以复用同一时段。";

@@ -159,3 +159,50 @@ def test_source_guardrails(tmp_path):
         (tmp_path / SAMPLE).write_text(json.dumps(dict(deepcopy(sample), **change)))
         with pytest.raises(DataError):
             FrameProvider(tmp_path)
+
+
+def test_report_uses_exact_priority_and_verifiable_regulations(library, tmp_path):
+    with (tmp_path / "measures_library.csv").open("a", encoding="utf-8") as handle:
+        handle.write(
+            "DEMO3,分类,第二项,10kV/35kV,规程,《测试标准》,2\n"
+            "DEMO4,分类,第三项,10kV,汇总,TEST-0012,3\n"
+            "DEMO0,分类,不适用,110kV,规程,TEST-001,2\n"
+        )
+    report = execute_tool("build_report", dict(time=T))["data"]
+    evidence = report["evidence"][-3:]
+    assert [item["query"]["risk_level"] for item in evidence] == list("红橙黄")
+    assert all(item["query"]["query"] is None for item in evidence)
+    rows = [item["data"]["items"][0] for item in evidence]
+    assert [row["measure_id"] for row in rows] == ["DEMO1", "DEMO3", "DEMO4"]
+    assert [row["reg_ids"] for row in rows] == [["DEMOREG"], ["DEMOREG"], []]
+    assert [row["priority"] for row in rows] == [1, 2, 3]
+    text = report["markdown"]
+    assert all(f"priority={n}" in text for n in (1, 2, 3))
+    assert "reg_ids=DEMOREG" in text and "无明确索引匹配" in text
+    assert "不适用" not in text and "演示关键词" not in text
+
+
+@pytest.mark.parametrize("value", ["0", "4", "1.5", "x"])
+def test_invalid_library_priority_is_not_available(library, tmp_path, value):
+    with (tmp_path / "measures_library.csv").open("a", encoding="utf-8") as handle:
+        handle.write(f"TEST,分类,样例,10kV,规程,TEST-001,{value}\n")
+    assert "优先级" in execute_tool("search_measures", {})["error"]
+    caps = execute_tool("get_data_capabilities", {})["data"]
+    assert "search_measures" not in caps["available_tools"]
+    assert "措施库不可用" in execute_tool("build_report", dict(time=T))["summary"]
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [("reg_ids", ["OTHER"]), ("priority", True), ("priority", 2), ("applicable_voltage", "110kV")],
+)
+def test_tampering_with_measure_metadata_stops_report(library, monkeypatch, key, value):
+    original = CORE_TOOLS["build_report"]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        result["data"]["evidence"][3]["data"]["items"][0][key] = value
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
+    assert not execute_tool("build_report", dict(time=T))["ok"]

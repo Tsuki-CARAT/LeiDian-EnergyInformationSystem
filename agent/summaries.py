@@ -1,8 +1,9 @@
 """Render claims from structured tool fields. The verifier repeats this at the trust boundary."""
 
-from agent.data_provider import LIMIT, parse_time, provider, usage_note
+from agent.data_provider import data_source, observations, parse_time, provider, usage_note
 
 RISK_NOTE = "按额外合成杆塔表逐塔聚合，风险分不是跳闸概率。"
+LOCAL_RISK_NOTE = "按全部杆塔所在格的原始概率聚合，风险分不是跳闸概率。"
 PRODUCT_NOTE = "共享帧未指定预测头，不能推断具体预报时段。"
 MEASURE_QUERIES = (("红", "避雷器"), ("橙", "接地"), ("黄", "巡视"))
 
@@ -22,6 +23,10 @@ def forecast_note(meta):
         f"独立合成测试场 {meta['product']} 第 {meta['head']} 头，"
         f"有效窗口 [{meta['valid_start']}, {meta['valid_end']})，仅验证流程。"
     )
+
+
+def report_risk_note(meta):
+    return LOCAL_RISK_NOTE if meta.get("is_mock") is False else RISK_NOTE
 
 
 def caveats(name, data):
@@ -49,7 +54,7 @@ def caveats(name, data):
             ]
         )
     elif name == "build_report":
-        notes.extend([forecast_note(data), RISK_NOTE])
+        notes.extend([forecast_note(data), report_risk_note(data)])
     elif name == "search_measures":
         notes.append("本地教学措施，按优先级筛选，须专业复核。")
     elif name == "get_data_capabilities":
@@ -146,6 +151,7 @@ RENDERERS = {
 
 def report_markdown(meta, evidence):
     """Render the entire document, including every table row, from cited evidence."""
+    source = provider() if data_source() == "mock" else observations()
     by_tool = {ev["tool"]: ev for ev in evidence}
     grid = by_tool["query_grid_probability"]
     rank = by_tool["rank_risk_lines"]
@@ -173,7 +179,7 @@ def report_markdown(meta, evidence):
     return "\n\n".join(
         [
             "## 一、概况",
-            f"教学模拟 · {meta['frame_time']} · {meta['product']} · 接口 {provider().version} · 65×71 格。{forecast_note(meta)} {g}",
+            f"{'教学模拟' if meta.get('is_mock') else '本地历史预测'} · {meta['frame_time']} · {meta['product']} · 接口 {source.version} · 65×71 格。{forecast_note(meta)} {g}",
             f"线路红、橙、黄下限分别为 0.50、0.35、0.20，其余蓝。暴露阈值 0.35。{r}",
             "## 二、风险研判",
             f"{grid['summary']} {g}\n\n{rank['summary']} {r}\n\n起报前一小时 {strikes['summary']} {s}",
@@ -184,7 +190,7 @@ def report_markdown(meta, evidence):
             "按演示关键词检索通用条目，等级与关键词的搭配仅供联调，不代表已触发告警或正式作业规范。",
             "\n".join(recommendations),
             "## 五、说明",
-            LIMIT + RISK_NOTE,
+            usage_note() + report_risk_note(meta),
             mapping,
         ]
     )

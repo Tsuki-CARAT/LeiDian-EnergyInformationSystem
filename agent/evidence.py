@@ -185,7 +185,10 @@ def valid_measures(result):
 
 
 def matches_export(name, args, result):
-    if name not in PREDICTIONS or data_source() != "local":
+    # A report is a verified composition of local tool evidence. Its own
+    # envelope is checked by valid_report below, so it has no separate export
+    # lookup to compare against.
+    if name == "build_report" or name not in PREDICTIONS or data_source() != "local":
         return True
     data, summary, sources = local_forecasts.result(name, args)
     return result["data"] == data and result["summary"] == summary and result["sources"] == sources

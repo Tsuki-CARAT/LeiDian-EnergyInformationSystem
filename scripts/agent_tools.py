@@ -136,7 +136,12 @@ FIXTURE = "synthetic:forecast-v1"
 
 
 def prediction(time, forecast):
-    # Always check the configured provider first. Local mode cannot use fixtures.
+    # Local mode reads the verified export. Mock mode keeps the legacy fixture.
+    if data_source() == "local":
+        if forecast is None:
+            raise ToolInputError("请明确预测产品和预测头，例如双头第 2 头。")
+        meta, probs, _, _, sources, _ = local_forecasts.lookup(time, forecast)
+        return meta, probs, sources[0]
     src = provider()
     dt = parse_time(time)
     frame = index_at(dt)
@@ -448,9 +453,15 @@ def get_data_capabilities():
         )
     elif ranges:
         unsupported.remove("真实预测头或累计预报时段")
-        unsupported.append("预警报告")
-        supported.extend(["本地格点预测", "线路风险", "线路排行"])
-        tools.extend(["query_grid_probability", "assess_line_risk", "rank_risk_lines"])
+        supported.extend(["本地格点预测", "线路风险", "线路排行", "本地预警报告"])
+        tools.extend(
+            [
+                "query_grid_probability",
+                "assess_line_risk",
+                "rank_risk_lines",
+                "build_report",
+            ]
+        )
     else:
         unsupported.extend(["格点预测", "线路风险", "线路排行", "预警报告"])
     if available:
@@ -491,7 +502,8 @@ def build_report(
     """使用工具观测生成五段式模拟预警，缺失知识库时保留缺项。"""
     meta, _, _ = prediction(time, forecast)
     dt = align(parse_time(time))
-    if dt - provider().start < timedelta(hours=1):
+    source = provider() if data_source() == "mock" else observations()
+    if dt - source.start < timedelta(hours=1):
         raise ToolInputError("起报前一小时数据不足，请选择 01:00 或之后的时刻。")
     grid = query_grid_probability(time, forecast=forecast)
     rank = rank_risk_lines(time, top_n, forecast=forecast)

@@ -157,7 +157,7 @@ def test_coverage_and_chat(bundle):
         caps = c.get("/api/capabilities").json()["data"]
         assert caps["available_heads"] == {p: [2] for p in PRODUCTS}
         assert [r["frames"] for r in caps["forecast_ranges"]] == [2] * 3
-        assert "build_report" not in caps["available_tools"]
+        assert "build_report" in caps["available_tools"]
 
         def ask(message, context=None):
             return c.post("/api/chat", json=dict(message=message, context=context or {})).json()
@@ -180,6 +180,24 @@ def test_coverage_and_chat(bundle):
             and change["trace"][1]["result"]["data"]["risk_score"] == 0.5
         )
         assert ask("2026-06-15 12:45 双头第2头 预测落雷次数和强度")["trace"][0]["tool"] == GRID
+        report = ask("2026-06-15 12:45 双头第2头 生成雷电预警报告")
+        assert report["outcome"] == "answered"
+        assert [step["tool"] for step in report["trace"]] == [
+            "get_data_capabilities",
+            "build_report",
+        ]
+        assert all(
+            section in report["answer"]
+            for section in (
+                "## 一、概况",
+                "## 二、风险研判",
+                "## 三、重点线路",
+                "## 四、措施建议",
+                "## 五、说明",
+            )
+        )
+        evidence = report["trace"][-1]["result"]["data"]["evidence"]
+        assert len(evidence) >= 3 and all(item["sources"] for item in evidence)
 
 
 def test_threshold_and_gap(bundle):

@@ -68,4 +68,3 @@ export async function loadFrozenForecast(time:string,product:Product,head:number
  }
  return frame
 }
-

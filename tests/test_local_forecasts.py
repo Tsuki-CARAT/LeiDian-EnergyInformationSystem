@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agent import local_observations as local
+from agent import summaries
 from agent.data_provider import DAY, ROOT, STEP, DataError
 from agent.forecast import HEAD_COUNTS
 from model_training.lei_dian_contract import make_frame
@@ -157,7 +158,7 @@ def test_coverage_and_chat(bundle):
         caps = c.get("/api/capabilities").json()["data"]
         assert caps["available_heads"] == {p: [2] for p in PRODUCTS}
         assert [r["frames"] for r in caps["forecast_ranges"]] == [2] * 3
-        assert "build_report" not in caps["available_tools"]
+        assert "build_report" in caps["available_tools"]
 
         def ask(message, context=None):
             return c.post("/api/chat", json=dict(message=message, context=context or {})).json()
@@ -180,6 +181,24 @@ def test_coverage_and_chat(bundle):
             and change["trace"][1]["result"]["data"]["risk_score"] == 0.5
         )
         assert ask("2026-06-15 12:45 双头第2头 预测落雷次数和强度")["trace"][0]["tool"] == GRID
+        report = ask("2026-06-15 12:45 双头第2头 生成雷电预警报告")
+        assert report["outcome"] == "answered"
+        assert [step["tool"] for step in report["trace"]] == [
+            "get_data_capabilities",
+            "build_report",
+        ]
+        assert all(
+            section in report["answer"]
+            for section in (
+                "## 一、概况",
+                "## 二、风险研判",
+                "## 三、重点线路",
+                "## 四、措施建议",
+                "## 五、说明",
+            )
+        )
+        evidence = report["trace"][-1]["result"]["data"]["evidence"]
+        assert len(evidence) >= 3 and all(item["sources"] for item in evidence)
 
 
 def test_threshold_and_gap(bundle):
@@ -739,3 +758,172 @@ def test_reject_contradictory_audit_with_fresh_digest(bundle, change):
             params=dict(time=item["identity"]["frame_time"], product="1h_3h", head=2),
         )
         assert r.status_code == 503 and set(r.json()) == {"ok", "error"}
+
+
+def test_partial_corruption_blocks_reports_even_for_an_intact_head(bundle, chat):
+    (bundle / "3h_8-1.frame.json").write_bytes(b"corrupt")
+    result = execute_tool("get_data_capabilities", {})
+    data = result["data"]
+    assert data["forecast_errors"] and data["forecast_ranges"]
+    assert data["registered_products"] == [] and data["available_heads"] == {}
+    assert not {GRID, LINE_RISK, RANK, "build_report"}.intersection(data["available_tools"])
+    assert "query_lightning" in data["available_tools"]
+    assert "本地预警报告" not in result["summary"] and "已停用" in str(result["caveats"])
+    reply = chat(f"{TIME} 双头第2头 生成报告")
+    assert reply["outcome"] == "error" and "不可用" in reply["answer"]
+    assert [t["tool"] for t in reply["trace"]] == ["get_data_capabilities"]
+    assert not call("build_report")["ok"]
+    assert chat(f"{TIME} 全域实况落雷")["outcome"] == "answered"
+
+
+def test_report_collects_product_after_capability_check(chat):
+    pending = chat("生成 2026-06-15 12:45 起的雷电预警报告")
+    assert pending["outcome"] == "clarify" and "预测头" in pending["answer"]
+    assert [t["tool"] for t in pending["trace"]] == ["get_data_capabilities"]
+    answer = chat("双头第2头", pending)
+    assert answer["outcome"] == "answered"
+    assert [t["tool"] for t in answer["trace"]] == ["get_data_capabilities", "build_report"]
+    assert answer["trace"][-1]["result"]["data"]["frame_time"] == TIME
+
+
+def test_issue22_verbatim_questions_and_separate_substitutes(bundle, monkeypatch):
+    from scripts import verify_issue22 as audit
+
+    # Use the course IDs on fictitious lines so the actual prompt and scope are exercised.
+    hashes = json.loads(local.MANIFEST.read_bytes())
+    for name in (local.LINES, local.TOWERS, "1h_3h-0.sidecar.json"):
+        path = bundle / name
+        raw = path.read_bytes().replace(b"FDR-91", b"FDR-05").replace(b"FDR-92", b"FDR-01")
+        path.write_bytes(raw)
+        if name in hashes:
+            hashes[name] = hashlib.sha256(raw).hexdigest()
+    write(local.MANIFEST, hashes)
+    entries = [publish_fixture(bundle, "1h_3h", 2, i) for i in (2006, 2007)]
+    write(bundle / "index.json", dict(schema_version="m6-index-1", entries=entries))
+    (bundle / "measures_library.csv").write_text(
+        "measure_id,category,measure_text,applicable_voltage,citation,priority\n"
+        + "".join(f"S{i},测试,样例{i},10kV,TEST-001,{i}\n" for i in (1, 2, 3)),
+        encoding="utf-8",
+    )
+    (bundle / "regulations_index.csv").write_text(
+        "reg_id,title,code\nA,测试,TEST-001\n", encoding="utf-8"
+    )
+    output = bundle / "review"
+    audit.evaluate(output)
+    records = json.loads((output / "agent_trace.json").read_bytes())
+    rows = {r["id"]: r for r in records}
+    assert [r["id"] for r in records if r["kind"] == "original"] == [f"AQ{i}" for i in range(1, 10)]
+    assert {r["id"] for r in records if r["diff"]} == {"AQ1", "AQ2", "AQ4", "AQ6"}
+    assert all(not r["failures"] and r["actual"]["answer"] for r in records)
+    assert rows["AQ1"]["query"] == "FDR-05 线路 2026-06-15 12:45 起未来 3.5 小时雷电风险如何？"
+    assert rows["AQ1"]["expected"]["tools"] == [LINE_RISK]
+    assert rows["AQ1-boundary"]["actual"]["outcome"] == "clarify"
+    assert rows["AQ4-limit"]["actual"]["iterations"] == 3
+    assert rows["AQ4-limit"]["actual"]["outcome"] == "limit"
+    assert rows["AQ5"]["actual"]["trace"][0]["args"]["line_id"] == "FDR-01"
+    assert rows["AQ6-adapted"]["query"] != rows["AQ6"]["query"]
+    assert rows["AQ6-adapted"]["actual"]["trace"][-1]["result"]["data"]["stage"] == "frozen"
+    assert sum(r["source"] == "mock" for r in records) == 9
+    assert "priority=3" in (output / "risk_report.md").read_text(encoding="utf-8")
+    assert "max_iterations=3" in (output / "agent_eval.md").read_text(encoding="utf-8")
+    # Keep diagnostics on failure and never publish an unverified report.
+    rows["AQ3"]["failures"].append("unexpected scope")
+    monkeypatch.setattr(audit, "run_cases", lambda stamp: records)
+    with pytest.raises(RuntimeError, match="AQ3"):
+        audit.evaluate(bundle / "failed")
+    assert (bundle / "failed" / "agent_trace.json").exists()
+    assert not (bundle / "failed" / "risk_report.md").exists()
+
+
+@pytest.mark.parametrize(
+    "tool,prompt,options",
+    [
+        (GRID, "全域格点概率", {}),
+        (LINE_RISK, "FDR-91 风险", {"line_id": LINE}),
+        (RANK, "哪些线路需要重点值守？", {}),
+        ("build_report", "生成报告", {}),
+    ],
+)
+@pytest.mark.parametrize("suffix", ["frame", "sidecar"])
+def test_forecast_gate_rechecks_sibling_files_after_success(
+    bundle, chat, tool, prompt, options, suffix
+):
+    q = f"{TIME} 双头第2头 {prompt}"
+    assert call(tool, **options)["ok"]
+    sibling = bundle / f"3h_8-1.{suffix}.json"
+    raw = sibling.read_bytes()
+    # Corrupt an unrelated file without changing its size or the index.
+    sibling.write_bytes(b"!" + raw[1:])
+    assert not call(tool, **options)["ok"]
+    reply = chat(q)
+    assert reply["outcome"] == "error" and "不可用" in reply["answer"]
+    assert all(t["tool"] == "get_data_capabilities" for t in reply["evidence"])
+    assert tool not in execute_tool("get_data_capabilities", {})["data"]["available_tools"]
+    sibling.write_bytes(raw)
+    assert chat(q)["outcome"] == "answered"
+    assert tool in execute_tool("get_data_capabilities", {})["data"]["available_tools"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["total", "source", "version", "frame", "coherent", "polarity", "peak", "hotspot", "boolean"],
+)
+def test_report_rechecks_observations_even_when_text_and_mapping_agree(chat, monkeypatch, fault):
+    original = CORE_TOOLS["build_report"]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        report = result["data"]
+        obs = next(e for e in report["evidence"] if e["tool"] == "query_lightning")
+        data = obs["data"]
+        frame = next(f for f in data["frames"] if f["count"])
+        if fault == "source":
+            obs["sources"] = ["unrelated.csv"]
+            result["sources"] = sorted({s for e in report["evidence"] for s in e["sources"]})
+        elif fault == "version":
+            data["data_version"] = "wrong-version"
+        elif fault == "frame":
+            data["frames"].reverse()
+        elif fault == "boolean":
+            frame["count"] = True
+        elif fault == "coherent":
+            data["total_strokes"] = data["positive"] = frame["count"] = 987654
+            frame["positive"] = data["hotspots"][0]["count"] = 987654
+        elif fault == "peak":
+            data["max_current_ka"] = frame["max_abs_ka"] = 987654
+        elif fault == "polarity":
+            data["positive"] = frame["positive"] = 0
+            data["negative"] = frame["negative"] = 1
+        elif fault == "hotspot":
+            data["hotspots"][0]["cell_id"] = 1
+        else:
+            data["total_strokes"] = 987654
+        obs["summary"] = summaries.lightning(data)
+        result["summary"] = report["markdown"] = summaries.report_markdown(
+            report, report["evidence"]
+        )
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
+    reply = chat(f"{TIME} 双头第2头 生成报告")
+    assert reply["outcome"] == "error"
+    assert [t["tool"] for t in reply["evidence"]] == ["get_data_capabilities"]
+    assert set(reply["trace"][-1]["result"]) == {"ok", "tool", "error"}
+    assert all(
+        x not in reply["answer"]
+        for x in ("## 一、概况", "unrelated.csv", "wrong-version", "987654")
+    )
+
+
+def test_standalone_observation_rejects_bad_source_and_keeps_scope(chat, monkeypatch):
+    original = CORE_TOOLS["query_lightning"]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        result["sources"] = [local.POINTS]  # Omit the line and tower tables.
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, "query_lightning", corrupt)
+    reply = chat("2026-06-15 11:45 至 12:45 FDR-91 走廊实况落雷")
+    assert reply["outcome"] == "error" and not reply["evidence"]
+    assert set(reply["trace"][0]["result"]) == {"ok", "tool", "error"}

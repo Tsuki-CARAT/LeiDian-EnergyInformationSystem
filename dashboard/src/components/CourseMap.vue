@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {camera,terrain,pickTile,type Tile,type XY} from '../projection'
-import {countStrikes,drawStrikes,stormAreas,type Marker} from '../strikes'
+import {countStrikes,drawStrikes,eventOffset,eventStyle,stormAreas,type Marker} from '../strikes'
 import {onMounted,watch,ref} from 'vue'
 import {colors,pct,type Frame,type Point} from '../course'
 const p=defineProps<{frame:Frame;grouped:boolean;line:string;cell:number|null;threshold:number;sigma:number;opacity:number;layers:boolean[]}>()
@@ -20,7 +20,7 @@ let dragging=false,lastPointer=[0,0]
 function resetView(){yaw.value=0;pitch.value=.72;zoom3d.value=1}
 function clamp(v:number,a:number,b:number){return Math.max(a,Math.min(b,v))}
 let faces:Tile[]=[]
-let strikeHits:{x:number;y:number;id:number;size:number}[]=[]
+let strikeHits:{x:number;y:number;id:number;size:number;point:Point}[]=[]
 let moved=false
 function startOrbit(e:PointerEvent){
  moved=false
@@ -45,6 +45,18 @@ function zoomOrbit(e:WheelEvent){
 function trace(c:CanvasRenderingContext2D,points:XY[]){
  c.beginPath()
  points.forEach(({x,y},i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+}
+function drawEvents(c:CanvasRenderingContext2D,pointAt:(id:number,offset:{col:number;row:number})=>XY){
+ const byCell=new Map<number,Point[]>()
+ for(const point of p.frame.points){const list=byCell.get(point[0])||[];list.push(point);byCell.set(point[0],list)}
+ for(const [id,points] of byCell)points.forEach((point,index)=>{
+  const offset=eventOffset(index,points.length),{x,y}=pointAt(id,offset),style=eventStyle(point[3])
+  const radius=style.diameter/2
+  strikeHits.push({x,y,id,size:style.diameter,point})
+  c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fillStyle=style.color;c.fill()
+  c.lineWidth=1.4;c.strokeStyle='#061726';c.stroke()
+  c.beginPath();c.arc(x-radius*.32,y-radius*.32,Math.max(1,radius*.18),0,Math.PI*2);c.fillStyle='#ffffffc9';c.fill()
+ })
 }
 function draw3d(c:CanvasRenderingContext2D){
  const f=p.frame
@@ -113,16 +125,7 @@ function draw3d(c:CanvasRenderingContext2D){
     }
     c.restore()
    }
-  }else{
-   const max=Math.max(...counts,1)
-   counts.forEach((n,id)=>{
-    if(!n)return
-    const {x,y}=at(id),size=5+6*Math.sqrt(n/max)
-    strikeHits.push({x,y,id,size})
-    c.fillStyle='#ffdc77';c.strokeStyle='#241907';c.lineWidth=1.5
-    c.fillRect(x-size/2,y-size/2,size,size);c.strokeRect(x-size/2,y-size/2,size,size)
-   })
-  }
+  }else drawEvents(c,(id,offset)=>{const tile=tiles[id],a=tile.corners[0],across=tile.corners[1],north=tile.corners[3];return {x:tile.center.x+(across.x-a.x)*offset.col+(north.x-a.x)*offset.row,y:tile.center.y+(across.y-a.y)*offset.col+(north.y-a.y)*offset.row}})
  }
  c.restore()
  c.save();c.translate(784,54);c.rotate(north)
@@ -285,7 +288,8 @@ function draw(){
   }
  }
  if(p.layers[4]){
-  markers=drawStrikes(c,counts,p.grouped)
+  if(p.grouped)markers=drawStrikes(c,counts,true)
+  else drawEvents(c,(id,offset)=>{const [x,y]=pos(id);return {x:x+offset.col*11,y:y-offset.row*11}})
  }
  // Keep the map annotations clear of the numbered lightning markers.
  const labelY=(cx:number,cy:number)=>{
@@ -350,21 +354,22 @@ function inspect(e:MouseEvent,click=false){
  const hit=inZoom?null:markers.findLast(m=>Math.abs(px-m.x)<=m.width/2&&Math.abs(py-m.y)<=14)
  activeArea.value=hit??null
  const x=Math.round((px-35)/11),y=Math.round((751-py)/11)
- const strike=strikeHits.findLast(m=>Math.abs(px-m.x)<=m.size/2+1&&Math.abs(py-m.y)<=m.size/2+1)
+ const strike=strikeHits.findLast(m=>Math.hypot(px-m.x,py-m.y)<=m.size/2+2)
  const flatId=x<0||x>70||y<0||y>64?null:y*71+x
  const id=hit?.area.peak??strike?.id??(view3d.value?pickTile(faces,px,py):flatId)
  if(id===null){hover.value='';return}
  const line=f.lines.find(l=>l.cells.includes(id))
  const pts=f.points.filter(pt=>pt[0]===id)
- hover.value='格点 '+id+'　'+('概率 '+pct(f.probability[id])+'　落雷 '+pts.length+' 次')+'　'+(line?.line_id||'')
+ const observed=!f.mock&&!f.verification?'落雷不可用':'落雷 '+pts.length+' 次'
+ hover.value='格点 '+id+'　概率 '+pct(f.probability[id])+'　'+observed+'　'+(line?.line_id||'')
  if(hit)hover.value='分区 '+hit.area.count+' 次 · '+hit.area.active+' 格 · 最多 '+hit.area.peakCount+' 次'
- if(click)emit('select',id,line?.line_id||'',pts[0]||null)
+ if(click)emit('select',id,line?.line_id||'',strike?.point||pts[0]||null)
 }
 onMounted(loadMask)
 watch(()=>[view3d.value,yaw.value,pitch.value,zoom3d.value,p.grouped,zoom.value,mapMode.value,p.frame,p.line,p.cell,p.threshold,p.sigma,p.opacity,...p.layers],()=>{hover.value='';draw()})
 </script>
 <template>
-<canvas ref="map" width="1680" height="1580" :aria-label="view3d?'三维雷电网格':'平面雷电网格'" style="touch-action:none" @pointerdown="startOrbit" @pointermove="orbit" @pointerup="stopOrbit" @pointercancel="stopOrbit" @wheel.prevent="zoomOrbit" @mouseleave="hover='';activeArea=null" @click="inspect($event,true)"/>
+<canvas ref="map" width="1680" height="1580" :aria-label="view3d?'三维雷电网格':'平面雷电网格'" :data-view3d="view3d" :data-map-mode="mapMode?'weather':'grid'" :data-loupe="zoom" :data-yaw="yaw.toFixed(3)" :data-pitch="pitch.toFixed(3)" :data-camera-zoom="zoom3d.toFixed(3)" style="touch-action:none" @pointerdown="startOrbit" @pointermove="orbit" @pointerup="stopOrbit" @pointercancel="stopOrbit" @wheel.prevent="zoomOrbit" @mouseleave="hover='';activeArea=null" @click="inspect($event,true)"/>
 <div class="map-switch" :class="{terrain:view3d}"><button :aria-pressed="mapMode" @click="mapMode=true">气象地图</button><button :aria-pressed="!mapMode" @click="mapMode=false">原始格网</button><button :aria-pressed="view3d" @click="view3d=true">3D地形</button><button :aria-pressed="!view3d" @click="view3d=false">平面核验</button><button v-if="view3d" @click="resetView">复位视角</button><button v-if="!view3d" :aria-pressed="zoom" @click="zoom=!zoom" title="选中格点后显示局部放大图">放大镜</button></div>
 <div class="hover">{{hover||(view3d?'高度 · 平滑后概率':mapMode?'浅色等值线 · 色标的 25%、50%、75%':'指向网格查看数值，点击定位')}}</div>
 <div v-if="activeArea" class="area-tip" :class="{above:activeArea.y>400}">

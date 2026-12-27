@@ -3,14 +3,21 @@ import sample from '../../model_training/mock/probability_frame.mock.json'
 export const products={'1h_24':'1h×24','3h_8':'3h×8','1h_3h':'1h&3h'}
 export type Product=keyof typeof products
 export const colors:Record<string,string>={'红':'#ff6479','橙':'#ff9955','黄':'#ffdf6e','蓝':'#52b6ff','未知':'#9faabc'}
+export const gradeLowerBounds:Record<string,number[]>={probability:[.2,.35,.5],conditional_count:[2,5,10],conditional_peak_ka:[10,30,60]}
 export const pct=(v:number)=>(v*100).toFixed(1)+'%'
-export type Point=[number,number|null,string]
-export type Frame=ReturnType<typeof adapt>
+export type Point=[number,number|null,string,number|null?,string?]
+export type Frame=ReturnType<typeof adapt>&{
+ sourceMeta?:Record<string,unknown>&{model_version?:string;stage?:string;threshold?:number;frame_time?:string;product?:string;head?:number}
+ conditionalCount?:number[][];conditionalPeak?:number[][]
+ gradeLowerBounds?:Record<string,number[]>
+ verification?:{actual_count:number[][];actual_peak_ka:number[][];grades:Record<string,number[][]>;metrics:{tp:number;fp:number;fn:number;tn:number;POD:number|null;FAR:number|null;CSI:number|null}}|null
+ verificationError?:string
+}
 export const pad=(v:number)=>String(v).padStart(2,'0')
 export const clock=(i:number)=>pad(Math.floor(i/4))+':'+pad(i%4*15)
 export const beijing=(iso:string)=>new Date(Date.parse(iso)+8*3600000).toISOString().slice(0,19).replace('T',' ')
 const valid=(v:number)=>Number.isFinite(v)&&v>=0&&v<=1
-const level:Record<string,string>={high:'红',medium:'黄',low:'蓝',unknown:'未知'}
+const level:Record<string,string>={high:'红',medium:'橙',low:'蓝',unknown:'未知'}
 // The demo and validator use the contract, never metadata from the sample file.
 const schemaVersion='1.0.0'
 const gridSpec={

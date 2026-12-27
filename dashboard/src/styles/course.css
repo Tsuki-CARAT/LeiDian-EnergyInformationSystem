@@ -129,3 +129,35 @@ nav button{padding-inline:22px}
 .symbol-key .exposed{width:22px;border-top:3px dashed #ff5365}
 .symbol-key .tile{width:10px;height:10px;background:#ffdc77}
 .symbol-key .strike{width:14px;height:20px;background:#ffd463;clip-path:polygon(65% 0,0 55%,42% 55%,28% 100%,100% 40%,58% 40%,78% 0)}
+
+/* Keep the acceptance-critical rank, cell and verification summary visible without sidebar scrolling. */
+.monitor .list{gap:3px;padding:10px 13px;overflow:hidden}
+.monitor .list h2{font-size:18px;line-height:1.15}
+.monitor .list .bars{grid-template-columns:35px minmax(0,1fr) 29px;gap:5px;font-size:13px;line-height:18px}
+.monitor .list .bars i,.monitor .list .bars u{height:5px}
+.monitor .list .risk{grid-template-columns:76px 15px minmax(0,1fr) 43px 38px;gap:5px;height:26px;min-height:26px;padding:1px 4px;font-size:13px;line-height:1.1}
+.monitor .list .risk small{font-size:11px;white-space:nowrap}
+.monitor .list .hint{margin:2px 0 0;padding:6px 8px}
+.monitor .list .hint h3{font-size:14px;line-height:1.15}
+.monitor .list .hint p{font-size:12px;line-height:1.2;margin-top:2px}
+.monitor .settings{gap:4px;padding:10px 13px;overflow:hidden}
+.monitor .settings h2{font-size:18px;line-height:1.1}
+.monitor .settings .toggles{gap:1px 4px;margin:1px 0;font-size:12px;line-height:1.25}
+.monitor .settings .toggles input{width:13px;height:13px}
+.monitor .settings .switch button{font-size:13px;padding:5px}
+.monitor .settings .symbol-key{font-size:12px;line-height:1.25;gap:2px 9px}
+.monitor .settings .slider{height:23px;gap:7px;font-size:13px;line-height:1.15}
+.monitor .settings .hint{margin:2px 0 0;padding:6px 8px}
+.monitor .settings .hint h3{font-size:14px;line-height:1.15}
+.monitor .settings .hint p{font-size:12px;line-height:1.2;margin-top:2px}
+.monitor .settings .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;margin-top:3px;font-size:12px;line-height:1.15}
+.monitor .settings .metrics b{color:#a3eaff;margin-left:3px}
+.monitor .settings .cell-detail{font-size:12px;line-height:1.22;overflow-wrap:anywhere}
+.monitor .settings .cell-detail b{font-size:13px;color:#fff}
+.monitor .settings .cell-detail small{display:block;font-size:10px;line-height:1.2;margin-top:2px}
+.monitor .settings .event-legend{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:11px;line-height:1.15;color:#d9e9f2}
+.monitor .settings .event-legend span{display:inline-flex;align-items:center;gap:4px}
+.monitor .settings .event-legend i{display:inline-block;width:9px;height:9px;border:1px solid #071726;border-radius:50%}
+.monitor .settings .event-legend .positive{background:#ff5b67}
+.monitor .settings .event-legend .negative{background:#45c8ff}
+.monitor .settings .event-legend .zero{background:#ffd36a}

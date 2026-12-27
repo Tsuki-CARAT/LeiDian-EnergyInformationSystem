@@ -30,6 +30,18 @@ export function stormAreas(counts:readonly number[]){
 }
 
 export type Marker={x:number;y:number;width:number;area:StormArea}
+export type EventStyle={color:string;diameter:number;polarity:'positive'|'negative'|'zero'|'unknown'}
+export type EventOffset={col:number;row:number}
+export function eventStyle(currentKa:number|null|undefined):EventStyle{
+  if(currentKa===null||currentKa===undefined||!Number.isFinite(currentKa))return {color:'#d7e0e9',diameter:6,polarity:'unknown'}
+  const magnitude=Math.abs(currentKa)
+  return {color:currentKa>0?'#ff5b67':currentKa<0?'#45c8ff':'#ffd36a',diameter:Math.max(5,Math.min(15,5+Math.sqrt(magnitude)*.8)),polarity:currentKa>0?'positive':currentKa<0?'negative':'zero'}
+}
+export function eventOffset(index:number,count:number):EventOffset{
+  if(count<=1)return {col:0,row:0}
+  const angle=2*Math.PI*index/count-Math.PI/2
+  return {col:.36*Math.cos(angle),row:.36*Math.sin(angle)}
+}
 export function markerFor(area:StormArea):Marker{
   const single=area.active===1
   const col=single?area.peak%71:(area.left+area.right)/2

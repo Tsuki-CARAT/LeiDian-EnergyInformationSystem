@@ -1,10 +1,13 @@
 import {expect,test} from 'vitest'
 import {cluster} from './markers'
-import {screen,startCity,zoomCity,cityGrid} from './city'
+import {CITY_SCENE,screen,startCity,zoomCity,cityGrid} from './city'
 import {pick} from './surface'
 import type {Strike} from './data'
 
 const events:Strike[]=[[0,3,'00:01'],[0,-9,'00:02'],[1,18,'00:03'],[4614,-40,'00:05'],[4614,0,'00:06']]
+test('上海底图模式使用统一的场景标识',()=>{
+ expect(CITY_SCENE).toBe('上海')
+})
 test('密集点计数不重不漏，位置取原始最强闪，筛选不改数据',()=>{
  const cam=startCity(),loc=(id:number)=>cityGrid(cam,id)
  const list=cluster(events,loc,0,100)

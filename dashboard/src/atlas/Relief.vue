@@ -3,9 +3,9 @@ import {ref,reactive,onMounted,onBeforeUnmount,watch,computed,shallowRef} from '
 import {draw,initial,pick,clamp,colors,type View,type Hit} from './surface'
 import {signed,pct} from './data'
 import I from './Icon.vue'
-import {getCity,startCity,cityScale,zoomCity} from './city'
+import {CITY_SCENE,getCity,startCity,cityScale,zoomCity} from './city'
 const scene=defineModel<string>('scene',{required:true})
-const cityMode=computed(()=>scene.value==='示意图')
+const cityMode=computed(()=>scene.value===CITY_SCENE)
 const city=shallowRef<Awaited<ReturnType<typeof getCity>>>()
 const sh=reactive(startCity()),grouped=ref(true),cityError=ref(false)
 const km=computed(()=>sh.zoom<2?10:sh.zoom<5?5:sh.zoom<12?2:1)
@@ -77,7 +77,7 @@ function reset(){
 function change(t:string){
  if(t===scene.value)return
  emit('clear');scene.value=t;panel.value=false;hits=[]
- if(t!=='示意图')cam.flat=t==='2D'
+ if(t!==CITY_SCENE)cam.flat=t==='2D'
 }
 function locate(name:string){
  const i=city.value?.districts.findIndex(d=>d.name===name)??-1
@@ -96,15 +96,15 @@ const ranges=computed(()=>[Math.max(...props.view.raw).toFixed(0)+' '+unit.value
 </script>
 <template>
 <div class="relief tile" :class="{enlarged:expanded}">
- <canvas width="1620" height="1068" ref="canvas" :aria-label="cityMode?'虚构区域示意图':'落雷空间分布图'" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="start=undefined" @pointerleave="hover=undefined" @wheel.prevent="zoom($event.deltaY>0?.84:1.19,$event)" @dblclick="cityMode?zoom(2,$event):reset()"/>
+ <canvas width="1620" height="1068" ref="canvas" :aria-label="cityMode?'上海市地图':'落雷空间分布图'" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="start=undefined" @pointerleave="hover=undefined" @wheel.prevent="zoom($event.deltaY>0?.84:1.19,$event)" @dblclick="cityMode?zoom(2,$event):reset()"/>
  <div class="mapTitle" v-if="!cityMode"><b>{{title}}</b><small>{{window}}　/　2 km 网格</small></div>
  <div v-else class="cityHeader">
-  <div><b>示意区域</b><select aria-label="定位示意区域" :value="sh.district" @change="locate(($event.target as HTMLSelectElement).value)"><option value="">全域</option><option v-for="d in city?.districts" :key="d.name">{{d.name}}</option></select>
+  <div><b>上海市</b><select aria-label="定位上海区域" :value="sh.district" @change="locate(($event.target as HTMLSelectElement).value)"><option value="">全市</option><option v-for="d in city?.districts" :key="d.name">{{d.name}}</option></select>
   <button class="overlayToggle" :class="{on:sh.overlay}" @click="toggleOverlay">{{sh.overlay?'查看纯底图':'叠加课程数据'}}</button></div>
-  <small>{{sh.overlay?'合成演示数据 · 非实测':'虚构边界 · 示意路网'}}</small>
+  <small>{{sh.overlay?'课程数据示意 · 非上海实测':'上海市道路与水系底图'}}</small>
  </div>
  <div class="mapTools">
-  <div class="seg"><button v-for="t in ['示意图','2D','3D']" :class="{on:scene===t}" :disabled="t==='示意图'&&cityError" @click="change(t)">{{t}}</button></div>
+  <div class="seg"><button v-for="t in [CITY_SCENE,'2D','3D']" :class="{on:scene===t}" :disabled="t===CITY_SCENE&&cityError" @click="change(t)">{{t}}</button></div>
   <button class="control" @click="panel=!panel" :class="{on:panel}"><I name="layers"/>图层<I name="down"/></button>
   <button class="control" @click="emit('expand')" :title="expanded?'退出放大':'放大地图'"><I :name="expanded?'shrink':'expand'"/></button>
  </div>
@@ -116,7 +116,7 @@ const ranges=computed(()=>[Math.max(...props.view.raw).toFixed(0)+' '+unit.value
  </div>
  <div v-if="cityMode" class="cityCredit"><span class="cityScale"><i :style="{width:km*100*cityScale(sh.zoom).x+'px'}"/>{{km}} km</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
  <div v-else class="guide">{{cam.flat?'拖动平移':'拖动旋转 · Shift 平移'}}　滚轮缩放　{{Math.round(cam.zoom*100)}}%</div>
- <div v-if="cityMode&&!city" class="cityWait">正在生成虚构区域示意图…</div>
+ <div v-if="cityMode&&!city" class="cityWait">正在加载上海底图…</div>
  <div v-if="hover&&!panel" class="mapTip" :style="{left:clamp(hover.x/10.8+1,1,75)+'%',top:clamp(hover.y/7.12-11,9,82)+'%'}">
   <template v-if="hover.group"><b>合计 {{hover.group.count}} 次</b>　正 {{hover.group.positive}} · 负 {{hover.group.negative}}<br/>最强闪　</template>
   <template v-else><b>{{hover.line||'格点 '+hover.id}}</b>　{{Math.floor(hover.id/71)}} 行 {{hover.id%71}} 列<br/></template>
@@ -126,10 +126,10 @@ const ranges=computed(()=>[Math.max(...props.view.raw).toFixed(0)+' '+unit.value
  <div v-if="panel" class="layerMenu">
   <div class="row"><b>地图图层</b><button @click="panel=false" title="关闭"><I name="close"/></button></div>
   <template v-if="cityMode">
-   <label><input type="checkbox" v-model="sh.roads"/>示意路网</label>
-   <label><input type="checkbox" v-model="sh.water"/>装饰性水系</label>
-   <label><input type="checkbox" v-model="sh.names"/>虚构区域标注</label>
-   <small>拖动平移，双击放大。边界、路网和区域名称均由程序生成，不对应真实地理位置。</small>
+   <label><input type="checkbox" v-model="sh.roads"/>道路</label>
+   <label><input type="checkbox" v-model="sh.water"/>水系</label>
+   <label><input type="checkbox" v-model="sh.names"/>地名标注</label>
+   <small>拖动平移，双击放大。课程格点位置为教学示意。</small>
   </template>
   <label v-else><input type="checkbox" v-model="grouped"/>聚合落雷点</label>
   <template v-if="!cityMode||sh.overlay">

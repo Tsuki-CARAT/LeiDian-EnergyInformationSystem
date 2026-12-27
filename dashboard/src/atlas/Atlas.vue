@@ -5,6 +5,7 @@ import Trend from './Trend.vue'
 import Relief from './Relief.vue'
 import AskDesk from '../components/AskDesk.vue'
 import {format,pct,pad,signed,date,time,summarise,load,loadRange,forecast,verify,rank,products,interval,streamFrame,replayFrameForChat,levels,colors,type Strike,type Catalog} from './data'
+import {CITY_SCENE} from './city'
 import type {Hit} from './surface'
 const params=new URLSearchParams(location.search)
 const live=params.get('live')==='1'
@@ -16,7 +17,7 @@ const index=ref(Number.isInteger(origin)&&origin>=0&&origin<96?origin:0)
 const speed=ref(Math.min(100,Math.max(.1,Number(params.get('speed'))||1)))
 const loop=ref(params.get('loop')==='1'),playing=ref(false),scale=ref(1),error=ref(''),info=ref(false)
 const full=ref(false),byPeak=ref(true),filter=ref(0),selection=ref<Hit>(),active=ref('')
-const scene=ref('上海')
+const scene=ref(CITY_SCENE)
 const product=ref(0),head=ref(0),metric=ref(1),model=ref(false)
 const cat=shallowRef<Catalog>(),range=shallowRef<Awaited<ReturnType<typeof loadRange>>>()
 const incoming=shallowRef<ReturnType<typeof streamFrame>>(),message=ref('')
@@ -134,14 +135,14 @@ async function refresh(){
 function switchMode(n:number){
  if(n===mode.value)return
  if(n===2)scene.value='3D'
- else if(n!==3)scene.value='上海'
+ else if(n!==3)scene.value=CITY_SCENE
  full.value=false;filter.value=0;mode.value=n;model.value=false
  display.threshold=n===1?.12:.35
  if(n!==3)refresh()
  else {rev++;stop()}
 }
 function chooseLine(id:string){
- if(scene.value==='上海')scene.value='3D'
+ if(scene.value===CITY_SCENE)scene.value='3D'
  active.value=id
  display.layers[2]=true
  const line=allLines.value.find(l=>l.id===id)!

@@ -1,6 +1,7 @@
 import {blur,load,signed} from './data'
 import {clamp,colors,type View,type Hit} from './surface'
 import {cluster,markers} from './markers'
+export const CITY_SCENE='上海'
 export type District={name:string;center:[number,number];path:string}
 type Layer='lake'|'park'|'rivers'|'suzhou'|'huangpu'|'freeway'|'major'|'second'|'local'|'streets'|'rail'|'coast'|'land'
 type Shanghai=Record<Layer,string>&{districts:District[];labels:[string,string,number,number][]}

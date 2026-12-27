@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雷电历史回放 · M5 / M6</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#08131f;--box:#101f30;--line:#263b50;--muted:#9eb5c9;--accent:#55dfc6}
+body{margin:0;color:#eff7ff;background:var(--bg);font:14px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1380px,96%);margin:20px auto}
+header,.row,.controls,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:16px}
+a,summary{color:var(--accent);cursor:pointer;text-decoration:none}
+small,.hint,label,footer{color:var(--muted);font-size:13px}
+button,input,select{background:#0a1826;border:1px solid #395067;color:inherit;border-radius:6px;font:inherit;padding:7px 10px}
+input,select{min-width:0}button{cursor:pointer}button:hover{border-color:var(--accent)}
+button:disabled{opacity:.6;cursor:wait}.primary{background:var(--accent);border-color:var(--accent);color:#062b30;font-weight:700}
+section,.controls,.metrics{background:var(--box);border:1px solid var(--line);border-radius:12px}
+.controls{padding:12px 16px;gap:14px}.controls label{display:flex;align-items:center;gap:7px}
+.controls input,.controls select{color:white}#speed{width:82px}#play{margin-left:auto}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:16px;margin:16px 0}
+section{padding:16px 20px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0}
+.metrics div{border-left:1px solid var(--line);text-align:center}.metrics div:first-child{border:none}
+strong{display:block;font:600 28px/1.4 Consolas,monospace}
+.positive{color:#ffaf62}.negative{color:#63ceff}#time{font-size:22px}
+#status{border:1px solid #2d6667;border-radius:18px;padding:5px 14px;color:var(--accent)}
+#timeline{width:100%;padding:0;accent-color:var(--accent);opacity:1}
+canvas{background:#081522;display:block;width:min(100%,53vh);margin:12px auto;aspect-ratio:71/65}
+.center{justify-content:center}.between{justify-content:space-between}
+.scale{width:84px;height:8px;border-radius:3px;background:linear-gradient(90deg,#0d2032,#12638a,#1bb196,#efd455,#f07349)}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+#forecast{color:#ebd694;overflow-wrap:anywhere;margin-top:5px}
+#messages{flex:auto;height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
+#messages div{margin:10px 0;border-top:1px solid var(--line);padding-top:10px}
+#messages b{color:var(--accent);display:block;margin:4px 0}#messages p{margin-bottom:6px}
+.chat{display:flex;flex-direction:column;flex:auto;gap:12px}
+#q{flex:1}#line{width:108px}.quick button{padding:4px 9px;font-size:13px}
+footer{text-align:center;margin:12px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}section{padding:14px}.controls{gap:8px}strong{font-size:21px}.metrics small{font-size:11px}#play{margin:0}#messages{height:260px}}
+</style>
+<main>
+<header>
+ <div class="row"><h1>雷电历史回放</h1><span id="status" role="status">等待连接</span></div>
+ <div class="row"><small>脱敏教学数据 · 非在线监测</small><a href="/">工具联调 ↗</a></div>
+</header>
+<div class="controls">
+ <label>日期<input id="day" type="date" min="2026-06-01" max="2026-06-30" required></label>
+ <label>预测产品<select id="product"><option value="1h_3h">1h &amp; 3h</option><option value="1h_24">1h × 24</option><option value="3h_8">3h × 8</option></select></label>
+ <label>预测头<select id="head"></select></label>
+ <label>倍速<input id="speed" type="number" min="0.1" max="100" step="any" required></label>
+ <label><input id="loop" type="checkbox">同日循环</label>
+ <button class="primary" id="play">开始回放</button>
+</div>
+<div class="layout">
+ <section>
+  <div class="row between"><h2>起报与观测窗口 · 北京时间</h2><strong id="time">--:--</strong></div>
+  <input id="timeline" type="range" min="0" max="95" value="0" aria-label="起始帧">
+  <div class="row between hint"><span id="index">第 1 / 96 帧</span><span>北 ↑　65 × 71 格 · 2 km</span></div>
+  <canvas width="710" height="650" id="map" aria-label="预测概率与本帧落雷点，西南原点"></canvas>
+  <div class="row center hint"><span class="positive">＋ 正闪</span><span class="negative">● 负闪</span><span>○ 零电流</span><span>预测 0%</span><span class="scale"></span><span>100%</span></div>
+  <p id="cell" class="hint" style="margin-top:8px">移动鼠标可查看单格次数、峰值和原始概率。</p>
+ </section>
+ <div class="side">
+  <div class="metrics">
+   <div><small>入格落雷 / 次</small><strong id="count">—</strong></div>
+   <div><small>正闪 / 次</small><strong id="pos" class="positive">—</strong></div>
+   <div><small>负闪 / 次</small><strong id="neg" class="negative">—</strong></div>
+   <div><small>绝对峰值 / kA</small><strong id="peak">—</strong></div>
+  </div>
+  <section><h2>同起报帧预测</h2><p id="forecast">等待回放帧</p><small>落雷点仅表示本帧 15 分钟内的观测，不代表预测有效窗内的全部事件。</small></section>
+  <section class="chat">
+   <div class="row between"><h2>智能研判 · 本地规则</h2><button id="clear">新对话</button></div>
+   <div id="messages" aria-live="polite"><p class="hint">发送时锁定当前帧。追问“那 FDR-05 呢？”会保留上次时段，问“当前帧呢？”会跟随播放进度。</p></div>
+   <div class="row quick">
+    <button data-q="当前帧全域实况落雷">全域实况</button>
+    <button data-q="当前帧格点概率">格点概率</button>
+    <button data-q="当前帧线路风险">线路风险</button>
+    <button data-q="当前帧联合研判">联合研判</button>
+   </div>
+   <form id="ask"><input id="line" placeholder="线路选填" aria-label="当前帧线路" maxlength="90">
+    <input id="q" placeholder="输入问题或追问" aria-label="问题" required maxlength="500" autocomplete="off">
+    <button class="primary" id="send">发送</button></form>
+   <small>显式指定的线路优先。断流、结束或切换播放条件时清空当前帧及会话上下文。</small>
+  </section>
+ </div>
+</div>
+<footer>仅验证历史数据回放与显示链路 · 事件时间按北京时间展示 · 不能定位单塔或用于生产决策</footer>
+</main>
+<script type="module" src="/history.js"></script>
+</html>

@@ -30,6 +30,168 @@
           "misses": 0,
           "hit_rate": null
         }
+      },
+      "per_line": {
+        "FDR-01": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-02": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-03": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-04": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-05": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-06": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-07": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-08": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-09": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        },
+        "FDR-10": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 668
+          }
+        }
       }
     },
     "3h_8": {
@@ -55,6 +217,168 @@
           "misses": 0,
           "hit_rate": null
         }
+      },
+      "per_line": {
+        "FDR-01": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-02": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-03": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-04": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-05": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-06": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-07": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-08": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-09": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        },
+        "FDR-10": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 2672
+          }
+        }
       }
     },
     "1h_24": {
@@ -79,6 +403,168 @@
           "hits": 0,
           "misses": 0,
           "hit_rate": null
+        }
+      },
+      "per_line": {
+        "FDR-01": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-02": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-03": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-04": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-05": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-06": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-07": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-08": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-09": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
+        },
+        "FDR-10": {
+          "红": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          },
+          "橙": {
+            "alerts": 0,
+            "hits": 0,
+            "misses": 0,
+            "hit_rate": null,
+            "evaluated": 8016
+          }
         }
       }
     }

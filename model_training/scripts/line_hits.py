@@ -9,13 +9,15 @@ from line_risk import inventory, rank
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def diagnostic(p, truth, lines):
+def diagnostic(p, truth, lines, per_line=None):
     """Count one alert per origin, head and line. The truth window is pre-aligned."""
     if p.shape != truth.shape or truth.dtype != bool or p.ndim != 2 or p.shape[1] != 4615:
         raise ValueError("告警与同窗标签未对齐")
     if not len(lines) or not len(p):
         raise ValueError("缺少线路或预测")
     by_id = {line.name: np.unique(line.cells) for line in lines}
+    if per_line is None:
+        per_line = {}
     stats = {level: [0, 0] for level in ("红", "橙")}
     for grid, obs in zip(p, truth, strict=True):
         for row in rank(grid.reshape(65, 71), lines):
@@ -24,6 +26,9 @@ def diagnostic(p, truth, lines):
                 hit = obs[by_id[row["line_id"]]].any()
                 stats[level][0] += 1
                 stats[level][1] += int(hit)
+                item = per_line.setdefault(row["line_id"], {key: [0, 0] for key in ("红", "橙")})
+                item[level][0] += 1
+                item[level][1] += int(hit)
     return stats
 
 
@@ -79,6 +84,10 @@ def run():
             probs = predict(features, lock, line, "validation", counts)
             packed = archive[base.PRODUCT_ARRAYS[line][0]]
             heads = []
+            per_line = {
+                item.name: {level: [0, 0] for level in ("红", "橙")}
+                for item in lines
+            }
             for i, (raw, h) in enumerate(zip(probs, spec["heads"], strict=True)):
                 method = spec["method"]
                 cfg = params["products"][line]["heads"][i]["methods"][method]
@@ -86,11 +95,22 @@ def run():
                 y = truth_for_head(packed[i], counts, a, b, h["window"])
                 old = metrics["splits"]["validation"][line]["heads"][i]["methods"][method]
                 base.require(direct(p, y, cfg["threshold"]) == old["point"], "未复现冻结验证结果")
-                heads.append(diagnostic(p, y, lines))
+                heads.append(diagnostic(p, y, lines, per_line))
             summary = summarize(heads)
             n = len(lines) * (b - a) * len(heads)
+            per_line_evaluated = (b - a) * len(heads)
+            line_summary = {
+                line_id: {
+                    level: dict(alerts=pair[0], hits=pair[1], misses=pair[0] - pair[1],
+                                hit_rate=pair[1] / pair[0] if pair[0] else None,
+                                evaluated=per_line_evaluated)
+                    for level, pair in values.items()
+                }
+                for line_id, values in per_line.items()
+            }
             results[line] = dict(
-                version=spec["version"], method=method, evaluated=n, summary=summary
+                version=spec["version"], method=method, evaluated=n, summary=summary,
+                per_line=line_summary
             )
             for level, s in summary.items():
                 rate = "无告警，无法计算" if not s["alerts"] else f"{s['hit_rate']:.2%}"
@@ -98,6 +118,23 @@ def run():
                     f"|{line}|{level}|{n:,}|{s['alerts']}|{s['hits']}|{s['misses']}|{rate}|"
                 )
             print(line, n, summary["合计"], flush=True)
+    rows += [
+        "",
+        "## 按线路统计",
+        "",
+        "每条线路按对应产品全部验证起报与预测头累计。告警次数为命中率分母。无告警时命中率不定义。",
+        "",
+        "|产品|线路|等级|线路评测次数|告警|命中|未命中|命中率|",
+        "|---|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for product, item in results.items():
+        for line_id, levels in sorted(item["per_line"].items()):
+            for level, stat in levels.items():
+                rate = "无告警，无法计算" if stat["hit_rate"] is None else f"{stat['hit_rate']:.2%}"
+                rows.append(
+                    f"|{product}|{line_id}|{level}|{stat['evaluated']:,}|{stat['alerts']}|"
+                    f"{stat['hits']}|{stat['misses']}|{rate}|"
+                )
     rows += [
         "",
         "表中的评测次数是所有等级共用的候选总数。命中率分母只取对应等级的告警数。"

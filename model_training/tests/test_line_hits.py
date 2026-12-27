@@ -37,11 +37,17 @@ class LineHitDiagnosticTests(unittest.TestCase):
         self.assertEqual(summary["橙"], dict(alerts=0, hits=0, misses=0, hit_rate=None))
 
     def test_same_cell_towers_and_repeated_strokes_count_once(self):
-        result = self.sample(0.50, True)
+        prediction = np.zeros((1, 4615), dtype=np.float64)
+        prediction[0, 71] = 0.50
+        truth = np.zeros((1, 4615), dtype=bool)
+        truth[0, 71] = True
+        per_line = {self.line.name: {"红": [0, 0], "橙": [0, 0]}}
+        result = diagnostic(prediction, truth, [self.line], per_line)
         summary = summarize([result])
         self.assertEqual(result["红"], [1, 1])
         self.assertEqual(summary["红"]["alerts"], 1)
         self.assertEqual(summary["红"]["hits"], 1)
+        self.assertEqual(per_line[self.line.name]["红"], [1, 1])
 
     def test_window_is_left_closed_right_open(self):
         counts = np.zeros((5, 4615), dtype=np.int32)

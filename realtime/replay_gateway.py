@@ -13,11 +13,19 @@ from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
 from agent import forecast_verification, local_forecasts
-from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
+from agent.data_provider import (
+    COUNT,
+    DataError,
+    ToolInputError,
+    align,
+    data_source,
+    parse_time,
+    provider,
+)
 from agent.forecast import HEAD_COUNTS, Product, Selection
 from agent.openai_planner import configured_planner
 from agent.planner import TIME, requests_current
-from realtime.history import assemble
+from realtime.history import ReplayBinding, assemble, bind_reply
 from realtime.observations import ObservationDataError, observation_provider
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
@@ -128,6 +136,7 @@ class Context(BaseModel):
     head: int | None = Field(None, ge=1, le=24)
     valid_start: str | None = Field(None, max_length=100)
     valid_end: str | None = Field(None, max_length=100)
+    replay_binding: ReplayBinding | None = None
 
 
 class ReplaySelection(Selection):
@@ -143,35 +152,56 @@ class Question(BaseModel):
     replay: ReplaySelection | None = None
     max_iterations: int = Field(6, ge=1, le=20)
 
+    def asks_current(self):
+        if not requests_current(self.message):
+            return False
+        stamp = TIME.search(self.message)
+        if not stamp:
+            return True
+        # A timestamp restating the playing frame must not bypass its version check.
+        try:
+            return self.current_frame is not None and parse_time(stamp[0]) == parse_time(
+                self.current_frame
+            )
+        except ToolInputError:
+            return False
+
 
 @app.post("/api/chat")
 def chat(body: Question):
-    context = body.context.model_dump()
+    context = body.context.model_dump(exclude={"replay_binding"})
+    binding = body.context.replay_binding
     view = body.replay
     # Freeze UI defaults at send time only on a fresh request for the playing frame.
     # An ordinary change of line must keep the previous issue time, head and window.
-    current = view and requests_current(body.message) and not TIME.search(body.message)
+    current = body.asks_current()
     if current:
+        binding = None
+    elif binding and (data_source() != "local" or not binding.matches(context["time"], context)):
+        raise ToolInputError("回放版本与上次查询的起报、产品或预测头不一致，请重新选择当前帧。")
+    if current and view:
         if data_source() != "local" or view.head > HEAD_COUNTS[view.product]:
             raise ToolInputError("请核对本地历史回放模式、产品和预测头。")
         context.update(product=view.product, head=view.head)
         if view.line_id:
             context.update(line_id=view.line_id, cell_id=None, selected_line=True)
+        if "sidecar_sha256" in view.model_fields_set and body.current_frame:
+            try:
+                frame = parse_time(body.current_frame)
+            except ToolInputError:
+                frame = None  # The planner asks for a valid frame in this case.
+            if frame and frame == align(frame):
+                binding = ReplayBinding(
+                    frame_time=frame.isoformat(), **view.model_dump(exclude={"line_id"})
+                )
     result = run_agent(
         body.message,
         context=context,
         current_frame=body.current_frame,
         max_iterations=body.max_iterations,
     )
-    if current and view.sidecar_sha256:
-        for item in result["trace"]:
-            data = item["result"].get("data") or {}
-            if (
-                data.get("product") == view.product
-                and data.get("head") == view.head
-                and data.get("sidecar_sha256") != view.sidecar_sha256
-            ):
-                raise DataError("当前帧预测版本已变化，请刷新回放后重新提问。")
+    if binding or (current and view):
+        bind_reply(result, binding)
     return result
 
 
@@ -226,8 +256,14 @@ async def observation_replay_events(
     clear = dict(clear_observation=True, observation=None)
     if selection is not None:
         clear.update(clear_forecast=True, forecast=None, current_frame=None)
+    pending_end = None
     while not await request.is_disconnected():
         try:
+            if pending_end:
+                # Only the combined stream waits here. The page clears both layers on end.
+                await asyncio.to_thread(source.check_snapshot)
+                yield pending_end
+                return
             frame, fields = await asyncio.to_thread(assemble, source, day, index, selection)
         except ObservationDataError:
             yield event(
@@ -251,12 +287,12 @@ async def observation_replay_events(
             replay_ts=datetime.now(timezone.utc).isoformat(),
         )
         yield event("frame", dict(common, status="playing", observation=frame, **fields))
-        index += 1
-        if index == 96:
-            if not loop:
-                yield event("end", dict(common, status="ended", **clear))
+        index = (index + 1) % 96
+        if not index and not loop:
+            pending_end = event("end", dict(common, status="ended", **clear))
+            if selection is None:
+                yield pending_end
                 return
-            index = 0
         await asyncio.sleep(0.8 / speed)
 
 

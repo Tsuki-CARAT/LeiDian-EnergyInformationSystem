@@ -35,11 +35,13 @@ async function check(browser) {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.setDefaultTimeout(60000);
-  const status = pattern => page.locator("#status").filter({hasText:pattern}).waitFor();
+  const status = (pattern,timeout) => page.locator("#status").filter({hasText:pattern}).waitFor({timeout});
   const shot = name => page.screenshot({path:out+"/"+name+".png",fullPage:true});
   async function cleared() {
     assert.equal(await page.locator("#time").innerText(),"--:--");
-    assert.equal(await page.locator("#count").innerText(),"—");
+    for (const id of ["count","pos","neg","peak"]) {
+      assert.equal(await page.locator("#"+id).innerText(),"—");
+    }
     assert.equal(await page.locator("#forecast").innerText(),"无当前预测");
     assert.ok(await page.locator("#timeline").isEnabled());
   }
@@ -71,23 +73,55 @@ async function check(browser) {
   await page.locator("#product").selectOption("3h_8");
   await status(/历史回放/);
   assert.equal(await page.locator("#head").inputValue(),"1");
+  await page.goto(root+"/?live=1&speed=0.25&start=95&loop=0");
+  await page.locator("#time").filter({hasText:"23:45"}).waitFor();
   active.destroy();
-  await status(/断流|超时/);
+  await status(/断流/,1500);
   await cleared();
   await shot("offline");
   assert.equal((await ask("当前帧落雷")).outcome,"clarify");
   await page.locator("#play").click();
-  await status(/历史回放/);
+  await page.locator("#time").filter({hasText:"23:45"}).waitFor();
   await page.locator("#play").click();
+  await status(/已停止/,1500);
   await cleared();
-  await page.goto(root+"/?live=1&speed=4&start=94&loop=0");
-  await status(/已结束/);
-  await cleared();
+
+  // Receiving a frame event does not guarantee that the browser can paint it.
+  // Count animation frames with the last window, its metrics and the locked slider.
+  await page.addInitScript(() => {
+    const sample = window.lastWindow = {start:null, end:null, paints:0};
+    const visible = () => document.querySelector("#time")?.innerText.startsWith("23:45");
+    new MutationObserver(() => {
+      if (visible()) sample.start ??= performance.now();
+      else if (sample.start !== null) sample.end ??= performance.now();
+    }).observe(document,{subtree:true,childList:true,characterData:true});
+    function paint() {
+      if (sample.end !== null) return;
+      const slider = document.querySelector("#timeline");
+      if (visible() && slider?.disabled && slider.value==="95" &&
+          document.querySelector("#count").innerText!=="—") sample.paints++;
+      requestAnimationFrame(paint);
+    }
+    requestAnimationFrame(paint);
+  });
+  const timings = [];
+  for (const start of [94,95]) {
+    const speed = 0.5;
+    await page.goto(root+"/?live=1&loop=0&speed="+speed+"&start="+start);
+    await status(/已结束/);
+    await cleared();
+    const {start:shown, end, paints} = await page.evaluate(() => window.lastWindow);
+    const ms = Math.round(end-shown);
+    assert.ok(shown!==null && end!==null && paints>=2,"末帧未跨动画帧呈现，起点 "+start);
+    assert.ok(ms>=0.75*800/speed && ms<=1.5*800/speed,"末帧停留时间异常，起点 "+start+"，"+ms+" ms");
+    timings.push("起点 "+start+"，倍速 "+speed+"，末帧显示 "+ms+" ms，动画帧采样 "+paints+" 次");
+  }
   assert.equal((await ask("当前帧落雷")).outcome,"clarify");
   await shot("ended");
   assert.deepEqual(errors,[]);
   const log = new Date().toISOString()+" · "+browser.version()+" · API 端口 "+apiPort+
-    " · 本地历史联调页通过自动播放、滑块禁用、逐帧刷新、当前帧与跨帧追问、产品切换、断流清空、重连、停止和结束核验。\n";
+    " · 本地历史联调页通过自动播放、滑块禁用、逐帧刷新、当前帧与跨帧追问、产品切换、断流清空、重连、停止和结束核验。\n"+
+    timings.join("\n")+"\n";
   await fs.appendFile(out+"/browser.log",log);
   console.log(log);
 }

@@ -30,21 +30,27 @@ GET /api/replay?day=2026-06-15&product=1h_3h&head=2&start=0&speed=1&loop=0
 | --- | --- |
 | day | 北京时间日期，默认 2026-06-15，须在观测覆盖日期内 |
 | product、head | 成对给出。默认双头第 2 头。1h_24、3h_8、1h_3h 分别从 1 计至 24、8、2 |
-| start、speed、loop | 起点 0–95，倍速 0.1–100，基准帧间等待 0.8 秒。loop=1 从 95 回到同一天的 0，loop=0 发 end 后结束 |
+| start、speed、loop | 起点 0–95，倍速 0.1–100。每帧等待 0.8 / speed 秒。第 96 帧也保留一个间隔，然后 loop=1 回到同一天的第 1 帧，loop=0 发 end 后结束 |
 
 - `frame` 事件的 `mode=historical_replay`，`is_mock=false`。`frame_time` 为窗口起点及预测起报，`replay_ts` 为实际推送时间，`frame_index` 从 0 开始。时间含时区，前端用北京时间展示。`observation.events[].event_time` 保留事件时间。窗口左闭右开，时长 15 分钟。
 - `observation.summary` 分列全量和入格，地图与工具只计入格。`grids.count` 和 `grids.max_abs_current_ka` 位于 observation 下，65 行 × 71 列，西南原点，绘图纵坐标为 64 − row。正值为正闪，负值为负闪，零值只计次数。空格峰值为 null。
 - `selection` 表示所选产品与头。顶层 `forecast` 与同参 `/api/forecast` 一致，包含预测原场、版本、阈值、有效窗及排行。按起报对齐，不把本帧 15 分钟落雷当成整个有效窗的标签。事后对照另查 `/api/forecast/verification`。观测内部的 forecast 保持 null。
 - `forecast_status=unavailable` 时顶层 forecast 为 null，`clear_forecast=true`，显示 `forecast_error` 并清空旧预测。观测文件或清单失效会发 `end`，状态为 `source_changed`。正常结束状态为 `ended`。收到 end 或连接异常后清空两层并调用 EventSource.close()，不要使用 end 中的最后时刻提问。
-- `POST /api/chat` 原样回传上次 context，current_frame 取发送时的 frame_time。可选 replay 传 selection、所选 line_id 和 forecast.meta.sidecar_sha256。只有明确询问当前且未给出绝对时间时才使用播放选项。显式线路优先。若同头同产品的摘要已变化，拒绝返回错版结果。旧客户端可以省略 replay。
+- 正常播放到末帧时，由网关控制显示间隔。客户端收到 end 立即清空。连接异常、用户停止或切换播放条件时也应立即清空，无需等满一个间隔。#36 纯观测接口和 mock 流维持原结束时序。
 - 当前分支提供 FastAPI 历史联调页。#16 的 Vue 开发代理可以转发上述两个接口。其模拟页面检查 data.frame 和 is_mock，正式接入时需按 mode 分支解析、切换图层并接收本地问答。代理连通不代表正式 Vue 页面已完成历史图层验收。
+
+## 当前帧与多轮问答
+
+1. 调用 `POST /api/chat` 时，`current_frame` 取发送时的 `frame_time`。`replay` 传同一帧的 product、head、所选 line_id 以及 `forecast.meta.sidecar_sha256`。页面上没有预测时明确传 `sidecar_sha256: null`。旧客户端可以省略 replay 或摘要，但无法证明首次查询与页面同版。
+2. 问“当前帧线路风险”时，即使首轮需要追问线路，响应的 `context.replay_binding` 也会保留北京时间起报、产品、头和摘要。每轮原样回传 context，勿用新播放帧覆盖其中字段。补线路或换线沿用该绑定。明确提问“当前帧”时改用发送时的选择。问句给出的其他起报、产品、头或线路优先，切换预测场后按新查到的证据绑定。
+3. 同一预测场的版本已变、文件撤回或原先缺帧后补发时，接口返回 HTTP 503 和中文刷新提示，不返回错版答案、工具轨迹或证据。此时保留原 context，刷新回放后重新询问当前帧。若预测仍缺失，联合研判保留已核验的实况。单独查实况不依赖预测版本。
 
 ## 可复现验收
 
 以下命令在相同 local 环境执行。报告和截图含本机教学信息，只保存在被忽略的 results 目录，勿推送。
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m pytest -q tests/test_history.py tests/test_active_observations.py tests/test_observation_regressions.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_history.py tests/test_history_timing.py tests/test_active_observations.py tests/test_observation_regressions.py
 .\.venv\Scripts\python.exe -m scripts.verify_issue21 --day 2026-06-15
 .\.venv\Scripts\python.exe -m scripts.verify_issue21 --day 2026-06-23 --product 1h_3h --head 2 --require-frozen
 ~~~
@@ -60,4 +66,4 @@ $env:REPLAY_PORT = "8765"
 node scripts/verify_replay_page.cjs
 ~~~
 
-浏览器版本、运行记录和播放、断流、结束截图位于 `results/issue21-browser/`。本地 SSE 不覆盖 Kafka、Flink、水位线、迟到处理、checkpoint、分区或背压。
+浏览器脚本从编号 94 和 95 分别以 0.5 倍速启动，记录 23:45–00:00 窗口的显示时长和动画帧采样数，预期约 1.6 秒。另在末帧主动停止和切断连接，检查时间、指标、预测与问答状态清空。浏览器版本、运行记录和截图位于 `results/issue21-browser/`。本地 SSE 不覆盖 Kafka、Flink、水位线、迟到处理、checkpoint、分区或背压。

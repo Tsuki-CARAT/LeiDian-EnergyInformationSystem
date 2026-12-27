@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from test_local_forecasts import PRODUCTS, bundle, publish_fixture, write  # noqa: F401
+from test_local_forecasts import PRODUCTS, bundle, publish_fixture, update_side, write  # noqa: F401
 
 from agent import local_observations as local
 from agent.data_provider import parse_time
@@ -137,6 +137,149 @@ def test_followup_pins_window_until_explicit_current(client):
         ),
     )
     assert bad.status_code == 503 and "版本" in bad.json()["error"]
+
+
+@pytest.fixture
+def playback(client):
+    first, second, gap, *_ = receive(client, "&start=51")
+
+    def options(frame):
+        meta = (frame["forecast"] or {}).get("meta", {})
+        return dict(
+            current_frame=frame["frame_time"],
+            replay=dict(frame["selection"], sidecar_sha256=meta.get("sidecar_sha256")),
+        )
+
+    return options(first), options(second), options(gap)
+
+
+def post_chat(client, message, view, context=None, **options):
+    return client.post(
+        "/api/chat", json=dict(message=message, context=context or {}, **view, **options)
+    )
+
+
+def republish_risk(root):
+    """Replace both files with another internally consistent synthetic forecast."""
+    path = root / "index.json"
+    index = json.loads(path.read_bytes())
+    entry = next(e for e in index["entries"] if e["stem"] == "1h_3h-0")
+    frame_file = root / "1h_3h-0.frame.json"
+    side_file = root / "1h_3h-0.sidecar.json"
+    frame = json.loads(frame_file.read_bytes())
+    side = json.loads(side_file.read_bytes())
+    frame["probability_grid"][0][1] = 0.1
+    row = next(r for r in side["risks"] if r["line_id"] == "FDR-92")
+    row.update(exposed_towers=0, tower_prob_mean=0.1, risk_score=0.1, risk_level="蓝")
+    entry["identity"]["frame_sha256"] = write(frame_file, frame)
+    side["identity"] = entry["identity"]
+    entry["sidecar_sha256"] = write(side_file, side)
+    write(path, index)
+
+
+@pytest.mark.parametrize(
+    "question,follow,change",
+    [
+        ("当前帧线路风险", "FDR-92", "risk"),
+        ("当前帧 FDR-91 风险", "那 FDR-92 呢？", "risk"),
+        ("当前帧 FDR-91 风险", "那 FDR-92 呢？", "threshold"),
+        ("当前帧 FDR-91 联合研判", "那 FDR-92 呢？", "withdraw"),
+        ("当前帧全域格点概率", "哪些线路需要重点值守？", "threshold"),
+    ],
+)
+def test_followup_rejects_changed_publication(client, history, playback, question, follow, change):
+    first, second, _ = playback
+    initial = post_chat(client, question, first).json()
+    pending = follow == "FDR-92"
+    assert initial["outcome"] == ("clarify" if pending else "answered")
+    context = initial["context"]
+    assert context["replay_binding"] == dict(
+        frame_time=parse_time(first["current_frame"]).isoformat(), **first["replay"]
+    )
+    if change == "withdraw":
+        (history / "1h_3h-0.sidecar.json").unlink()
+    elif change == "threshold":
+        update_side(history, lambda identity: identity.update(threshold=0.82))
+    else:
+        republish_risk(history)
+        fresh = client.get("/api/forecast", params=dict(time=first["current_frame"], **VIEW)).json()
+        row = next(r for r in fresh["rank"] if r["line_id"] == "FDR-92")
+        assert (row["risk_score"], row["risk_level"]) == (0.1, "蓝")
+    response = post_chat(client, follow, first if pending else second, context)
+    assert response.status_code == 503
+    body = response.json()
+    assert set(body) == {"ok", "error"} and not body["ok"]
+    assert "版本" in body["error"] and "刷新" in body["error"]
+
+
+def test_binding_survives_multiple_turns_and_explicit_changes(client, history, playback):
+    first, second, gap = playback
+    initial = post_chat(client, "当前帧线路风险", first).json()
+    answered = post_chat(client, "FDR-91", second, initial["context"]).json()
+    context = answered["context"]
+    assert context["replay_binding"] == initial["context"]["replay_binding"]
+    assert context["replay_binding"]["frame_time"] == "2026-06-15T12:45:00+08:00"
+    update_side(history, lambda identity: identity.update(threshold=0.82))
+    assert post_chat(client, "那 FDR-92 呢？", {}, context).status_code == 503
+    # A different spelling of the same issue cannot drop the digest, even on budget exhaustion.
+    limited = post_chat(client, "2026-06-15 12:45 FDR-92 风险", second, context, max_iterations=1)
+    assert limited.status_code == 503
+    observed = post_chat(client, "单独查该线路实况落雷", second, context).json()
+    assert [row["tool"] for row in observed["trace"]] == ["query_lightning"]
+    for q in ("那当前帧呢？", "2026-06-15 13:00 FDR-92 风险"):
+        next_turn = post_chat(client, q, second, context).json()
+        assert next_turn["outcome"] == "answered"
+        assert next_turn["context"]["replay_binding"] == dict(
+            frame_time=parse_time(second["current_frame"]).isoformat(), **second["replay"]
+        )
+    changed = post_chat(client, "3h_8 第2头", second, context).json()
+    assert changed["context"]["replay_binding"]["product"] == "3h_8"
+    missing = post_chat(client, "当前帧联合研判", gap, context).json()
+    assert missing["outcome"] == "partial"
+    assert missing["context"]["replay_binding"]["sidecar_sha256"] is None
+
+
+def test_missing_forecast_cannot_silently_appear_on_followup(client, playback):
+    first, second, _ = playback
+    # The browser saw no prediction. A publication has arrived before the next request.
+    blank = dict(first, replay=dict(VIEW, sidecar_sha256=None))
+    pending = post_chat(client, "当前帧线路风险", blank).json()
+    assert pending["outcome"] == "clarify"
+    late = post_chat(client, "FDR-92", second, pending["context"])
+    assert late.status_code == 503 and "刷新" in late.json()["error"]
+    fresh = post_chat(client, "当前帧 FDR-92 风险", first, pending["context"]).json()
+    assert fresh["outcome"] == "answered"
+    assert fresh["context"]["replay_binding"]["sidecar_sha256"] == first["replay"]["sidecar_sha256"]
+
+
+def test_explicit_timestamp_restating_current_frame_checks_displayed_digest(
+    client, history, playback
+):
+    first, second, _ = playback
+    previous = post_chat(client, "当前帧 FDR-91 风险", second).json()
+    update_side(history, lambda identity: identity.update(threshold=0.82))
+    stale = post_chat(client, "当前帧（2026-06-15 12:45）FDR-92 风险", first, previous["context"])
+    assert stale.status_code == 503 and "版本" in stale.json()["error"]
+    other = post_chat(
+        client, "当前帧改查 2026-06-15 13:00 的风险", first, previous["context"]
+    ).json()
+    assert other["context"]["replay_binding"] == previous["context"]["replay_binding"]
+
+
+def test_legacy_replay_and_inconsistent_context(client, history, playback):
+    first, _, _ = playback
+    legacy = dict(first, replay=VIEW)
+    initial = post_chat(client, "当前帧 FDR-91 风险", legacy).json()
+    context = initial["context"]
+    assert context["replay_binding"]["sidecar_sha256"] == first["replay"]["sidecar_sha256"]
+    bad = dict(context, head=1)
+    assert post_chat(client, "那 FDR-92 呢？", {}, bad).status_code == 422
+    unknown = post_chat(client, "那 FDR-99 呢？", {}, context).json()
+    assert unknown["outcome"] == "error" and "线路" in unknown["answer"]
+    invalid = post_chat(client, "当前帧线路风险", dict(first, current_frame="无效"), context).json()
+    assert invalid["outcome"] == "clarify" and "replay_binding" not in invalid["context"]
+    update_side(history, lambda identity: identity.update(threshold=0.82))
+    assert post_chat(client, "那 FDR-92 呢？", legacy, context).status_code == 503
 
 
 @pytest.mark.parametrize(

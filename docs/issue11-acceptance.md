@@ -24,6 +24,8 @@ The line geometries in the export are unavailable. The dashboard therefore shows
 
 Across 334 validation origins and 10 lines, the three products contributed 113,560 candidate line-head evaluations. No red or orange alerts were emitted. Their rates are therefore undefined and stored as JSON `null`, with “无告警，无法计算” in the report. This is a teaching diagnostic and does not establish operational safety. Synthetic tests cover red/orange hit and miss, no-alert null rates, duplicate cell/stroke counting and the half-open window boundary.
 
+`model_training/results/line_hits.md` and `line_hits.json` include product-and-level totals plus each individual line's red/orange candidate denominator, alert count, hits, misses and nullable rate. Each line has 668 candidate evaluations for `1h_3h`, 2,672 for `3h_8` and 8,016 for `1h_24`.
+
 ## Reproduction and checks
 
 From the repository root, start the local API with the course virtual environment and local-only export paths configured, then start Vite from `dashboard`. With Chrome running headlessly on DevTools port 9222, run:

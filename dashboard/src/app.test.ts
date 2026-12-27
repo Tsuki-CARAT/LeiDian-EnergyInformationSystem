@@ -31,19 +31,52 @@ test('冻结预测读取连续 +08:00 起报，切换后不保留旧帧且不回
  vi.stubGlobal('fetch',vi.fn(async (input:RequestInfo|URL)=>{
   const url=String(input);urls.push(url)
   if(url.includes('/capabilities'))return new Response(JSON.stringify({ok:true,data:{forecast_ranges:[{product:'1h_24',head:1,start:meta.frame_time,frames:2,stage:'frozen'}]}}))
-  if(url.includes('/verification'))return new Response(JSON.stringify({source_kind:'post_event_verification',meta,lightning_points:[],actual_count:Array.from({length:65},()=>Array(71).fill(0)),actual_peak_ka:Array.from({length:65},()=>Array(71).fill(0)),grades:{},metrics:{tp:0,fp:0,fn:0,tn:4615,POD:null,FAR:null,CSI:null}}))
+  if(url.includes('/verification'))return new Response(JSON.stringify({source_kind:'post_event_verification',meta,lightning_points:[],actual_count:Array.from({length:65},()=>Array(71).fill(0)),actual_peak_ka:Array.from({length:65},()=>Array(71).fill(0)),grade_lower_bounds:{probability:[.2,.35,.5],conditional_count:[2,5,10],conditional_peak_ka:[10,30,60]},grades:{probability:Array.from({length:65},()=>Array(71).fill(1)),conditional_count:Array.from({length:65},()=>Array(71).fill(1)),conditional_peak_ka:Array.from({length:65},()=>Array(71).fill(1))},metrics:{tp:0,fp:0,fn:0,tn:4615,POD:null,FAR:null,CSI:null}}))
   if(url.includes('21%3A45%3A00'))return new Response(JSON.stringify({detail:'该时段预测不可用。'}),{status:404})
   return new Response(JSON.stringify({ok:true,meta,frame,rank:[],conditional_count:Array.from({length:65},()=>Array(71).fill(0)),conditional_peak_ka:Array.from({length:65},()=>Array(71).fill(0))}))
  }))
  const app=mountPage()
  try{
   await app.findAll('nav button')[2].trigger('click');await vi.waitFor(()=>expect(app.find('[aria-label="冻结起报时间"]').exists()).toBe(true))
+  await vi.waitFor(()=>expect(app.get('.stats').text()).toContain('同窗实况落雷 0 次'))
   expect(app.findAll('[aria-label="冻结起报时间"] option')).toHaveLength(2)
   expect(urls.some(url=>url.includes('time=2026-06-21T21%3A30%3A00%2B08%3A00'))).toBe(true)
   await app.get('[aria-label="冻结起报时间"]').setValue('1')
   await vi.waitFor(()=>expect(app.get('[role=alert]').text()).toContain('该时段预测不可用'))
   expect(app.find('.stats').exists()).toBe(false)
   expect(app.find('[role=alert]').text()).not.toContain('MOCK-LINE')
+ }finally{app.unmount();vi.unstubAllGlobals()}
+})
+
+test('冻结校验 503 时预测保留、实况 KPI 不冒充零，动态演示可直接返回',async()=>{
+ const meta={frame_time:'2026-06-21T21:30:00+08:00',product:'1h_24',head:1,model_version:'freeze-v1',sidecar_sha256:'abc',valid_start:'2026-06-21T21:30:00+08:00',valid_end:'2026-06-21T22:30:00+08:00',threshold:.05,stage:'frozen',is_mock:false}
+ const frame={...sample,is_mock:false,product:'1h_24',frame_time:meta.frame_time,model_version:meta.model_version}
+ vi.stubGlobal('fetch',vi.fn(async(input:RequestInfo|URL)=>{
+  const url=String(input)
+  if(url.includes('/capabilities'))return new Response(JSON.stringify({ok:true,data:{forecast_ranges:[{product:'1h_24',head:1,start:meta.frame_time,frames:2,stage:'frozen'}]}}))
+  if(url.includes('/verification'))return new Response(JSON.stringify({detail:'same-window data unavailable'}),{status:503})
+  return new Response(JSON.stringify({ok:true,meta,frame,rank:[],conditional_count:Array.from({length:65},()=>Array(71).fill(0)),conditional_peak_ka:Array.from({length:65},()=>Array(71).fill(0))}))
+ }))
+ const app=mountPage()
+ try{
+  const nav=app.findAll('nav button');await nav[2].trigger('click')
+  await vi.waitFor(()=>expect(app.get('.monitor').text()).toContain('实况与校验指标不可用'))
+  expect(app.get('.stats').text()).toContain('不可用');expect(app.get('.stats').text()).not.toContain('同窗实况落雷 0 次')
+  await nav[0].trigger('click')
+  expect(nav[0].attributes('aria-pressed')).toBe('true');expect(app.get('.badge').text()).toContain('MOCK');expect(app.find('.timeline').exists()).toBe(true)
+  expect(app.get('.monitor .tools').text()).toContain('演示预测头')
+ }finally{app.unmount();vi.unstubAllGlobals()}
+})
+
+test('离开冻结预测的延迟能力响应不能覆盖动态演示',async()=>{
+ let resolveCapabilities!:(response:Response)=>void
+ vi.stubGlobal('fetch',vi.fn(()=>new Promise<Response>(resolve=>{resolveCapabilities=resolve})))
+ const app=mountPage()
+ try{
+  const nav=app.findAll('nav button');await nav[2].trigger('click');await nav[0].trigger('click')
+  resolveCapabilities(new Response(JSON.stringify({ok:true,data:{forecast_ranges:[{product:'1h_24',head:1,start:'2026-06-21T21:30:00+08:00',frames:2,stage:'frozen'}]}})))
+  await nextTick();await new Promise(resolve=>setTimeout(resolve,0))
+  expect(nav[0].attributes('aria-pressed')).toBe('true');expect(app.get('.badge').text()).toContain('MOCK');expect(app.find('.timeline').exists()).toBe(true)
  }finally{app.unmount();vi.unstubAllGlobals()}
 })
 

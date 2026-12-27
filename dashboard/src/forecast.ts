@@ -1,19 +1,21 @@
-import {adapt,type Frame,type Product,type Point} from './course'
+import {adapt,gradeLowerBounds,type Frame,type Product,type Point} from './course'
 
 export type ForecastRange={product:Product;head:number;start:string;frames:number;stage:string;count_available:boolean;intensity_available:boolean}
 export type Verification={
  source_kind:string
  meta:Record<string,unknown>&{frame_time:string;product:Product;head:number;model_version:string;sidecar_sha256:string}
- lightning_points:{row:number;col:number;cell_id:number;event_time:string;current_ka:number;stroke_type:string}[]
+ lightning_points:{row:number;col:number;cell_id:number;event_time:string;current_ka:number}[]
  actual_count:number[][]
  actual_peak_ka:number[][]
  grades:Record<string,number[][]>
+ grade_lower_bounds:Record<string,number[]>
  metrics:{tp:number;fp:number;fn:number;tn:number;POD:number|null;FAR:number|null;CSI:number|null}
 }
 export type ForecastView=Frame&{
  sourceMeta:Record<string,unknown>&{frame_time:string;product:Product;head:number;model_version:string;sidecar_sha256:string;valid_start:string;valid_end:string;threshold:number;stage:string}
  conditionalCount:number[][]
  conditionalPeak:number[][]
+ gradeLowerBounds:Record<string,number[]>
  verification:Verification|null
  verificationError:string
 }
@@ -52,17 +54,18 @@ export async function loadFrozenForecast(time:string,product:Product,head:number
    exposed_towers:r.exposed_towers,tower_prob_mean:r.tower_prob_mean,cells:[]
   })),
   points:[],sourceMeta:meta,conditionalCount:payload.conditional_count,
-  conditionalPeak:payload.conditional_peak_ka,verification:null,verificationError:''
+  conditionalPeak:payload.conditional_peak_ka,gradeLowerBounds,verification:null,verificationError:''
  }
  const vq=new URLSearchParams({...Object.fromEntries(q.entries()),sidecar_sha256:meta.sidecar_sha256})
  try{
   const check=await json('/api/forecast/verification?'+vq) as unknown as Verification
-  if(check.source_kind!=='post_event_verification'||check.meta.sidecar_sha256!==meta.sidecar_sha256||check.meta.frame_time!==meta.frame_time||check.meta.product!==product||check.meta.head!==head||check.meta.model_version!==meta.model_version||check.meta.valid_start!==meta.valid_start||check.meta.valid_end!==meta.valid_end||!gridShape(check.actual_count)||!gridShape(check.actual_peak_ka)||!Array.isArray(check.lightning_points)){
+  if(check.source_kind!=='post_event_verification'||check.meta.sidecar_sha256!==meta.sidecar_sha256||check.meta.frame_time!==meta.frame_time||check.meta.product!==product||check.meta.head!==head||check.meta.model_version!==meta.model_version||check.meta.valid_start!==meta.valid_start||check.meta.valid_end!==meta.valid_end||!gridShape(check.actual_count)||!gridShape(check.actual_peak_ka)||!Array.isArray(check.lightning_points)||!check.grade_lower_bounds||!['probability','conditional_count','conditional_peak_ka'].every(k=>gridShape(check.grades?.[k])&&Array.isArray(check.grade_lower_bounds[k]))) {
    frame.verificationError='同窗校验版本不一致，已清空实况与指标。'
    return frame
   }
   frame.verification=check
-  frame.points=check.lightning_points.map(e=>[e.cell_id,null,new Date(Date.parse(e.event_time)+8*3600000).toISOString().slice(11,19)] as Point)
+  frame.gradeLowerBounds=check.grade_lower_bounds
+  frame.points=check.lightning_points.map(e=>[e.cell_id,null,new Date(Date.parse(e.event_time)+8*3600000).toISOString().slice(11,19),e.current_ka] as Point)
  }catch(e){
   frame.verificationError=e instanceof Error?`同窗校验不可用，已清空实况与指标。${e.message}`:'同窗校验不可用，已清空实况与指标。'
  }

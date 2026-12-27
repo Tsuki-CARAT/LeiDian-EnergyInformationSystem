@@ -1,6 +1,5 @@
 """Seven typed, deterministic M6 tools. Only execute_tool is exposed to the graph."""
 
-import csv
 from collections import Counter
 from datetime import timedelta
 from functools import wraps
@@ -18,7 +17,6 @@ from agent.data_provider import (
     DataError,
     ToolInputError,
     align,
-    data_dir,
     data_source,
     index_at,
     observations,
@@ -27,6 +25,7 @@ from agent.data_provider import (
 )
 from agent.evidence import valid_result
 from agent.forecast import HEAD_COUNTS, Selection, validity
+from agent.measures import MEASURES, REPORT_PRIORITIES, library, select_measures
 
 Top = Annotated[int, Field(ge=1, le=20)]
 Text = Annotated[str, Field(min_length=1, max_length=100)]
@@ -35,7 +34,6 @@ Level = Literal["红", "橙", "黄", "蓝"]
 CORE_TOOLS = {}
 TOOL_SCHEMAS = {}
 TOOL_INPUTS = {}
-MEASURES = ["measures_library.csv", "regulations_index.csv"]
 
 
 def register(outputs):
@@ -347,34 +345,6 @@ def rank_risk_lines(time: Text, top_n: Top = 5, forecast: Selection | None = Non
     return data, summaries.ranking(data), [source, TOWERS]
 
 
-def library():
-    location = data_dir()
-    tables = []
-    for filename, keys in zip(
-        MEASURES,
-        [
-            {
-                "measure_id",
-                "category",
-                "citation",
-                "priority",
-                "applicable_voltage",
-                "measure_text",
-            },
-            {"reg_id", "code", "title"},
-        ],
-    ):
-        try:
-            with (location / filename).open(encoding="utf-8-sig", newline="") as handle:
-                rows = list(csv.DictReader(handle))
-            if not rows or not all(all(row.get(k) for k in keys) for row in rows):
-                raise ValueError()
-            tables.append(rows)
-        except (OSError, ValueError, csv.Error):
-            raise DataError(f"措施库数据不可用，请检查 {filename}。") from None
-    return tables
-
-
 @register({"items": "array"})
 def search_measures(
     query: Text | None = None,
@@ -385,39 +355,7 @@ def search_measures(
     """从本地措施库检索 10 kV 通用建议，保留原文出处，仅关联可核对的规程。"""
     if line_id:
         observations().line(line_id)
-    measures, regs = library()
-    selected = []
-    for row in measures:
-        if "10kV" not in row["applicable_voltage"].split("/"):
-            continue
-        if query and not any(
-            query.casefold() in row[key].casefold()
-            for key in ("measure_id", "category", "measure_text", "citation")
-        ):
-            continue
-        cite = row["citation"]
-        if not row["priority"].isdigit():
-            raise DataError("措施库优先级无效。")
-        priority = int(row["priority"])
-        if risk_level and priority > {"红": 1, "橙": 2, "黄": 3, "蓝": 3}[risk_level]:
-            continue
-        refs = [r["reg_id"] for r in regs if r["code"] in cite or r["title"] in cite]
-        selected.append(
-            dict(
-                measure_id=row["measure_id"],
-                measure_text=row["measure_text"],
-                citation=cite,
-                priority=priority,
-                reg_ids=refs,
-            )
-        )
-    items = sorted(selected, key=lambda x: (x["priority"], x["measure_id"]))[:top_k]
-    summary = "\n".join(f"{r['measure_id']} {r['measure_text']}〔{r['citation']}〕" for r in items)
-    return (
-        {"items": items},
-        summary or "未检索到匹配措施。",
-        MEASURES,
-    )
+    return select_measures(query, risk_level, top_k)
 
 
 @register(
@@ -446,12 +384,12 @@ def get_data_capabilities():
         "真实在线监测",
     ]
     ranges, errors = ([], []) if src.is_mock else local_forecasts.coverage()
-    products = sorted({r["product"] for r in ranges})
+    products = [] if errors else sorted({r["product"] for r in ranges})
     if src.is_mock:
         tools.extend(
             ["query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"]
         )
-    elif ranges:
+    elif ranges and not errors:
         unsupported.remove("真实预测头或累计预报时段")
         supported.extend(["本地格点预测", "线路风险", "线路排行", "本地预警报告"])
         tools.extend(
@@ -476,7 +414,7 @@ def get_data_capabilities():
             for product in products
         },
         synthetic_heads=HEAD_COUNTS.copy() if src.is_mock else {},
-        schema_version=src.version if src.is_mock else ("1.0.0" if ranges else None),
+        schema_version=src.version if src.is_mock else ("1.0.0" if products else None),
         data_version=src.version,
         available_tools=tools,
         is_mock=src.is_mock,
@@ -499,7 +437,9 @@ def get_data_capabilities():
 def build_report(
     time: Text, top_n: Top = 3, forecast: Selection | None = None, line_id: Text | None = None
 ):
-    """使用工具观测生成五段式模拟预警，缺失知识库时保留缺项。"""
+    """使用工具观测生成五段式预警，缺失知识库时保留缺项。"""
+    if data_source() == "local" and local_forecasts.coverage()[1]:
+        raise DataError("预测索引未通过完整校验，已停止生成报告。")
     meta, _, _ = prediction(time, forecast)
     dt = align(parse_time(time))
     source = provider() if data_source() == "mock" else observations()
@@ -511,12 +451,15 @@ def build_report(
     results = [grid, rank, strikes]
     if line_id:
         results.append(assess_line_risk(line_id, time, forecast=forecast))
-    for level, keyword in summaries.MEASURE_QUERIES:
-        result = execute_tool(
-            "search_measures", {"risk_level": level, "query": keyword, "top_k": 1}
-        )
+    for level in REPORT_PRIORITIES:
+        result = execute_tool("search_measures", {"risk_level": level, "top_k": 1})
         if not result["ok"]:
-            break
+            # Only a genuinely unavailable library allows a report without measures.
+            try:
+                library()
+            except DataError:
+                break
+            raise DataError("措施证据校验失败，已停止生成报告。")
         results.append(result)
     evidence = [{"id": f"E{i}", **result} for i, result in enumerate(results, 1)]
     sources = sorted({src for ev in evidence for src in ev["sources"]})

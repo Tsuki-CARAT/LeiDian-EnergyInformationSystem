@@ -139,6 +139,9 @@ def review(state):
             if name not in caps.get("available_tools", []):
                 decision = "stop"
                 problem = "能力核查显示预测与报告不可用，未生成报告。可改查实况落雷。"
+            elif name == "build_report" and not caps["is_mock"] and not requested:
+                decision = "clarify"
+                problem = "请明确报告的预测产品和预测头，例如双头第 2 头。"
             elif requested and (
                 (
                     caps.get("is_mock")

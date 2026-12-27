@@ -1,11 +1,11 @@
 """Render claims from structured tool fields. The verifier repeats this at the trust boundary."""
 
 from agent.data_provider import data_source, observations, parse_time, provider, usage_note
+from agent.measures import REPORT_PRIORITIES
 
 RISK_NOTE = "按额外合成杆塔表逐塔聚合，风险分不是跳闸概率。"
 LOCAL_RISK_NOTE = "按全部杆塔所在格的原始概率聚合，风险分不是跳闸概率。"
 PRODUCT_NOTE = "共享帧未指定预测头，不能推断具体预报时段。"
-MEASURE_QUERIES = (("红", "避雷器"), ("橙", "接地"), ("黄", "巡视"))
 
 
 def forecast_note(meta):
@@ -60,6 +60,8 @@ def caveats(name, data):
     elif name == "get_data_capabilities":
         if data["is_mock"]:
             notes.extend([PRODUCT_NOTE, "显式选择产品和预测头时仅使用独立合成测试场。"])
+        elif data["forecast_errors"]:
+            notes.append("预测索引校验失败，预测、线路研判、排行和报告已停用。")
         elif data["forecast_ranges"]:
             notes.append("预测按产品、预测头和起报范围提供，区间左闭右开。")
         else:
@@ -133,6 +135,7 @@ def capabilities(data):
     ranges = "".join(
         f" {r['product']} 第 {r['head']} 头（{r['window_kind']}）起报 [{r['start']}, {r['end_exclusive']})。"
         for r in data.get("forecast_ranges", [])
+        if not data.get("forecast_errors")
     )
     return (
         f"北京时间 [{start:%Y-%m-%d}, {end:%Y-%m-%d})，"
@@ -168,10 +171,11 @@ def report_markdown(meta, evidence):
     )
     measures = [ev for ev in evidence if ev["tool"] == "search_measures"]
     recommendations = [
-        f"- {level}色参考 [{ev['id']}] {ev['summary']}"
-        for (level, _), ev in zip(MEASURE_QUERIES, measures)
+        f"- {level}色（本次 {rank['data']['level_distribution'][level]} 条 {r}，优先级 {priority}）"
+        f" [{ev['id']}] {ev['summary']}"
+        for (level, priority), ev in zip(REPORT_PRIORITIES.items(), measures)
     ]
-    if len(measures) < len(MEASURE_QUERIES):
+    if len(measures) < len(REPORT_PRIORITIES):
         recommendations.append("本地措施库不可用，暂不提供建议。")
     mapping = "\n".join(
         f"- [{ev['id']}] {ev['tool']} → {', '.join(ev['sources'])}" for ev in evidence
@@ -187,7 +191,7 @@ def report_markdown(meta, evidence):
             f"逐塔取格点概率后求均值，乘以电压与历史故障系数。{r}",
             focus + "\n".join(table),
             "## 四、措施建议",
-            "按演示关键词检索通用条目，等级与关键词的搭配仅供联调，不代表已触发告警或正式作业规范。",
+            "按项目分级策略选取适用 10 kV 的同优先级条目，同级按措施编号排序。零条线路的等级仅作预案参考，分级对应关系不代表规程要求。",
             "\n".join(recommendations),
             "## 五、说明",
             usage_note() + report_risk_note(meta),

@@ -757,3 +757,78 @@ def test_reject_contradictory_audit_with_fresh_digest(bundle, change):
             params=dict(time=item["identity"]["frame_time"], product="1h_3h", head=2),
         )
         assert r.status_code == 503 and set(r.json()) == {"ok", "error"}
+
+
+def test_partial_corruption_blocks_reports_even_for_an_intact_head(bundle, chat):
+    (bundle / "3h_8-1.frame.json").write_bytes(b"corrupt")
+    result = execute_tool("get_data_capabilities", {})
+    data = result["data"]
+    assert data["forecast_errors"] and data["forecast_ranges"]
+    assert data["registered_products"] == [] and data["available_heads"] == {}
+    assert not {GRID, LINE_RISK, RANK, "build_report"}.intersection(data["available_tools"])
+    assert "query_lightning" in data["available_tools"]
+    assert "本地预警报告" not in result["summary"] and "已停用" in str(result["caveats"])
+    reply = chat(f"{TIME} 双头第2头 生成报告")
+    assert reply["outcome"] == "error" and "不可用" in reply["answer"]
+    assert [t["tool"] for t in reply["trace"]] == ["get_data_capabilities"]
+    assert not call("build_report")["ok"]
+    assert chat(f"{TIME} 全域实况落雷")["outcome"] == "answered"
+
+
+def test_report_collects_product_after_capability_check(chat):
+    pending = chat("生成 2026-06-15 12:45 起的雷电预警报告")
+    assert pending["outcome"] == "clarify" and "预测头" in pending["answer"]
+    assert [t["tool"] for t in pending["trace"]] == ["get_data_capabilities"]
+    answer = chat("双头第2头", pending)
+    assert answer["outcome"] == "answered"
+    assert [t["tool"] for t in answer["trace"]] == ["get_data_capabilities", "build_report"]
+    assert answer["trace"][-1]["result"]["data"]["frame_time"] == TIME
+
+
+def test_issue22_verbatim_questions_and_separate_substitutes(bundle, monkeypatch):
+    from scripts import verify_issue22 as audit
+
+    # Use the course IDs on fictitious lines so the actual prompt and scope are exercised.
+    hashes = json.loads(local.MANIFEST.read_bytes())
+    for name in (local.LINES, local.TOWERS, "1h_3h-0.sidecar.json"):
+        path = bundle / name
+        raw = path.read_bytes().replace(b"FDR-91", b"FDR-05").replace(b"FDR-92", b"FDR-01")
+        path.write_bytes(raw)
+        if name in hashes:
+            hashes[name] = hashlib.sha256(raw).hexdigest()
+    write(local.MANIFEST, hashes)
+    entries = [publish_fixture(bundle, "1h_3h", 2, i) for i in (2006, 2007)]
+    write(bundle / "index.json", dict(schema_version="m6-index-1", entries=entries))
+    (bundle / "measures_library.csv").write_text(
+        "measure_id,category,measure_text,applicable_voltage,citation,priority\n"
+        + "".join(f"S{i},测试,样例{i},10kV,TEST-001,{i}\n" for i in (1, 2, 3)),
+        encoding="utf-8",
+    )
+    (bundle / "regulations_index.csv").write_text(
+        "reg_id,title,code\nA,测试,TEST-001\n", encoding="utf-8"
+    )
+    output = bundle / "review"
+    audit.evaluate(output)
+    records = json.loads((output / "agent_trace.json").read_bytes())
+    rows = {r["id"]: r for r in records}
+    assert [r["id"] for r in records if r["kind"] == "original"] == [f"AQ{i}" for i in range(1, 10)]
+    assert {r["id"] for r in records if r["diff"]} == {"AQ1", "AQ2", "AQ4", "AQ6"}
+    assert all(not r["failures"] and r["actual"]["answer"] for r in records)
+    assert rows["AQ1"]["query"] == "FDR-05 线路 2026-06-15 12:45 起未来 3.5 小时雷电风险如何？"
+    assert rows["AQ1"]["expected"]["tools"] == [LINE_RISK]
+    assert rows["AQ1-boundary"]["actual"]["outcome"] == "clarify"
+    assert rows["AQ4-limit"]["actual"]["iterations"] == 3
+    assert rows["AQ4-limit"]["actual"]["outcome"] == "limit"
+    assert rows["AQ5"]["actual"]["trace"][0]["args"]["line_id"] == "FDR-01"
+    assert rows["AQ6-adapted"]["query"] != rows["AQ6"]["query"]
+    assert rows["AQ6-adapted"]["actual"]["trace"][-1]["result"]["data"]["stage"] == "frozen"
+    assert sum(r["source"] == "mock" for r in records) == 9
+    assert "priority=3" in (output / "risk_report.md").read_text(encoding="utf-8")
+    assert "max_iterations=3" in (output / "agent_eval.md").read_text(encoding="utf-8")
+    # Keep diagnostics on failure and never publish an unverified report.
+    rows["AQ3"]["failures"].append("unexpected scope")
+    monkeypatch.setattr(audit, "run_cases", lambda stamp: records)
+    with pytest.raises(RuntimeError, match="AQ3"):
+        audit.evaluate(bundle / "failed")
+    assert (bundle / "failed" / "agent_trace.json").exists()
+    assert not (bundle / "failed" / "risk_report.md").exists()

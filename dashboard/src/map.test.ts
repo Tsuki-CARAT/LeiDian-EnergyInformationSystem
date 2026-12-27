@@ -2,7 +2,8 @@
 import {mount} from '@vue/test-utils'
 import {afterEach,expect,test,vi} from 'vitest'
 import CourseMap from './components/CourseMap.vue'
-import {shared,demo,type Frame} from './course'
+import type {Frame} from './course'
+import {shared,demo} from './fixtures'
 
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()})
 

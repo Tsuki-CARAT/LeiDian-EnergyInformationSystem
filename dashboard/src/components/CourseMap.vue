@@ -75,7 +75,7 @@ function draw3d(c:CanvasRenderingContext2D){
   trace(c,corners);c.closePath()
   c.fillStyle='#11334a';c.fill()
   if(p.layers[0]){
-   const v=Math.min(6,value*6),i=Math.min(5,Math.floor(v))
+   const v=Math.min(6,Math.sqrt(value)*6),i=Math.min(5,Math.floor(v))
    const color=rgb[i].map((a,j)=>Math.round(a+(rgb[i+1][j]-a)*(v-i)))
    c.fillStyle='rgb('+color.join(',')+')'
    c.globalAlpha=p.opacity*Math.min(1,.15+value/p.threshold)
@@ -138,7 +138,7 @@ function draw3d(c:CanvasRenderingContext2D){
  c.textAlign='right';c.fillText('俯仰 '+Math.round(pitch.value*180/Math.PI)+'°　缩放 '+Math.round(zoom3d.value*100)+'%',810,757)
 }
 
-const coverage=ref<number[]>([])
+
 
 function outline(data:number[],t:number){
  const path=new Path2D()
@@ -159,17 +159,6 @@ function outline(data:number[],t:number){
   }
  }
  return path
-}
-let boundary:Path2D|undefined
-function loadMask(){
- // Synthetic domain used only by the moving demonstration.
- const field=Array.from({length:4615},(_,id)=>{
-   const x=id%71,y=Math.floor(id/71)
-   return +(((x-34+3*Math.sin(y*.23))/29)**2+((y-32+3*Math.sin(x*.34))/28)**2<1)
- })
- coverage.value=field.flatMap((v,i)=>v?[i]:[])
- boundary=outline(smooth(field,.85),.5)
- draw()
 }
 const pos=(id:number)=>[35+(id%71)*11,751-Math.floor(id/71)*11]
 const stops=['#112e62','#155cba','#08b8e3','#32e2be','#f2e769','#ff8438','#ff3555']
@@ -200,16 +189,6 @@ function draw(){
  c.fillStyle=pretty?'#081d36':'#0b2843';c.fillRect(29.5,41.5,781,715)
  c.save()
  c.beginPath();c.rect(29.5,41.5,781,715);c.clip()
- if(pretty&&boundary&&f.lines.some(l=>l.cells.length)){
-  c.fillStyle='#103b58'
-  for(const id of coverage.value){
-   const [x,y]=pos(id)
-   c.fillRect(x-5.5,y-5.5,11,11)
-  }
-  c.shadowColor='#2fa6cf';c.shadowBlur=18
-  c.strokeStyle='#4cb7e1';c.lineWidth=2.5;c.stroke(boundary)
-  c.shadowBlur=0
- }
  if(p.layers[0]){
   const field=f.probability
   const temp=document.createElement('canvas')
@@ -218,7 +197,7 @@ function draw(){
   const arr=smooth(field,p.sigma)
   const max=1
   arr.forEach((v,id)=>{
-   const a=Math.min(6,v/max*6),i=Math.min(5,Math.floor(a))
+   const a=Math.min(6,Math.sqrt(v)*6),i=Math.min(5,Math.floor(a))
    const col=rgb[i].map((x,j)=>Math.round(x+(rgb[i+1][j]-x)*(a-i)))
    tc.fillStyle='rgb('+col.join(',')+')'
    tc.globalAlpha=p.opacity*(Math.min(1,.15+v/Math.max(.01,p.threshold)))
@@ -238,16 +217,13 @@ function draw(){
  for(let i=0;i<=71;i+=pretty?5:1){c.moveTo(29.5+i*11,41.5);c.lineTo(29.5+i*11,756.5)}
  for(let i=0;i<=65;i+=pretty?5:1){c.moveTo(29.5,41.5+i*11);c.lineTo(810.5,41.5+i*11)}
  c.stroke()
- if(pretty&&boundary&&f.lines.some(l=>l.cells.length)){
-  c.strokeStyle='#86e7ff';c.lineWidth=1.55;c.stroke(boundary)
- }
  c.restore()
  c.font='14px Segoe UI';c.fillStyle='#82b8d7';c.textAlign='center'
  for(let x=0;x<=70;x+=5)c.fillText(String(x),35+x*11,777)
  for(let y=0;y<=64;y+=4)c.fillText(String(y),14,755-y*11)
  c.textAlign='left';c.font='16px Microsoft YaHei';c.fillText('65 × 71　每格 2 km　列号向东 →',30,26)
  if(pretty){
-  c.fillStyle='#96d6f5';c.fillText(f.lines.some(l=>l.cells.length)?'青线 · 虚构演示区域':'抽象网格',465,26)
+  c.fillStyle='#96d6f5';c.fillText('脱敏网格 · 西南原点',465,26)
   c.fillStyle='#accbe0';c.font='15px Microsoft YaHei'
   c.fillText('0                 20 km',58,727)
   c.fillRect(60,735,110,2);c.fillRect(60,729,2,7);c.fillRect(169,729,2,7)
@@ -365,7 +341,7 @@ function inspect(e:MouseEvent,click=false){
  if(hit)hover.value='分区 '+hit.area.count+' 次 · '+hit.area.active+' 格 · 最多 '+hit.area.peakCount+' 次'
  if(click)emit('select',id,line?.line_id||'',strike?.point||pts[0]||null)
 }
-onMounted(loadMask)
+onMounted(draw)
 watch(()=>[view3d.value,yaw.value,pitch.value,zoom3d.value,p.grouped,zoom.value,mapMode.value,p.frame,p.line,p.cell,p.threshold,p.sigma,p.opacity,...p.layers],()=>{hover.value='';draw()})
 </script>
 <template>

@@ -8,6 +8,7 @@ const target='http://127.0.0.1:'+(process.env.REPLAY_PORT||'8765')
 const proxy={'/api':{target,changeOrigin:true}}
 export default defineConfig({
  plugins:[vue()],
+ publicDir:false,
  server:{fs:{allow:[root,mock]},proxy},
  preview:{proxy}
 })

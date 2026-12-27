@@ -1,12 +1,12 @@
+import {json} from '../forecast'
 export type Strike = [number,number,string]
 export type Line = {id:string;kv:number;faults:number;towers:number[]}
-export type Catalog = {lines:Line[];totals:number[];version:string;evaluation:string[][]}
 export type Day = {frames:Strike[][];outside:number[]}
 export const pad=(n:number)=>String(n).padStart(2,'0')
 export const time=(i:number)=>pad(Math.floor(i/4)%24)+':'+pad(i%4*15)
 export const date=(d:number)=>'2026-06-'+pad(d)
 export const format=(n:number)=>n.toLocaleString('en-US')
-export const pct=(n:number)=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'—'
+export const pct=(n:number|null)=>n!==null&&Number.isFinite(n)?(n*100).toFixed(1)+'%':'—'
 export const signed=(n:number)=>(n>0?'+':'')+n.toFixed(1)
 export const N=65*71
 const pending=new Map<string,Promise<any>>()
@@ -31,12 +31,12 @@ export function replayFrameForChat(isLive:boolean,playing:boolean,hasFrame:boole
  if(!isLive||!playing||!hasFrame||!stamp)return null
  return stamp.replace(' ','T')+':00+08:00'
 }
-export async function loadRange(d:number,version:string,extended:boolean){
- const days=extended?[d-1,d,d+1].filter(n=>n>0&&n<31):[d]
- for(const key of pending.keys())if(key.startsWith('day')&&!resolve.has(key)&&!days.includes(+key.slice(3)))pending.delete(key)
- const result=await Promise.all(days.map(n=>load<Day>('day'+n)))
- const today=result[days.indexOf(d)]
- return {today,previous:days[0]<d?result[0].frames.slice(-4):[],next:days.at(-1)!>d?result.at(-1)!.frames:[],version}
+export async function loadRange(d:number,version:string){
+ const body=await json('/api/dashboard/day?day='+date(d))
+ if(!body.ok||body.day!==date(d)||body.version!==version||body.frames?.length!==96||body.outside?.length!==96||
+    !body.frames.every((f:Strike[])=>Array.isArray(f)&&f.every(([id,ka,t])=>Number.isInteger(id)&&id>=0&&id<N&&Number.isFinite(ka)&&typeof t==='string')))
+  throw Error('观测日期、数据版本或格点记录不一致。')
+ return {today:body as Day,version}
 }
 export function summarise(events:Strike[]){
  const count=new Float64Array(N),power=new Float64Array(N)
@@ -84,28 +84,9 @@ export function rank(lines:Line[],prob:Float64Array,top=false,limit=.35,multipli
   return {...line,score,level:score>=.5?3:score>=.35?2:score>=.2?1:0,exposed:all.filter(v=>v>=limit).length}
  }).sort((a,b)=>b.score-a.score)
 }
-// Transparent persistence reference. Only closed windows preceding the origin are inputs.
-export function forecast(history:Strike[][],start:number,size:number){
- if(history.length!==4)return null
- const counts=new Float64Array(N),peaks=new Float64Array(N)
- for(const f of history)for(const [id,v] of f){counts[id]++;peaks[id]=Math.max(peaks[id],Math.abs(v))}
- const decay=Math.exp(-start/24)
- const expected=blur(counts,1).map(n=>n*size/4*decay)
- return {expected,prob:expected.map(n=>1-Math.exp(-n)),strength:peaks}
-}
-export function verify(prob:Float64Array,truth:Strike[][],size:number){
- if(truth.length!==size)return null
- const obs=summarise(truth.flat())
- let hit=0,miss=0,empty=0
- for(let i=0;i<N;i++){
-  if(prob[i]>=.35){if(obs.count[i])hit++;else empty++}
-  else if(obs.count[i])miss++
- }
- return {obs,hit,miss,empty,pod:hit/(hit+miss),far:empty/(hit+empty),csi:hit/(hit+miss+empty)}
-}
 export function streamFrame(d:number,msg:any){
  const o=msg.observation,i=msg.frame_index
- if(msg.mode!=='observation_replay'||msg.status!=='playing'||!Number.isInteger(i)||i<0||i>=96||
+ if(msg.is_mock!==false||msg.source_kind!=='csv_historical_observation'||msg.mode!=='observation_replay'||msg.status!=='playing'||!Number.isInteger(i)||i<0||i>=96||
     o?.schema_version!=='observation.frame.v2'||msg.frame_time!==o.frame_time||
     Date.parse(o.frame_time)!==Date.parse(date(d)+'T'+time(i)+':00+08:00'))throw Error('回放时间不匹配')
  const events:Strike[]=o.events.filter((v:any)=>v.in_grid).map((v:any)=>{

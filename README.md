@@ -1,5 +1,9 @@
 # 雷电-能源信息系统设计综合实践
 
+## 真实数据大屏
+
+在已配置好 Python 环境、原始 CSV 和冻结导出的 Windows 项目里，双击 [启动大屏](start-dashboard.cmd)。看到服务启动成功后访问 [预测大屏](http://127.0.0.1:8876/) 或 [历史观测](http://127.0.0.1:8876/#atlas)。[启动步骤、模型目录和验收口径](dashboard/README.md) 中列出了完整配置。下方 M5 / M6 独立联调页仅用于对应模块测试。
+
 ## 课程验收与复现
 
 [任务对照与复现命令](model_training/results/delivery.md) · [三线模型卡](model_training/results/model_card.md) · [损失实验](model_training/results/loss_extension.md) · [线路命中诊断](model_training/results/line_hits.md) · [离线答辩材料](model_training/results/defense.html)

@@ -1,5 +1,6 @@
 """Check tool observations before exposing them to the graph, chat or report consumers."""
 
+import json
 import re
 from datetime import timedelta
 
@@ -8,6 +9,7 @@ from jsonschema import Draft202012Validator
 from agent import local_forecasts
 from agent.data_provider import DataError, align, data_source, parse_time
 from agent.forecast import validity
+from agent.lightning import aggregate
 from agent.measures import REPORT_PRIORITIES, library, select_measures
 from agent.summaries import RENDERERS, caveats, report_markdown, verdict
 
@@ -45,18 +47,6 @@ def matches_request(name, args, data):
     if name in {"assess_line_risk", "query_lightning", "query_grid_probability", "build_report"}:
         if data.get("line_id") != args.get("line_id"):
             return False
-    if name == "query_lightning":
-        start = parse_time(args["start_time"])
-        end = (
-            parse_time(args["end_time"])
-            if args.get("end_time") is not None
-            else start + timedelta(hours=1)
-        )
-        return (
-            data["start_time"] == start.isoformat()
-            and data["end_time"] == end.isoformat()
-            and data.get("frame_time") == align(start).isoformat()
-        )
     if name == "get_data_capabilities":
         heads = data.get("synthetic_heads", {})
         return (
@@ -117,6 +107,7 @@ def valid_report(args, result, schemas):
             start_time=(frame - timedelta(hours=1)).isoformat(),
             end_time=frame.isoformat(),
             line_id=None,
+            top_n=5,
         ),
     }
     if args.get("line_id"):
@@ -185,7 +176,15 @@ def valid_measures(result):
     )
 
 
-def matches_export(name, args, result):
+def matches_source(name, args, result):
+    if name == "query_lightning":
+        # Re-read by the caller's scope, never by fields echoed in the evidence.
+        data, sources = aggregate(**args)
+        # Python equality treats True as 1, even inside nested frame/hotspot rows.
+        return result["sources"] == sources and json.dumps(
+            result["data"], sort_keys=True, allow_nan=False
+        ) == json.dumps(data, sort_keys=True, allow_nan=False)
+
     # A report is a verified composition of local tool evidence. Its own
     # envelope is checked by valid_report below, so it has no separate export
     # lookup to compare against.
@@ -210,7 +209,7 @@ def valid_result(name, args, result, schemas):
         and all(k in result["query"] and result["query"][k] == v for k, v in args.items())
         and Draft202012Validator(schemas[name]["output"]).is_valid(result.get("data"))
         and matches_request(name, args, result["data"])
-        and matches_export(name, args, result)
+        and matches_source(name, args, result)
         and result.get("caveats") == caveats(name, result["data"])
         and (name not in RENDERERS or RENDERERS[name](result["data"]) == result["summary"])
         and (name != "search_measures" or valid_measures(result))

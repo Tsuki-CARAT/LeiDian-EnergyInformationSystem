@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agent import local_observations as local
+from agent import summaries
 from agent.data_provider import DAY, ROOT, STEP, DataError
 from agent.forecast import HEAD_COUNTS
 from model_training.lei_dian_contract import make_frame
@@ -832,3 +833,97 @@ def test_issue22_verbatim_questions_and_separate_substitutes(bundle, monkeypatch
         audit.evaluate(bundle / "failed")
     assert (bundle / "failed" / "agent_trace.json").exists()
     assert not (bundle / "failed" / "risk_report.md").exists()
+
+
+@pytest.mark.parametrize(
+    "tool,prompt,options",
+    [
+        (GRID, "全域格点概率", {}),
+        (LINE_RISK, "FDR-91 风险", {"line_id": LINE}),
+        (RANK, "哪些线路需要重点值守？", {}),
+        ("build_report", "生成报告", {}),
+    ],
+)
+@pytest.mark.parametrize("suffix", ["frame", "sidecar"])
+def test_forecast_gate_rechecks_sibling_files_after_success(
+    bundle, chat, tool, prompt, options, suffix
+):
+    q = f"{TIME} 双头第2头 {prompt}"
+    assert call(tool, **options)["ok"]
+    sibling = bundle / f"3h_8-1.{suffix}.json"
+    raw = sibling.read_bytes()
+    # Corrupt an unrelated file without changing its size or the index.
+    sibling.write_bytes(b"!" + raw[1:])
+    assert not call(tool, **options)["ok"]
+    reply = chat(q)
+    assert reply["outcome"] == "error" and "不可用" in reply["answer"]
+    assert all(t["tool"] == "get_data_capabilities" for t in reply["evidence"])
+    assert tool not in execute_tool("get_data_capabilities", {})["data"]["available_tools"]
+    sibling.write_bytes(raw)
+    assert chat(q)["outcome"] == "answered"
+    assert tool in execute_tool("get_data_capabilities", {})["data"]["available_tools"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["total", "source", "version", "frame", "coherent", "polarity", "peak", "hotspot", "boolean"],
+)
+def test_report_rechecks_observations_even_when_text_and_mapping_agree(chat, monkeypatch, fault):
+    original = CORE_TOOLS["build_report"]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        report = result["data"]
+        obs = next(e for e in report["evidence"] if e["tool"] == "query_lightning")
+        data = obs["data"]
+        frame = next(f for f in data["frames"] if f["count"])
+        if fault == "source":
+            obs["sources"] = ["unrelated.csv"]
+            result["sources"] = sorted({s for e in report["evidence"] for s in e["sources"]})
+        elif fault == "version":
+            data["data_version"] = "wrong-version"
+        elif fault == "frame":
+            data["frames"].reverse()
+        elif fault == "boolean":
+            frame["count"] = True
+        elif fault == "coherent":
+            data["total_strokes"] = data["positive"] = frame["count"] = 987654
+            frame["positive"] = data["hotspots"][0]["count"] = 987654
+        elif fault == "peak":
+            data["max_current_ka"] = frame["max_abs_ka"] = 987654
+        elif fault == "polarity":
+            data["positive"] = frame["positive"] = 0
+            data["negative"] = frame["negative"] = 1
+        elif fault == "hotspot":
+            data["hotspots"][0]["cell_id"] = 1
+        else:
+            data["total_strokes"] = 987654
+        obs["summary"] = summaries.lightning(data)
+        result["summary"] = report["markdown"] = summaries.report_markdown(
+            report, report["evidence"]
+        )
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
+    reply = chat(f"{TIME} 双头第2头 生成报告")
+    assert reply["outcome"] == "error"
+    assert [t["tool"] for t in reply["evidence"]] == ["get_data_capabilities"]
+    assert set(reply["trace"][-1]["result"]) == {"ok", "tool", "error"}
+    assert all(
+        x not in reply["answer"]
+        for x in ("## 一、概况", "unrelated.csv", "wrong-version", "987654")
+    )
+
+
+def test_standalone_observation_rejects_bad_source_and_keeps_scope(chat, monkeypatch):
+    original = CORE_TOOLS["query_lightning"]
+
+    def corrupt(**kwargs):
+        result = original(**kwargs)
+        result["sources"] = [local.POINTS]  # Omit the line and tower tables.
+        return result
+
+    monkeypatch.setitem(CORE_TOOLS, "query_lightning", corrupt)
+    reply = chat("2026-06-15 11:45 至 12:45 FDR-91 走廊实况落雷")
+    assert reply["outcome"] == "error" and not reply["evidence"]
+    assert set(reply["trace"][0]["result"]) == {"ok", "tool", "error"}

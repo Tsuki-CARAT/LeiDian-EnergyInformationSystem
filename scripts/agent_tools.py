@@ -1,6 +1,5 @@
 """Seven typed, deterministic M6 tools. Only execute_tool is exposed to the graph."""
 
-from collections import Counter
 from datetime import timedelta
 from functools import wraps
 from inspect import signature
@@ -12,7 +11,6 @@ from agent import local_forecasts, summaries
 from agent.data_provider import (
     MAX_CELL_ID,
     SAMPLE,
-    STEP,
     TOWERS,
     DataError,
     ToolInputError,
@@ -23,8 +21,9 @@ from agent.data_provider import (
     parse_time,
     provider,
 )
-from agent.evidence import valid_result
+from agent.evidence import PREDICTIONS, valid_result
 from agent.forecast import HEAD_COUNTS, Selection, validity
+from agent.lightning import aggregate
 from agent.measures import MEASURES, REPORT_PRIORITIES, library, select_measures
 
 Top = Annotated[int, Field(ge=1, le=20)]
@@ -84,10 +83,10 @@ def register(outputs):
                 raise ToolInputError(reasons.get(field, "工具参数缺失或不符合接口规范。")) from None
             except TypeError:
                 raise ToolInputError("工具参数不符合接口规范。") from None
-            if (
-                name in {"query_grid_probability", "assess_line_risk", "rank_risk_lines"}
-                and data_source() == "local"
-            ):
+            local_prediction = name in PREDICTIONS and data_source() == "local"
+            if local_prediction:
+                local_forecasts.require_available()
+            if local_prediction and name != "build_report":
                 data, summary, sources = local_forecasts.result(name, query)
             else:
                 data, summary, sources = func(**query)
@@ -176,68 +175,8 @@ def query_lightning(
     start_time: Text, end_time: Text | None = None, line_id: Text | None = None, top_n: Top = 5
 ):
     """查询左闭右开事件窗口，默认一小时，可按线路走廊去重筛选。"""
-    src = observations()
-    start = parse_time(start_time)
-    if not src.start <= start < src.end:
-        raise ToolInputError("开始时间越界，请核对可用历史时段。")
-    end = parse_time(end_time) if end_time is not None else start + timedelta(hours=1)
-    if end <= start or end - start > timedelta(hours=24):
-        raise ToolInputError("结束时间必须晚于开始时间，单次查询跨度不能超过 24 小时。")
-    if end > src.end:
-        raise ToolInputError("结束时间越界，请核对可用历史时段。")
-
-    cells = set(src.line(line_id)["cells"]) if line_id else None
-    first = align(start)
-    counts = Counter()
-    frames = []
-    cur = first
-    while cur < end:
-        frames.append(
-            dict(
-                frame_time=cur.isoformat(),
-                count=0,
-                max_abs_ka=None,
-                positive=None if src.is_mock else 0,
-                negative=None if src.is_mock else 0,
-            )
-        )
-        cur += STEP
-    for event in src.events(start, end):
-        cell = event["cell_id"]
-        if cells is not None and cell not in cells:
-            continue
-        counts[cell] += 1
-        frame = frames[(event["event_time"] - first) // STEP]
-        frame["count"] += 1
-        if not src.is_mock:
-            current = event["current_ka"]
-            frame["max_abs_ka"] = max(frame["max_abs_ka"] or 0, abs(current))
-            frame["positive"] += int(current > 0)
-            frame["negative"] += int(current < 0)
-
-    peak = max((f["max_abs_ka"] for f in frames if f["max_abs_ka"] is not None), default=None)
-    positive = None if src.is_mock else sum(f["positive"] for f in frames)
-    negative = None if src.is_mock else sum(f["negative"] for f in frames)
-    best = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top_n]
-    data = dict(
-        requested_time=start_time,
-        frame_time=first.isoformat(),
-        product=src.product,
-        is_mock=src.is_mock,
-        data_version=src.version,
-        line_id=line_id,
-        start_time=start.isoformat(),
-        end_time=end.isoformat(),
-        total_strokes=counts.total(),
-        active_cells=len(counts),
-        max_current_ka=peak,
-        current_unit="kA",
-        positive=positive,
-        negative=negative,
-        frames=frames,
-        hotspots=[dict(cell_id=k, count=v) for k, v in best],
-    )
-    return data, summaries.lightning(data), list(src.sources if line_id else src.sources[:1])
+    data, sources = aggregate(start_time, end_time, line_id, top_n)
+    return data, summaries.lightning(data), sources
 
 
 @register(
@@ -438,8 +377,6 @@ def build_report(
     time: Text, top_n: Top = 3, forecast: Selection | None = None, line_id: Text | None = None
 ):
     """使用工具观测生成五段式预警，缺失知识库时保留缺项。"""
-    if data_source() == "local" and local_forecasts.coverage()[1]:
-        raise DataError("预测索引未通过完整校验，已停止生成报告。")
     meta, _, _ = prediction(time, forecast)
     dt = align(parse_time(time))
     source = provider() if data_source() == "mock" else observations()

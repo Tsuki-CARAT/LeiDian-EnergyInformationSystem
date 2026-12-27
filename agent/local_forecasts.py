@@ -341,6 +341,44 @@ def dashboard(time, forecast):
     )
 
 
+def _publication_signature(directory):
+    """Detect changes to sibling pairs without decoding the entire day on every tool call."""
+    try:
+        index = (directory / INDEX).read_bytes()
+        entries = _catalog(index)
+        files = []
+        for entry in entries.values():
+            for suffix in (".frame.json", ".sidecar.json"):
+                stat = (directory / (entry.stem + suffix)).stat()
+                files.append((stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
+        lock = (
+            (ROOT / LOCK_FILE).read_bytes()
+            if any(e.identity.stage == "frozen" for e in entries.values())
+            else None
+        )
+        return index, tuple(files), lock, observations()
+    except OSError:
+        raise DataError("预测索引、冻结清单或配套文件不可用，预测工具已停用。") from None
+
+
+@lru_cache(maxsize=1)
+def _check_publication(directory, signature):
+    # Cache only successful checks of a stable publication. The requested pair
+    # still goes through checked_bytes and check_risks on every individual read.
+    ranges, errors = coverage()
+    if errors or not ranges:
+        raise DataError("本地预测不可用，预测工具已停用。" + "；".join(errors))
+    if signature != _publication_signature(directory):
+        raise DataError("预测文件在核验期间发生变化，请重新查询。")
+
+
+def require_available():
+    directory = root()
+    if directory is None:
+        raise DataError("本地预测不可用，请配置 LIGHTNING_FORECAST_DIR 和同版风险表。")
+    _check_publication(directory, _publication_signature(directory))
+
+
 def coverage():
     """Do not bridge a missing origin, changed policy or missing conditional field."""
     directory = root()
@@ -388,6 +426,10 @@ def coverage():
             )
         ranges[-1].update(end_exclusive=(dt + STEP).isoformat(), frames=ranges[-1]["frames"] + 1)
         previous = fields
+    if errors:
+        # A fresh capability scan supersedes cached file metadata, even on a
+        # filesystem where an in-place replacement kept its size and timestamp.
+        _check_publication.cache_clear()
     return ranges, sorted(errors)
 
 

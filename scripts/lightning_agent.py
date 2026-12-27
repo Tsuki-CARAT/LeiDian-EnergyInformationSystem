@@ -159,9 +159,32 @@ def review(state):
     )
 
 
-def build_graph(planner=None):
+def build_graph(planner=None, emit=None):
     planner = planner or RulePlanner()
     workers = {role: build_worker(role) for role in [*ROLES, "拒绝"]}
+
+    def publish(kind, **fields):
+        if emit:
+            emit(dict(type=kind, **fields))
+
+    def prepare(state):
+        publish("planning")
+        update = decompose(state)
+        plan = update["plan"]
+        publish(
+            "plan",
+            context=plan.context,
+            steps=[
+                dict(step=i, agent=role_for(name), tool=name, args=args)
+                for i, (name, args) in enumerate(plan.steps, 1)
+            ],
+        )
+        return update
+
+    def check(state):
+        update = review(state)
+        publish("review", row=update["trace"][-1])
+        return update
 
     def agent(state):
         if state["iterations"] >= state["max_iterations"]:
@@ -170,6 +193,7 @@ def build_graph(planner=None):
                 "status": "max_iterations",
                 "decision": "limit",
             }
+        publish("dispatch" if state["remaining"] or offered_step(state) else "answering")
         try:
             reply = planner.chat(state)
         except PlannerError as exc:
@@ -211,6 +235,13 @@ def build_graph(planner=None):
         (call,) = state["messages"][-1].tool_calls
         start = perf_counter()
         role = role_for(call["name"])
+        publish(
+            "tool_start",
+            step=len(state["trace"]) + 1,
+            agent=role,
+            tool=call["name"],
+            args=call["args"],
+        )
         # Compare with this turn's first verified forecast before recording a ToolMessage.
         expected = None
         if call["name"] in PREDICTIONS:
@@ -234,6 +265,7 @@ def build_graph(planner=None):
             result=result,
             elapsed_ms=round((perf_counter() - start) * 1000, 3),
         )
+        publish("tool_end", row=row)
         message = ToolMessage(
             content=json.dumps(result, ensure_ascii=False),
             name=call["name"],
@@ -249,8 +281,8 @@ def build_graph(planner=None):
     graph = StateGraph(AgentState)
     graph.add_node("agent", agent)
     graph.add_node("tools", tools)
-    graph.add_node("decompose", decompose)
-    graph.add_node("review", review)
+    graph.add_node("decompose", prepare)
+    graph.add_node("review", check)
     graph.add_edge(START, "decompose")
     graph.add_edge("decompose", "agent")
     graph.add_conditional_edges("agent", route, {"tools": "tools", END: END})
@@ -265,7 +297,8 @@ def default_graph():
 
 
 def run_agent(
-    query: str, *, context=None, current_frame=None, max_iterations=6, graph=None, planner=None
+    query: str, *, context=None, current_frame=None, max_iterations=6, graph=None, planner=None,
+    emit=None,
 ):
     if type(max_iterations) is not int or not 1 <= max_iterations <= 20:
         raise ToolInputError("最大规划轮次应为 1 到 20 的整数。")
@@ -277,7 +310,7 @@ def run_agent(
     if choice not in ("rule", "openai"):
         raise ToolInputError("规划器配置无效，请选择 rule 或 openai。")
     external = OpenAIPlanner() if choice == "openai" and graph is None else None
-    active = graph or (build_graph(external) if external else default_graph())
+    active = graph or (build_graph(external, emit) if external or emit else default_graph())
     with tracing_context(enabled=False):
         state = active.invoke(
             {

@@ -230,6 +230,17 @@ def plan_lightning(q, previous, context, dates, line, live, line_error):
 def make_plan(query: str, previous: dict, current_frame: str | None = None) -> Plan:
     """Collect explicit slots, ask before guessing, and plan only supported actions."""
     q = query.strip()
+    # Translate the dashboard's Chinese window labels before normal slot validation.
+    q = re.sub(r"短临预测\s*未来([13])小时", r"双头未来\1小时", q)
+    q = re.sub(r"逐小时预测\s*第(\d+)小时", r"1h_24 第\1头", q)
+
+    def segment(match):
+        start, end = map(int, match.groups())
+        if end == start + 3 and start % 3 == 0:
+            return f"3h_8 第{end // 3}头"
+        return match[0]
+
+    q = re.sub(r"三小时分段预测\s*未来(\d+)[–-](\d+)小时", segment, q)
     local = data_source() == "local"
     # The work may precede the operating condition, or be separated by modifiers.
     compact = re.sub(r"\s+", "", q)

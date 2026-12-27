@@ -8,7 +8,7 @@ from typing import Literal
 
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
@@ -124,14 +124,52 @@ class Question(BaseModel):
     max_iterations: int = Field(6, ge=1, le=20)
 
 
-@app.post("/api/chat")
-def chat(body: Question):
+def answer(body: Question, emit=None):
     return run_agent(
         body.message,
         context=body.context.model_dump(),
         current_frame=body.current_frame,
         max_iterations=body.max_iterations,
+        emit=emit,
     )
+
+
+async def chat_events(body):
+    loop = asyncio.get_running_loop()
+    queue = asyncio.Queue()
+    start = loop.time()
+
+    def publish(event):
+        loop.call_soon_threadsafe(queue.put_nowait, event)
+
+    def run():
+        try:
+            result = answer(body, publish)
+            publish(dict(type="final", result=result, elapsed_ms=round((loop.time()-start)*1000)))
+        except (DataError, ToolInputError) as exc:
+            publish(dict(type="error", error=str(exc)))
+        except Exception:
+            publish(dict(type="error", error="研判服务异常，本轮已中止。"))
+
+    task = asyncio.create_task(asyncio.to_thread(run))
+    try:
+        while True:
+            event = await queue.get()
+            yield json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
+            if event["type"] in ("final", "error"):
+                break
+    finally:
+        task.cancel()
+
+
+@app.post("/api/chat")
+def chat(body: Question, request: Request):
+    if "application/x-ndjson" in request.headers.get("accept", ""):
+        return StreamingResponse(
+            chat_events(body), media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+    return answer(body)
 
 
 @app.get("/api/tools/{name}")

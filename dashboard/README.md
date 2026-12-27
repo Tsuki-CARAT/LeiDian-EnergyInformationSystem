@@ -12,6 +12,63 @@ npm run dev
 
 打开终端给出的本机地址。页面按 1920×1080 等比缩放。运行时无需地图服务、原始 CSV 或模型权重。
 
+## 统一入口
+
+当前稳定入口仍是 PR #16 的大屏。升级中的“雷迹”地图工作台使用同一个构建产物，访问同一地址的 `#atlas` 路径即可打开。它复用本项目的观测回放与问答接口，并包含程序生成的虚构区域示意图、历史回放、预测视图和智能研判。地图不包含真实底图或地名，演示落雷为确定性合成样本。
+
+PR #16 大屏是默认入口。查看升级地图时访问 `http://localhost:5173/#atlas`。这样队友继续运行默认地址时不会改变现有验收页面。
+
+Atlas 仍通过 `#atlas` 单独进入，默认构建入口保持 PR #16 页面。这个地址选择不是权限隔离或发布隔离。
+
+## 本机配置
+
+### 只运行前端
+
+在仓库根目录打开 PowerShell：
+
+~~~powershell
+Set-Location dashboard
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5173
+~~~
+
+如果 5173 已被占用，Vite 会选择另一个端口。使用终端实际显示的地址，并在末尾加 `/#atlas` 查看地图工作台。区域边界、装饰路网和演示数据由 `src/atlas/city.ts`、`src/atlas/data.ts` 在本机生成，不需要地图瓦片、真实观测文件或外部 API。
+
+### 启用历史观测回放与问答
+
+历史回放通过 `GET /api/observations/replay` 连接本地 FastAPI。先在仓库根目录启动服务：
+
+~~~powershell
+$env:LIGHTNING_DATA_DIR = '02_原始数据'
+.\.venv\Scripts\python.exe -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765
+~~~
+
+另开一个 PowerShell 终端启动前端：
+
+~~~powershell
+Set-Location dashboard
+$env:REPLAY_PORT = '8765'
+npm run dev -- --host 127.0.0.1 --port 5173
+~~~
+
+`LIGHTNING_DATA_DIR` 只在本地后端进程中使用，路径可以是相对仓库根目录的路径或绝对路径。前端的 `REPLAY_PORT` 要与后端端口一致，默认值为 `8765`。前端代理转发 `/api/chat`、`/api/replay` 和 `/api/observations/*`。如果服务没有启动，Atlas 的合成演示和非实时预测基线仍可打开，但历史 SSE 和需要后端的问答不可用。
+
+检查后端数据来源时可访问 `http://127.0.0.1:8765/api/observations/capabilities`。若返回缺少数据或版本校验失败，先核对本地 `LIGHTNING_DATA_DIR` 和 CSV 校验清单，不要把 CSV 复制进前端 `public/`。
+
+### 运行检查
+
+~~~powershell
+Set-Location dashboard
+npm test -- --run
+npm run build
+~~~
+
+目前主项目默认入口和 `#atlas` 入口共用测试及构建。Atlas 仍待与 PR #38 的 `/api/replay` 预测同步链路完成联合验收，当前已接入的是历史观测 SSE；不要把 Atlas 页面描述成已经完成 PR #38 的联调。
+
+### 发布边界
+
+Atlas 不包含课程派生的每日落雷脚本。示意边界和合成样例由前端函数生成，且使用“模拟线路-A”等虚构身份。原始 CSV、线路台账、真实地图数据、密钥和本机生成的报告都不应加入 Git。本次整改会替换 PR #39 的分支历史，清除旧版本中曾包含的数据文件。
+
 - “团队样例”直接读取 ../model_training/mock/probability_frame.mock.json。选择它可核对 Schema 1.0.0 的时间、产品、格点、落雷和线路字段。原点在西南，行号向北递增。单帧不提供切时、杆塔映射、目标时段标签、电流和极性，不推造缺失值。
 - “动态演示”根据时段生成独立的 96 帧模拟输入。三个产品分别支持 24、8、2 个时段。线路轨迹和区域边界均为虚构图形，风险值为模拟线路格点均值。点击排行或地图查看原始格点。切换原始格网可核对方向。
 - 显示阈值影响热点格计数和着色，平滑与浓度只影响绘图。点击复选框控制热力、走向、重点线路、模拟风险塔格和落雷。底部支持拖动、步进、倍速播放。

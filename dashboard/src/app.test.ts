@@ -24,6 +24,29 @@ test('正常样例可以切回三条产品线，切换产品时重置预报时�
  }finally{app.unmount()}
 })
 
+test('冻结预测读取连续 +08:00 起报，切换后不保留旧帧且不回退 mock',async()=>{
+ const meta={frame_time:'2026-06-21T21:30:00+08:00',product:'1h_24',head:1,model_version:'freeze-v1',sidecar_sha256:'abc',valid_start:'2026-06-21T21:30:00+08:00',valid_end:'2026-06-21T22:30:00+08:00',threshold:.05,stage:'frozen',is_mock:false}
+ const frame={...sample,is_mock:false,product:'1h_24',frame_time:meta.frame_time,model_version:meta.model_version}
+ const urls:string[]=[]
+ vi.stubGlobal('fetch',vi.fn(async (input:RequestInfo|URL)=>{
+  const url=String(input);urls.push(url)
+  if(url.includes('/capabilities'))return new Response(JSON.stringify({ok:true,data:{forecast_ranges:[{product:'1h_24',head:1,start:meta.frame_time,frames:2,stage:'frozen'}]}}))
+  if(url.includes('/verification'))return new Response(JSON.stringify({source_kind:'post_event_verification',meta,lightning_points:[],actual_count:Array.from({length:65},()=>Array(71).fill(0)),actual_peak_ka:Array.from({length:65},()=>Array(71).fill(0)),grades:{},metrics:{tp:0,fp:0,fn:0,tn:4615,POD:null,FAR:null,CSI:null}}))
+  if(url.includes('21%3A45%3A00'))return new Response(JSON.stringify({detail:'该时段预测不可用。'}),{status:404})
+  return new Response(JSON.stringify({ok:true,meta,frame,rank:[],conditional_count:Array.from({length:65},()=>Array(71).fill(0)),conditional_peak_ka:Array.from({length:65},()=>Array(71).fill(0))}))
+ }))
+ const app=mountPage()
+ try{
+  await app.findAll('nav button')[2].trigger('click');await vi.waitFor(()=>expect(app.find('[aria-label="冻结起报时间"]').exists()).toBe(true))
+  expect(app.findAll('[aria-label="冻结起报时间"] option')).toHaveLength(2)
+  expect(urls.some(url=>url.includes('time=2026-06-21T21%3A30%3A00%2B08%3A00'))).toBe(true)
+  await app.get('[aria-label="冻结起报时间"]').setValue('1')
+  await vi.waitFor(()=>expect(app.get('[role=alert]').text()).toContain('该时段预测不可用'))
+  expect(app.find('.stats').exists()).toBe(false)
+  expect(app.find('[role=alert]').text()).not.toContain('MOCK-LINE')
+ }finally{app.unmount();vi.unstubAllGlobals()}
+})
+
 test.each(['line_risks','lightning_points','probability_grid','grid','schema_version','grid.rows','grid.coordinate_origin','model_version'])(
  '缺少 %s 时保留导航和动态演示，团队样例显示字段名', async key=>{
   const target=key.startsWith('grid.')?sample.grid:sample
@@ -34,7 +57,7 @@ test.each(['line_risks','lightning_points','probability_grid','grid','schema_ver
    const app=mount(App,{global:{stubs:{CourseMap:true,AskDesk:true}}})
    try{
     const nav=app.findAll('nav button')
-    expect(nav.map(b=>b.text())).toEqual(['动态演示','团队样例','智能问答'])
+    expect(nav.map(b=>b.text())).toEqual(['动态演示','团队样例','冻结预测','智能问答'])
     expect(app.get('.stats').text()).toContain('概率峰值')
     await app.get('[aria-label="产品线"]').setValue('3h_8')
     expect(app.findAll('[aria-label="时段"] option')).toHaveLength(8)

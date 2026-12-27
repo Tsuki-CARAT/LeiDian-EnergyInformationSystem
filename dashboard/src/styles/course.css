@@ -121,6 +121,10 @@ nav button{padding-inline:22px}
 .symbol-key span{display:inline-flex;align-items:center;gap:7px}
 .symbol-key i{display:inline-block;flex:none}
 .symbol-key .line-cell{width:22px;border-top:3px solid white}
+.sample-error{display:grid;place-content:center;justify-items:center;gap:22px}
+.sample-error p{font-size:20px;color:#ffdb8a}
+.map-switch.terrain{top:16px;left:70px}
+.map canvas{background:radial-gradient(ellipse,#143859 0%,transparent 72%)}
 .symbol-key .exposed{width:22px;border-top:3px dashed #ff5365}
 .symbol-key .tile{width:10px;height:10px;background:#ffdc77}
 .symbol-key .strike{width:14px;height:20px;background:#ffd463;clip-path:polygon(65% 0,0 55%,42% 55%,28% 100%,100% 40%,58% 40%,78% 0)}

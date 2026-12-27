@@ -2,6 +2,45 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "课设｜Issue 20 本地预测与线路风险",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["realtime.replay_gateway:app", "--host", "127.0.0.1", "--port", "8765"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "local", "LIGHTNING_AGENT_PLANNER": "rule", "LIGHTNING_FORECAST_DIR": "results/forecast_exports"},
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "课设｜Issue 17 本地历史落雷查询",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["realtime.replay_gateway:app", "--host", "127.0.0.1", "--port", "8765"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "local", "LIGHTNING_AGENT_PLANNER": "rule"},
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "课设｜Issue 19 OpenAI 兼容规划（仅模拟任务）",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["realtime.replay_gateway:app", "--host", "127.0.0.1", "--port", "8765"],
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "mock", "LIGHTNING_AGENT_PLANNER": "openai"},
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
             "name": "课设｜启动智能体与 SSE 联调页",
             "type": "debugpy",
             "request": "launch",
@@ -10,6 +49,7 @@
             "python": "${workspaceFolder}/.venv/Scripts/python.exe",
             "cwd": "${workspaceFolder}",
             "envFile": "${workspaceFolder}/.env",
+            "env": {"LIGHTNING_DATA_SOURCE": "mock", "LIGHTNING_AGENT_PLANNER": "rule"},
             "console": "integratedTerminal",
             "justMyCode": true
         },

@@ -1,0 +1,2647 @@
+{
+  "source": {
+    "pipeline": "issue6-v2",
+    "columns": [
+      "count_15m",
+      "count_60m",
+      "count_180m",
+      "count_360m",
+      "max_abs_ka",
+      "box3",
+      "box5",
+      "disk10km",
+      "active_share",
+      "precip",
+      "temp",
+      "rh",
+      "press",
+      "ws",
+      "precip_missing",
+      "temp_missing",
+      "rh_missing",
+      "press_missing",
+      "ws_missing",
+      "land_proxy",
+      "row_norm",
+      "col_norm",
+      "center_km",
+      "day_sin",
+      "day_cos"
+    ],
+    "hashes": {
+      "features.npy": "5db6991085c92f04b6df908251b1fd55359af5629dbc4c276769a99277492128",
+      "origins.npz": "42d17d69c2a2ca150d804f777497f93851b9937b8ebcb0b0ee52fa9734d5e7c2",
+      "feature_config.json": "3575f0149bcc4b1ed1018e7621d3350011f5d7569f5ab6ca75119040e5254caa",
+      "lightning_grid_15min.npz": "989e98722cda708e0c70e8d8df34a382fb3f7502e78f7da0acc354d42498969c"
+    }
+  },
+  "history": 4,
+  "normalization": {
+    "mean": [
+      0.011027067541840184,
+      0.03037042165076588,
+      0.07024486408235088,
+      0.12409510394248063,
+      0.02097780951772725,
+      0.11512122033842534,
+      0.20779278222256722,
+      0.4053901526006773,
+      0.009919268548835087,
+      0.07984199810204222,
+      27.477473573434388,
+      81.74128551795533,
+      1008.4644641686037,
+      1.2169939941091137,
+      0.5735644637053088,
+      0.5796316359696642,
+      0.5735644637053088,
+      0.5735644637053088,
+      0.5796316359696642,
+      0.4264355362946912,
+      0.5,
+      0.50000000245292,
+      52.05963936575314,
+      -0.006317752722905436,
+      -0.012811135218360782
+    ],
+    "std": [
+      0.1311752797545585,
+      0.2377714688933874,
+      0.38475948565334567,
+      0.5255235122568794,
+      0.21975568613345425,
+      0.5166439915258942,
+      0.7156323793439764,
+      1.0146597225262517,
+      0.031950277285312884,
+      0.9291256215671814,
+      2.174626172238485,
+      8.202778191528495,
+      2.1793287864019875,
+      0.6797766248784881,
+      0.4945586615397041,
+      0.49361807355021764,
+      0.4945586615397041,
+      0.4945586615397041,
+      0.49361807355021764,
+      0.4945586615397041,
+      0.29315098498896436,
+      0.2927700180040315,
+      19.436921998941923,
+      0.7085271606007141,
+      0.7055389511660588
+    ]
+  },
+  "transform": "log1p first 8, standardize, zero mask, forward, add frozen bias if listed, sigmoid",
+  "threshold": "float32 >= k/100, k=1..99, max CSI then lower",
+  "formula": "sigmoid(a*logit(clip(p,1e-10,1-1e-10))+b); isotonic=np.interp",
+  "seed": 2026,
+  "versions": {
+    "python": "3.12.8",
+    "numpy": "2.2.6",
+    "scipy": "1.13.1",
+    "sklearn": "1.8.0",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8"
+  },
+  "fit_early": [
+    2006,
+    2126
+  ],
+  "late": [
+    2221,
+    2340
+  ],
+  "split": {
+    "history_frames": 24,
+    "label_only_ranges_half_open": {
+      "train": [
+        0,
+        1911
+      ],
+      "validation": [
+        2006,
+        2340
+      ],
+      "test": [
+        2435,
+        2771
+      ]
+    },
+    "label_only_counts": {
+      "train": 1911,
+      "validation": 334,
+      "test": 336
+    },
+    "effective_origin_count": 2557,
+    "raw_segment_counts_from_task_book": {
+      "train": 2006,
+      "validation": 429,
+      "test": 431
+    },
+    "raw_segment_sum": 2866,
+    "full_month_frames": 2880,
+    "unassigned_frames": 14,
+    "raw_boundaries_half_open": {
+      "train": [
+        0,
+        2006
+      ],
+      "validation": [
+        2006,
+        2435
+      ],
+      "test": [
+        2435,
+        2866
+      ],
+      "unassigned": [
+        2866,
+        2880
+      ]
+    },
+    "leakage_safe_start_ranges_half_open": {
+      "train": [
+        24,
+        1911
+      ],
+      "validation": [
+        2006,
+        2340
+      ],
+      "test": [
+        2435,
+        2771
+      ]
+    },
+    "leakage_safe_start_counts": {
+      "train": 1887,
+      "validation": 334,
+      "test": 336
+    },
+    "policy": "chronological; require 24 past frames and a 96-frame target inside the split"
+  },
+  "parameter_sha256": "789604cc67914f99dcd0247f6cbb3687b098008a0477317ec612085155ae9dda",
+  "products": {
+    "1h_3h": {
+      "model": "prior",
+      "method": "isotonic",
+      "variant": "no_met",
+      "mask_indices": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "parameters": 48114,
+      "epoch": 4,
+      "pos_weight": [
+        6.38209867477417,
+        4.398838520050049
+      ],
+      "component": {
+        "type": "Forecast",
+        "weights": "local_outputs/storm_v1/prior/no_met/1h_3h_2026/model.pt",
+        "sha256": "ec9639334904f39953929db863a0caf700c331a47d7380479d90bc4c59357d84",
+        "bias": "local_outputs/storm_v1/frozen_bias.npy",
+        "bias_sha256": "978ff49620e0c6c039fe7db132e078b3c5ea8b4840d6af241a7135c69b9dd41a"
+      },
+      "heads": [
+        {
+          "head": 1,
+          "window": [
+            0,
+            4
+          ],
+          "train_rate": 0.023962896042432083,
+          "methods": {
+            "raw": {
+              "threshold": 0.37,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0001319789153058082,
+                "high": 0.2799755930900574,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.3,
+              "parameter_sha256": "2c5a9773cd9b9b7c7c676230d123b0f72d3762d50f3c01c6acefbb7654957c8d",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.089982881960168e-07,
+                "high": 0.1867913454771042,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "9e432d509d6d69e14e0201559af0ecdc33bc9fc19d19d743c9ae65bbaa0d4fac",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.617236017016694e-05,
+                "high": 0.034343160688877106,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.05,
+              "parameter_sha256": "ce6b6e5af070c275389f03c4ca55488ca44a1167a452005cbc0c83f2137be0f2",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.040743388235569,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 2,
+          "window": [
+            0,
+            12
+          ],
+          "train_rate": 0.049140581534947735,
+          "methods": {
+            "raw": {
+              "threshold": 0.3,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0002129453932866454,
+                "high": 0.37199053168296814,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.25,
+              "parameter_sha256": "95c1374ee28547b317ab615f6bfa34b122dda0ef9a8b010d4ba96aa2f890f0e0",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.035648549281177e-06,
+                "high": 0.30751749873161316,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.06,
+              "parameter_sha256": "7e7d62be98ace3f05b5746d82c610951894ad015e4ab6647e3853cba07e648eb",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.00022412746329791844,
+                "high": 0.07206766307353973,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.06,
+              "parameter_sha256": "aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.08400460332632065,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "validation_sha256": "399472189499a4eba8aa6263bd9770563eb76d932e9a97b1faa615393fc1eb7c",
+      "scan_sha256": "a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+      "version": "1h_3h-12d7e1b660fd3700"
+    },
+    "3h_8": {
+      "model": "balance",
+      "method": "platt",
+      "variant": "no_met",
+      "mask_indices": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "parameters": 48420,
+      "epoch": 11,
+      "pos_weight": [
+        4.398838520050049,
+        4.394611835479736,
+        4.422039985656738,
+        4.533581256866455,
+        4.608598232269287,
+        4.623931884765625,
+        4.642710208892822,
+        4.652997016906738
+      ],
+      "component": {
+        "type": "Forecast",
+        "weights": "local_outputs/storm_v1/balance/no_met/3h_8_2026/model.pt",
+        "sha256": "cdd14a49fd72e6cb4460fd1e7f1da6a5ac61652ef1dd0e2d68b69c67e779bcdb",
+        "bias": null,
+        "bias_sha256": null
+      },
+      "heads": [
+        {
+          "head": 1,
+          "window": [
+            0,
+            12
+          ],
+          "train_rate": 0.049140581534947735,
+          "methods": {
+            "raw": {
+              "threshold": 0.22,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.2966709223591906e-11,
+                "high": 0.27707618474960327,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.12,
+              "parameter_sha256": "6a6a5f2212f20dbb8d6e8f0a57c642f91e26d2bdfd14f5b943fee5fb3191ea85",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.469956562660481e-16,
+                "high": 0.18989910185337067,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.06,
+              "parameter_sha256": "dc3d35989f42330fe07f7774525baa68fd3a708e64c8c2ca4625ec5b156f5426",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.777056445386506e-09,
+                "high": 0.07090219855308533,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.06,
+              "parameter_sha256": "cf794ae938b5be6a60882a9ce2a9605c6afc6af2e904f18f6972f76cfbb80626",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.07398568093776703,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 2,
+          "window": [
+            12,
+            24
+          ],
+          "train_rate": 0.049230493638115845,
+          "methods": {
+            "raw": {
+              "threshold": 0.21,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.776538803901275e-11,
+                "high": 0.26496514678001404,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.08,
+              "parameter_sha256": "dc736a8a0103d7c09b4bb7df0b2a26dcc2c2e4045568ede7837fb7895c126d8f",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.555929580263722e-19,
+                "high": 0.13721835613250732,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "c6e4fe8981f93aea25eeed79211e0508341ab0db2b58e8d753b09cade45a745d",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.398448661899977e-10,
+                "high": 0.05942733585834503,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.04,
+              "parameter_sha256": "1210d5f1a20eac5bf1a868c75ff67f2eb15fa8f12cfd082462a1873f56718ebe",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.06036745384335518,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 3,
+          "window": [
+            24,
+            36
+          ],
+          "train_rate": 0.048651289744910294,
+          "methods": {
+            "raw": {
+              "threshold": 0.23,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.492622516348801e-13,
+                "high": 0.19410306215286255,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.09,
+              "parameter_sha256": "1bc3246870a414fc67399f48710438d03e064d3c2e4307c330e2c82643556f66",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.877391058500895e-20,
+                "high": 0.05831608921289444,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.04,
+              "parameter_sha256": "27ab436fd43b513bda8d2d06240f2fd8e5cc351c025865d3d756915df4ec59fa",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.421520147905426e-10,
+                "high": 0.03698952868580818,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.05,
+              "parameter_sha256": "9f52717d79837711b721ded74b8e28d5a99d0a25a852be4f4b1145be0e84c05c",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.03345724940299988,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 4,
+          "window": [
+            36,
+            48
+          ],
+          "train_rate": 0.04639648251910058,
+          "methods": {
+            "raw": {
+              "threshold": 0.28,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.054600586887112e-11,
+                "high": 0.24165812134742737,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.12,
+              "parameter_sha256": "f0a6785cb3faead580758d5c67dca4b3104a1a38fa39e61984bf8e5e7c0bceaa",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.3066909128601956e-21,
+                "high": 0.08406955003738403,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "9e2aa2e959413d7b4f6f098800c8ea60f19f20dd9e0b153eb15cdbe5f96438c0",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.91614168976173e-10,
+                "high": 0.04570837691426277,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.05,
+              "parameter_sha256": "769e2d08c4eedb39ff222515fbbb0a0296cd604e2cd506d41abc920b316278d7",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.04536585509777069,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 5,
+          "window": [
+            48,
+            60
+          ],
+          "train_rate": 0.04496569732692351,
+          "methods": {
+            "raw": {
+              "threshold": 0.21,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.4031928790718693e-12,
+                "high": 0.33563023805618286,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.05,
+              "parameter_sha256": "3336b8ce5bc7a0ca9703d555ade25e1a0da5006734095ec7b75c050433efc99b",
+              "reverse": {
+                "origin": 2006,
+                "low": 6.497123417538843e-23,
+                "high": 0.1801973134279251,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.04,
+              "parameter_sha256": "d7039733a1c96cfd9151aabee5dc9610c181b903c9e53248f9e7c7c94e5243db",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.94383828425282e-09,
+                "high": 0.05516976863145828,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.04,
+              "parameter_sha256": "62c12a4e72e941c35420c9f1edb5c58845312734393bf4039b06b892830b2917",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.05228415131568909,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 6,
+          "window": [
+            60,
+            72
+          ],
+          "train_rate": 0.044681262742571774,
+          "methods": {
+            "raw": {
+              "threshold": 0.25,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.51566031631512e-11,
+                "high": 0.3224906325340271,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.09,
+              "parameter_sha256": "ee50af8f358103deedab0fb9e9fda039fc1ce96f9e3a8ab716524ac6082ef0e7",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.318542127291347e-22,
+                "high": 0.17089615762233734,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "7de4eed96c1f1aabdb7b18d174e4cfc2953ee7bdde923e3268fb0ecbd91290ba",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.956475590540578e-11,
+                "high": 0.0664033442735672,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.05,
+              "parameter_sha256": "4931e5c23e288a044dfd155887bb4b35139c0b8802a50ca7efa0fbe9034f4385",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.07249999791383743,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 7,
+          "window": [
+            72,
+            84
+          ],
+          "train_rate": 0.04433654226529123,
+          "methods": {
+            "raw": {
+              "threshold": 0.21,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.1288096013473137e-09,
+                "high": 0.3279145061969757,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.08,
+              "parameter_sha256": "694ec58cb4014907a90acf5d5edc596bbe57935286bc2e2e1db0a08bdc5c0c0f",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.576143655677849e-17,
+                "high": 0.21096587181091309,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "1718432f74486cc402bada6611fb16551661a6965cf038f79e1a29429dbc113e",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.2587864911827182e-10,
+                "high": 0.08800746500492096,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.05,
+              "parameter_sha256": "e78f3e0d14de08171d54a71399eb9ecd9617b7fe5796f6d4b9c07b4c57b493e2",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.1184210553765297,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 8,
+          "window": [
+            84,
+            96
+          ],
+          "train_rate": 0.04414936892153131,
+          "methods": {
+            "raw": {
+              "threshold": 0.2,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.576532403570809e-10,
+                "high": 0.3834429681301117,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.08,
+              "parameter_sha256": "b50def7eddfe85e7cc37f3e1b4fb0709a2ffbfb224e215dff14c1e7571fc6530",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.7292265137093062e-17,
+                "high": 0.3030501902103424,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "b54aff3946acf394270c32887163b73890b74d2d28f50be864dcf7640e2f2aab",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.586052176376199e-10,
+                "high": 0.10289851576089859,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.06,
+              "parameter_sha256": "c38a3cc3280aa155337d0ea54c563bb951e29bccde656fab08c723dfb020c2ba",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.07000089436769485,
+                "alerts": [
+                  4615,
+                  328
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "validation_sha256": "eef0094301bc4f3dedf87bd8cf1ba29602110b56e16fea9526f728e8600a6811",
+      "scan_sha256": "d89a2db343768815695317d7457b45b72f80858d7c3804a6f893a381d9acf886",
+      "version": "3h_8-35826c68f2bdedc4"
+    },
+    "1h_24": {
+      "model": "both",
+      "method": "platt",
+      "variant": "combo",
+      "mask_indices": [],
+      "parameters": 50508,
+      "epoch": 11,
+      "pos_weight": [
+        2.5262815952301025,
+        2.526111125946045,
+        2.525881767272949,
+        2.52545428276062,
+        2.5252161026000977,
+        2.5250861644744873,
+        2.525092363357544,
+        2.5271599292755127,
+        2.5415267944335938,
+        2.560007333755493,
+        2.57785701751709,
+        2.592038869857788,
+        2.59647536277771,
+        2.5980381965637207,
+        2.598823070526123,
+        2.5996267795562744,
+        2.6008989810943604,
+        2.602328062057495,
+        2.604022741317749,
+        2.605078935623169,
+        2.6056904792785645,
+        2.606414318084717,
+        2.6070525646209717,
+        2.6074533462524414
+      ],
+      "component": {
+        "type": "Forecast",
+        "weights": "local_outputs/pr27_followup/both/combo/1h_24_2026/model.pt",
+        "sha256": "2969a9caf19db4b6b93b7b5ee5989701d9303c220db6556a674bb2c7592a9ca5",
+        "bias": null,
+        "bias_sha256": null
+      },
+      "heads": [
+        {
+          "head": 1,
+          "window": [
+            0,
+            4
+          ],
+          "train_rate": 0.023962896042432083,
+          "methods": {
+            "raw": {
+              "threshold": 0.15,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.098541588921535e-10,
+                "high": 0.09593599289655685,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.1,
+              "parameter_sha256": "a367ad3f05ce18e33282a96971cd0a739f673851463027931a6470600367e4e9",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.363181566543865e-13,
+                "high": 0.05139094218611717,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.05,
+              "parameter_sha256": "ebdfbb298f8493b59c2f48f16565803225d85495275136d256bf664607546673",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.90588811294279e-10,
+                "high": 0.03289978206157684,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.05,
+              "parameter_sha256": "b8c94158b1688662970451b306e687aac2f5dba3f5824acd5faece8cc42ef24c",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.025995729491114616,
+                "alerts": [
+                  4615,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 2,
+          "window": [
+            4,
+            8
+          ],
+          "train_rate": 0.023969211707405576,
+          "methods": {
+            "raw": {
+              "threshold": 0.04,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.407871703892567e-11,
+                "high": 0.08139128237962723,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "f628fd48e2cebfb18c81f34f5aec490e406d841361915b55af79376a5c321e98",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.0954642547895618e-13,
+                "high": 0.041444484144449234,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "79f26b0f6909631145d8cdc8b9ac3709250b9ff459fb0be2d6bab04f52f189b1",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.9362422776225685e-09,
+                "high": 0.022940179333090782,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "3739a493c480f723528b16bc87d7a1e12c8dd440a24447fa2b486ecabefabf3d",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.01726534403860569,
+                "alerts": [
+                  4615,
+                  48
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 3,
+          "window": [
+            8,
+            12
+          ],
+          "train_rate": 0.02397770914755173,
+          "methods": {
+            "raw": {
+              "threshold": 0.04,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.60640175207033e-12,
+                "high": 0.10935477912425995,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "e0f5ad21946b67c178a30e9656ceef8da6a55cde1fa1457ed96a473f63d22ea7",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.3295706766461302e-14,
+                "high": 0.0516447015106678,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "c29b9fbab0160e343a0240a015ae4c25324958006685fa744901b8f8f3d0fb8b",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.868805245754174e-09,
+                "high": 0.02236154116690159,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "cc6e720e307c800c18e4b7adce3d395c647b8376108c3b4176c3e9d1684ecac3",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.014648952521383762,
+                "alerts": [
+                  4615,
+                  166
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 4,
+          "window": [
+            12,
+            16
+          ],
+          "train_rate": 0.02399355572512159,
+          "methods": {
+            "raw": {
+              "threshold": 0.03,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.433611660933372e-13,
+                "high": 0.17329484224319458,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "e30583136dd238838acde567d4d6da9ac5f8adabbf318925ea2329ec231b2c85",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.015675139076898e-14,
+                "high": 0.10788458585739136,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "c2d29d5b811aa927cdda7a58629d2fed8d5e97440bc83c1985e10b41fb68b3b7",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.372134630008077e-08,
+                "high": 0.026329640299081802,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "07a81ed78629cc7d97f4ab5bc437eaceb3195fb5c69dd495b09f7fc2ca678481",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.013092044740915298,
+                "alerts": [
+                  4615,
+                  150
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 5,
+          "window": [
+            16,
+            20
+          ],
+          "train_rate": 0.024002397656084484,
+          "methods": {
+            "raw": {
+              "threshold": 0.02,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.232263770190034e-11,
+                "high": 0.049451641738414764,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "8de5982da97745aac8cf24bc4b617ba6d13a561dd4ccdac6c4f50a6cd5fa4955",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.969915317302621e-15,
+                "high": 0.014705977402627468,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "4f1a441464745c786379247959b077f024dcfcbbeb4a78a6911f1562bbc15190",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.7551717468886636e-07,
+                "high": 0.009961786679923534,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "7a22db7c07e9c0ea28f2a630f3d882503a1e1eb4de377c51dab980c656f8b272",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.011008676141500473,
+                "alerts": [
+                  4615,
+                  121
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 6,
+          "window": [
+            20,
+            24
+          ],
+          "train_rate": 0.02400722052751879,
+          "methods": {
+            "raw": {
+              "threshold": 0.03,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 6.332500062516955e-12,
+                "high": 0.04154755920171738,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "d4baf19cf44aed9d50c71054ec1407b41783762c50356ab3d5051f80c3a41773",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.1451863212263275e-15,
+                "high": 0.00910988450050354,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "8b8123f06a6aa7dda3a01e3bafd37515a2cbac82dc1dceff24e807abb405f53a",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.223238635058806e-07,
+                "high": 0.008176403120160103,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "bdb01d321c313ef54bb064c63211fca59b3f8a4d8ad314581975a344feb47343",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.010362355038523674,
+                "alerts": [
+                  4615,
+                  39
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 7,
+          "window": [
+            24,
+            28
+          ],
+          "train_rate": 0.024006990866974297,
+          "methods": {
+            "raw": {
+              "threshold": 0.03,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.128547326399557e-12,
+                "high": 0.10730983316898346,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "d8e8437cff07b5ae00bc4db245eb0add244b8e23fb1efb62ea0094eb9d35c8a3",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.0188526313202632e-15,
+                "high": 0.04256840795278549,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "43bd8165c2d132669fc28109c302052c7f00dde8929828992887a65bf474df38",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.218975947078434e-07,
+                "high": 0.013446694239974022,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "5a2129cb229eb37400c68c0ecafeecf9c713f680305a9e29df81c792ab3f98c5",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.010563980787992477,
+                "alerts": [
+                  4615,
+                  231
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 8,
+          "window": [
+            28,
+            32
+          ],
+          "train_rate": 0.023930399075386646,
+          "methods": {
+            "raw": {
+              "threshold": 0.03,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 6.198953676761487e-12,
+                "high": 0.0585344135761261,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "cd85a6ced04ba8752ced913f1fc493583b6b4450611f7acff0d9abf21d1169a5",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.63047849588351e-15,
+                "high": 0.016178566962480545,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "81a04e5abc3799f61728dc828ab02db29fbadba2932a93082785d3e93c551855",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.290164957230445e-06,
+                "high": 0.009644264355301857,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "13bddbb2280227979520c38c6ce944db3546bdf23a3e3c3656692aacb1738295",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.010412851348519325,
+                "alerts": [
+                  4615,
+                  88
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 9,
+          "window": [
+            32,
+            36
+          ],
+          "train_rate": 0.023406428543131113,
+          "methods": {
+            "raw": {
+              "threshold": 0.04,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.105680386998987e-11,
+                "high": 0.04734485223889351,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "e10d79ad0cf4c81a1d6156840149ac63be30f3d53005232c06568e89d3fe8191",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.8718751603028355e-15,
+                "high": 0.012553033418953419,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "e546513bc75728bda807204ac9386f677a84dbe131116a5e9030c718c5711232",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.0504021474844194e-06,
+                "high": 0.009328625164926052,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "a2bf871d2d76f433b41e971a60c0e64a57a411b9c2e18c453a437ff2b7075cf3",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.011561326682567596,
+                "alerts": [
+                  4615,
+                  20
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 10,
+          "window": [
+            36,
+            40
+          ],
+          "train_rate": 0.022753044294055065,
+          "methods": {
+            "raw": {
+              "threshold": 0.04,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.4305672058355654e-11,
+                "high": 0.0785667672753334,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "58edbf596f3829dd5a45dc2a0fc2cade2d8fd23ab8beb440ccff578e1486df77",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.756799505687821e-16,
+                "high": 0.023657523095607758,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "c7906c4084cf6459c7e6257a2eacad619918e58a7f4740e59f343c5fa29e8188",
+              "reverse": {
+                "origin": 2006,
+                "low": 4.88716580093751e-07,
+                "high": 0.011700647883117199,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "a535eda1a39fa1fe331ebd9ed552c2b9e5454ee077fe667bd7400713828435c2",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.011702930554747581,
+                "alerts": [
+                  4615,
+                  124
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 11,
+          "window": [
+            40,
+            44
+          ],
+          "train_rate": 0.022143180718160006,
+          "methods": {
+            "raw": {
+              "threshold": 0.04,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.889962988505417e-12,
+                "high": 0.06637415289878845,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "37c2a650177e27edd128a9c419461578925f1ad387fe301a32a393e6f47ac610",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.8330385901646137e-15,
+                "high": 0.01991676539182663,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "83fcb8c13dce4ccc7fdcc44eb6b0befbf4e5f22e093e663daaaebc72a8fc1f19",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.2107645943615353e-06,
+                "high": 0.01123068667948246,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "47397a098c6d591d97b1257b716a7d9a293bf1fb47ca000da43c1fad35124891",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.0124099375680089,
+                "alerts": [
+                  4615,
+                  63
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 12,
+          "window": [
+            44,
+            48
+          ],
+          "train_rate": 0.021672950753315292,
+          "methods": {
+            "raw": {
+              "threshold": 0.05,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.125866579467562e-11,
+                "high": 0.08030688762664795,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.01,
+              "parameter_sha256": "c53c897f6ddf922810e39070c9cc7e73d109d28357e3785d32cbee2f384af93c",
+              "reverse": {
+                "origin": 2006,
+                "low": 6.703866083845802e-16,
+                "high": 0.024135921150445938,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "331cd92af482331a78b2780988c9197a2ea9f7e01ebfc592a0c952e4799e78b1",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.9152874364845047e-07,
+                "high": 0.012752999551594257,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "7c843620ea188282bdb41edb4e1e7592b6df9d73f82c988d5215da92965f1235",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.013667426072061062,
+                "alerts": [
+                  4615,
+                  38
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 13,
+          "window": [
+            48,
+            52
+          ],
+          "train_rate": 0.021528379440558396,
+          "methods": {
+            "raw": {
+              "threshold": 0.09,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.0467965036453641e-11,
+                "high": 0.08205562829971313,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.02,
+              "parameter_sha256": "726720761b0045aa561c6c739063a19a61f34f84b7bf6d0a632dca53bf51e009",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.929781980701907e-17,
+                "high": 0.020323319360613823,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "6620f693cb972d031ee7672ffdc8a87e658f4571118b6e766c2f8f53b85c7a37",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.1359806251221016e-07,
+                "high": 0.012729601003229618,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "27bb85cbd2548171edc219f60e09ee7790daab8e00e3b3c141917bc63988665f",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.015580736100673676,
+                "alerts": [
+                  4615,
+                  5
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 14,
+          "window": [
+            52,
+            56
+          ],
+          "train_rate": 0.021477739290498198,
+          "methods": {
+            "raw": {
+              "threshold": 0.11,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.412714981084532e-12,
+                "high": 0.0998334139585495,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.03,
+              "parameter_sha256": "abf45e7c1193a34fe8447accd705114341222ca9f59d7ed90aea33e50422680c",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.577392137195073e-18,
+                "high": 0.022644681856036186,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "c1a793ff6ab4ebb2f35a024d0706241f46ae062018c4078f380d5acb6a642815",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.796323800817845e-08,
+                "high": 0.013859368860721588,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "06bd1088f95cd260cbc4b61a03c5a1f675e5edf240df57a555584237821885ea",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.015366430394351482,
+                "alerts": [
+                  4615,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 15,
+          "window": [
+            56,
+            60
+          ],
+          "train_rate": 0.021452361800331974,
+          "methods": {
+            "raw": {
+              "threshold": 0.13,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.124626599126934e-11,
+                "high": 0.12492810189723969,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.03,
+              "parameter_sha256": "88bb92d32b7e7019eac7c784f86159e9bf6368a0b7b9142750fc30ae0efb2195",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.6859924462939606e-17,
+                "high": 0.036791395395994186,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "acb7fca1d8dc1a0cca9e78e404824861daf7d67bbc4e49483a765a259b8fc487",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.804670013427767e-08,
+                "high": 0.016973212361335754,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.02,
+              "parameter_sha256": "dda9cd5db9724ccff572fb0d518b5c402ffcaa9aca0ae99198de816df00500bc",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.01826087012887001,
+                "alerts": [
+                  4615,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 16,
+          "window": [
+            60,
+            64
+          ],
+          "train_rate": 0.021426410158804525,
+          "methods": {
+            "raw": {
+              "threshold": 0.15,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.0121004728746996e-11,
+                "high": 0.1675422042608261,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.05,
+              "parameter_sha256": "97ee16141703478a8dab3f428328d1310ef9cc82168d8669fc43218ada795d28",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.793569717186254e-16,
+                "high": 0.07631443440914154,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "83347ef6131bf049e5d84c8605304f337ed603cc44bb671e49d67329cdaa2dec",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.326699271610778e-08,
+                "high": 0.022965461015701294,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.02,
+              "parameter_sha256": "7b9f29bc956cffa267a129d8a1b491c434bf4b52f13178545bf0f13730075d94",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.01769188977777958,
+                "alerts": [
+                  4615,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 17,
+          "window": [
+            64,
+            68
+          ],
+          "train_rate": 0.021385415751612933,
+          "methods": {
+            "raw": {
+              "threshold": 0.15,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.2794518756726916e-11,
+                "high": 0.167885884642601,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.06,
+              "parameter_sha256": "1f0c783bf8aca1bc6acb86da4b2c4527539fcf32353cfc4d2bb0301518fd1d03",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.4672767440361365e-16,
+                "high": 0.0759764313697815,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "6ce47f06b1367954c6e95691d16ee95fa636d0e3b6a751a077bd10ac159d5c8b",
+              "reverse": {
+                "origin": 2006,
+                "low": 6.738626989744034e-09,
+                "high": 0.025361811742186546,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.02,
+              "parameter_sha256": "9765920c28ed8b4c5b4b2ec5997b20c7033927f3929aad9fc16f0ab1a7bfe862",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.02312939614057541,
+                "alerts": [
+                  4615,
+                  9
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 18,
+          "window": [
+            68,
+            72
+          ],
+          "train_rate": 0.021339483642714794,
+          "methods": {
+            "raw": {
+              "threshold": 0.15,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 9.534244921338697e-12,
+                "high": 0.19416135549545288,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.06,
+              "parameter_sha256": "f0167fc890d943b82386f7ef9d8de74e5df7182f3520fc59ec27abf427bdd586",
+              "reverse": {
+                "origin": 2006,
+                "low": 8.217158206751389e-16,
+                "high": 0.10461866110563278,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "6508a790912b2e32ce15fe5c34850192279af0e6503fe23df5475f1f7633a5fe",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.5144887061401278e-08,
+                "high": 0.02707926370203495,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.02,
+              "parameter_sha256": "3bdc07c49ae8139eba3b9ef6edb69b481e77f80b261a058f364617da7be6d8c5",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.024070022627711296,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 19,
+          "window": [
+            72,
+            76
+          ],
+          "train_rate": 0.021285168923942742,
+          "methods": {
+            "raw": {
+              "threshold": 0.12,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.659094125445627e-11,
+                "high": 0.16304239630699158,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.03,
+              "parameter_sha256": "3864989050834b3812f2dd3332d76e5a574fd99d4cbc57e4fbd728462c4b2d95",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.19269419028631e-16,
+                "high": 0.0758441761136055,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "edaf210842c6fcbc2a930559bc7447f5d758fdc093ed8b4ba8a7b972f8b8a467",
+              "reverse": {
+                "origin": 2006,
+                "low": 5.491063603813018e-09,
+                "high": 0.026252318173646927,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.02,
+              "parameter_sha256": "57b26d30533b177c1fb48025bd642ea11ce8316831d2c3f4fc4a77ce23b0eed5",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.021407511085271835,
+                "alerts": [
+                  4615,
+                  13
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 20,
+          "window": [
+            76,
+            80
+          ],
+          "train_rate": 0.02125140882390261,
+          "methods": {
+            "raw": {
+              "threshold": 0.07,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.5653161059003828e-11,
+                "high": 0.146804079413414,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.03,
+              "parameter_sha256": "79e9f4c5e3fb082280ed9d740d2b6151835965f84a3540e261406c49937e63c6",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.2779860313451644e-14,
+                "high": 0.07979769259691238,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "3ae46a4be5ed49fd18e8a5cd594475b1d5f7e26cc726c61f3fe21f8b7872e3db",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.4649914109886595e-08,
+                "high": 0.026606474071741104,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "665aa6401049651b00c545a14c4de68faedeb99be4b6866f5f82aba9da934398",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.01801317371428013,
+                "alerts": [
+                  4615,
+                  21
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 21,
+          "window": [
+            80,
+            84
+          ],
+          "train_rate": 0.0212318876776209,
+          "methods": {
+            "raw": {
+              "threshold": 0.07,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 4.190873342801993e-11,
+                "high": 0.19891127943992615,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.02,
+              "parameter_sha256": "7c4b1f81a1eb665720827c78358fa4b7cee8a3d5ecdaf67f36a9961cf99faa53",
+              "reverse": {
+                "origin": 2006,
+                "low": 4.557969415986589e-15,
+                "high": 0.11942411959171295,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.02,
+              "parameter_sha256": "4e07590f613cf3c8996a776d4701a1f8c08443963efe50671e1ef1bcafb44f4d",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.2138732685684772e-08,
+                "high": 0.033797379583120346,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.02,
+              "parameter_sha256": "227fe53f464beefbf82622c9c0954291caf9276ef136cda592570e5f4b172299",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.022318784147500992,
+                "alerts": [
+                  4615,
+                  3
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 22,
+          "window": [
+            84,
+            88
+          ],
+          "train_rate": 0.021208806792899586,
+          "methods": {
+            "raw": {
+              "threshold": 0.06,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 4.030054415182782e-11,
+                "high": 0.1743284910917282,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.02,
+              "parameter_sha256": "94f48e9b5b5dbeca2b87955be9daa7bc1e8833cf6b6a78fa7ecf4222d50aff79",
+              "reverse": {
+                "origin": 2006,
+                "low": 4.113541392957625e-15,
+                "high": 0.09644560515880585,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "b6beab9e41b05bbc3b2566ff49bb1cb97df7cd0d731ecea5a90181e91fa7907e",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.1376111608285555e-08,
+                "high": 0.029828036203980446,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "db050408c47b70fc755991c3e167bacc63f146673476933218873afd18b2ed80",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.018557466566562653,
+                "alerts": [
+                  4615,
+                  281
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 23,
+          "window": [
+            88,
+            92
+          ],
+          "train_rate": 0.02118848183471216,
+          "methods": {
+            "raw": {
+              "threshold": 0.07,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 2.232962614812095e-08,
+                "high": 0.19086869060993195,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.02,
+              "parameter_sha256": "eb9b2d777b99ce7e735304cbdb30015e8b1b8ff0ee0bd136bfd6bb5f79fa2b61",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.3175131558657016e-12,
+                "high": 0.0959767997264862,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "0fcb9e170c7a9059f4d26b1f11ab6cd8c923742c7c65930c055e3dd1f2485ceb",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.1081667850021404e-07,
+                "high": 0.030496027320623398,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "6de5338454fd2111cdb5f785a9a8bdf8bbf5964ae90e22fc35f1b320aa214778",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.017726369202136993,
+                "alerts": [
+                  4615,
+                  244
+                ]
+              }
+            }
+          }
+        },
+        {
+          "head": 24,
+          "window": [
+            92,
+            96
+          ],
+          "train_rate": 0.021175735674492924,
+          "methods": {
+            "raw": {
+              "threshold": 0.08,
+              "parameter_sha256": "7467a8ae07d88dd0bd7b8a528b0aece36e11f49563ca8b1092409bb1a67e5344",
+              "reverse": {
+                "origin": 2006,
+                "low": 3.0013971863418476e-10,
+                "high": 0.162229523062706,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "temperature": {
+              "threshold": 0.02,
+              "parameter_sha256": "f18b6a76a6f29a2f62872de7e63879c0b6af0663d56aea5658197f6915125852",
+              "reverse": {
+                "origin": 2006,
+                "low": 1.7905952514853584e-15,
+                "high": 0.0729374885559082,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "platt": {
+              "threshold": 0.01,
+              "parameter_sha256": "51bfec63913d2e6425751e5d275b5b0280e205bafbded65d46a56186a82548bf",
+              "reverse": {
+                "origin": 2006,
+                "low": 7.059272277842865e-09,
+                "high": 0.025622081011533737,
+                "alerts": [
+                  4615,
+                  1
+                ]
+              }
+            },
+            "isotonic": {
+              "threshold": 0.01,
+              "parameter_sha256": "fe8f0ac30ed71cba8c385ac928f757f59ae9786cefeec8cd776511caf570b75a",
+              "reverse": {
+                "origin": 2006,
+                "low": 0.0,
+                "high": 0.01792220026254654,
+                "alerts": [
+                  4615,
+                  270
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "validation_sha256": "fb5eac7dd6dff7ed0cb78578aeee77dd3c9ef4cf45d039d4084a6abd94a83c43",
+      "scan_sha256": "7d9f5ae1cfe9a296c4fc73593c803ba1c25c44b0d2f4efe89a2c41cf532ff334",
+      "version": "1h_24-bcc835f6767da979"
+    }
+  },
+  "parameter_file": "local_outputs/issue10_final_v1/parameters.json",
+  "source_commit": "1f6aa5610ba93f09cec5ecd11396c1955d514861",
+  "features": [
+    {
+      "index": 0,
+      "name": "count_15m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-1,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 1,
+      "name": "count_60m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 2,
+      "name": "count_180m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-12,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 3,
+      "name": "count_360m",
+      "unit": "次",
+      "source": "L",
+      "window": "[t-24,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 4,
+      "name": "max_abs_ka",
+      "unit": "kA",
+      "source": "max_abs_current_ka",
+      "window": "[t-1,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 5,
+      "name": "box3",
+      "unit": "次",
+      "source": "L 3×3",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 6,
+      "name": "box5",
+      "unit": "次",
+      "source": "L 5×5",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 7,
+      "name": "disk10km",
+      "unit": "次",
+      "source": "L 欧氏距离≤5格",
+      "window": "[t-4,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 8,
+      "name": "active_share",
+      "unit": "比例",
+      "source": "L>0 格数/4615",
+      "window": "[t-1,t)",
+      "missing_flag": null
+    },
+    {
+      "index": 9,
+      "name": "precip",
+      "unit": "mm/h",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "precip_missing"
+    },
+    {
+      "index": 10,
+      "name": "temp",
+      "unit": "°C",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "temp_missing"
+    },
+    {
+      "index": 11,
+      "name": "rh",
+      "unit": "%",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "rh_missing"
+    },
+    {
+      "index": 12,
+      "name": "press",
+      "unit": "hPa",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "press_missing"
+    },
+    {
+      "index": 13,
+      "name": "ws",
+      "unit": "m/s",
+      "source": "weather_1h_2km",
+      "window": "上一个完整小时",
+      "missing_flag": "ws_missing"
+    },
+    {
+      "index": 14,
+      "name": "precip_missing",
+      "unit": "0/1",
+      "source": "precip",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 15,
+      "name": "temp_missing",
+      "unit": "0/1",
+      "source": "temp",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 16,
+      "name": "rh_missing",
+      "unit": "0/1",
+      "source": "rh",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 17,
+      "name": "press_missing",
+      "unit": "0/1",
+      "source": "press",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 18,
+      "name": "ws_missing",
+      "unit": "0/1",
+      "source": "ws",
+      "window": "上一个完整小时，缺测为1",
+      "missing_flag": null
+    },
+    {
+      "index": 19,
+      "name": "land_proxy",
+      "unit": "0/1",
+      "source": "首小时气象任一要素有值",
+      "window": "首小时结束后固定",
+      "missing_flag": null
+    },
+    {
+      "index": 20,
+      "name": "row_norm",
+      "unit": "比例",
+      "source": "row/64 向北",
+      "window": "静态",
+      "missing_flag": null
+    },
+    {
+      "index": 21,
+      "name": "col_norm",
+      "unit": "比例",
+      "source": "col/70 向东",
+      "window": "静态",
+      "missing_flag": null
+    },
+    {
+      "index": 22,
+      "name": "center_km",
+      "unit": "km",
+      "source": "2×格点至(32,35)的欧氏距离",
+      "window": "静态",
+      "missing_flag": null
+    },
+    {
+      "index": 23,
+      "name": "day_sin",
+      "unit": "1",
+      "source": "sin(2π×日内帧/96)",
+      "window": "起报日历",
+      "missing_flag": null
+    },
+    {
+      "index": 24,
+      "name": "day_cos",
+      "unit": "1",
+      "source": "cos(2π×日内帧/96)",
+      "window": "起报日历",
+      "missing_flag": null
+    }
+  ],
+  "fill_means": {
+    "precip": 9.400406270287931e-05,
+    "temp": 26.666488647460938,
+    "rh": 83.66600799560547,
+    "press": 1007.2108764648438,
+    "ws": 0.9574295282363892
+  },
+  "domain": {
+    "rows": 65,
+    "cols": 71,
+    "cell_km": 2,
+    "minutes": 15,
+    "window_unit": "15 min"
+  },
+  "code": {
+    "issue10_calibration.py": "e4225a952273d43203042a7d4d9d7a31db7ff4aeb0e01345d5fa97d932a13dfb",
+    "validation_calibration.py": "786ef21ae157cfd10712aad629c1e78a49e19d437cd5e192a7cd31868a7eea2e",
+    "train_precision.py": "7c1e5301befd5c8fc164d5a176ef0dea4070cebbac7cfbf448e5564e6a04e488",
+    "risk_swin.py": "b1f8e45b932564399afeba87b441ea941429db480cc2afb67dbf516bed6cca3d",
+    "precision_metrics.py": "922ebdf339af375550e4829cf37647b5503311d28d2c963ac517085b510bb2d1",
+    "verify_storm.py": "8a822c0b716657d23c373c03cf97144c7a2946f2bdb6d8b4fed092e547bc03e2",
+    "02_train_model.py": "0ee176d5347043151d6c35fe63248bf9cc764d7135ac06cab9fd642fda7d5d07",
+    "train_storm.py": "b59a8d4940bb6b1ad940d49a950af705f4fb565087dfcc3bd98946831848c383",
+    "train_heads.py": "6f14b2b46ce0420d1831343b61506ace01580c9e6209a1d5a490aa39b2206488"
+  },
+  "freeze_id": "00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc"
+}

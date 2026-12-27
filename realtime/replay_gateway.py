@@ -6,16 +6,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
+from agent import forecast_verification, local_forecasts
 from agent.data_provider import COUNT, DataError, ToolInputError, data_source, provider
 from agent.forecast import Product
 from agent.openai_planner import configured_planner
-from realtime.observations import ObservationDataError, observation_provider
 from scripts.agent_tools import TOOL_SCHEMAS, execute_tool
 from scripts.lightning_agent import run_agent
 
@@ -60,19 +60,31 @@ def schemas():
     }
 
 
+@app.get("/api/forecast")
+def forecast_frame(response: Response, time: str, product: Product, head: int = Query(ge=1, le=24)):
+    """One verified local field. Never expose legacy risk_probability as an M4 score."""
+    response.headers["Cache-Control"] = "no-store"
+    return local_forecasts.dashboard(time, {"product": product, "head": head})
+
+
+@app.get("/api/forecast/verification")
+def forecast_audit(
+    response: Response,
+    time: str,
+    product: Product,
+    head: int = Query(ge=1, le=24),
+    sidecar_sha256: str | None = Query(None, pattern="^[0-9a-f]{64}$"),
+):
+    """Post-event comparison only. Keep observations out of the planner's seven tools."""
+    response.headers["Cache-Control"] = "no-store"
+    return forecast_verification.verify_window(
+        time, {"product": product, "head": head}, sidecar_sha256
+    )
+
+
 @app.get("/api/capabilities")
 def capabilities():
     return execute_tool("get_data_capabilities", {})
-
-
-@app.get("/api/observations/capabilities")
-def observation_capabilities():
-    """Report the configured historical observation source independently of forecasts."""
-    try:
-        source = observation_provider()
-        return {"ok": True, "data": source.capabilities()}
-    except ObservationDataError as exc:
-        return {"ok": False, "status": "not_configured", "error": str(exc)}
 
 
 class Context(BaseModel):
@@ -84,6 +96,7 @@ class Context(BaseModel):
     start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)
     pending_scope: Literal["area", "line", "both"] | None = None
+    pending_previous_hour: bool = False
     line_id: str | None = Field(None, max_length=100)
     cell_id: int | None = Field(None, ge=0, le=4614)
     product: Product | None = None
@@ -152,31 +165,6 @@ async def replay_events(request: Request, source, start: int, speed: float, loop
         await asyncio.sleep(0.8 / speed)
 
 
-async def observation_replay_events(request: Request, source, day: str, start: int, speed: float, loop: bool):
-    """Stream historical observation windows without attaching mock forecasts."""
-    index = start
-    while not await request.is_disconnected():
-        frame = source.day_frame(day, index)
-        common = dict(
-            mode="observation_replay",
-            is_mock=False,
-            source_kind="csv_historical_observation",
-            frame_index=index,
-            frame_count=96,
-            frame_time=frame["frame_time"],
-            progress=(index + 1) / 96,
-            replay_ts=datetime.now(timezone.utc).isoformat(),
-        )
-        yield event("frame", dict(common, status="playing", observation=frame))
-        index += 1
-        if index == 96:
-            if not loop:
-                yield event("end", dict(common, status="ended"))
-                return
-            index = 0
-        await asyncio.sleep(0.8 / speed)
-
-
 @app.get("/api/replay", response_class=EventSourceResponse)
 async def replay(
     request: Request,
@@ -187,29 +175,6 @@ async def replay(
     source = provider()
     return EventSourceResponse(
         replay_events(request, source, start, speed, bool(loop)),
-        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
-        send_timeout=15,
-    )
-
-
-@app.get("/api/observations/replay", response_class=EventSourceResponse)
-async def observations_replay(
-    request: Request,
-    day: str = Query("2026-06-01"),
-    speed: float = Query(1, ge=0.1, le=100, allow_inf_nan=False),
-    start: int = Query(0, ge=0, lt=96),
-    loop: int = Query(0, ge=0, le=1),
-):
-    try:
-        source = observation_provider()
-    except ObservationDataError as exc:
-        return JSONResponse(status_code=503, content={"ok": False, "status": "not_configured", "error": str(exc)})
-    try:
-        source.validate_day(day)
-    except ObservationDataError as exc:
-        return JSONResponse(status_code=422, content={"ok": False, "status": "invalid_request", "error": str(exc)})
-    return EventSourceResponse(
-        observation_replay_events(request, source, day, start, speed, bool(loop)),
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         send_timeout=15,
     )

@@ -17,14 +17,15 @@ export function adapt(raw:typeof sample,paths:Record<string,number[]>={}){
    grid.cell_id_formula!=='row * 71 + col'||grid.coordinate_origin!=='bottom_left_zero_based'||
    !Object.hasOwn(products,raw.product)||typeof raw.is_mock!=='boolean')throw Error('帧版本、来源、产品线或网格方向无效')
  if(!Number.isFinite(Date.parse(raw.frame_time))||! /T\d\d:(00|15|30|45):00(?:\.0+)?(?:Z|[+-]\d\d:\d\d)$/.test(raw.frame_time))throw Error('帧时间须按 15 分钟对齐')
- if(raw.probability_grid?.length!==65||!raw.probability_grid.every(r=>r?.length===71&&r.every(valid)))throw Error('概率场须为 65×71，概率在 0 到 1 之间')
- if(!Array.isArray(raw.lightning_points)||!Array.isArray(raw.line_risks))throw Error('缺少落雷点或线路风险字段')
+ if(!Array.isArray(raw.probability_grid)||raw.probability_grid.length!==65||!raw.probability_grid.every(r=>Array.isArray(r)&&r.length===71&&r.every(valid)))throw Error('probability_grid 缺失或无效，概率场须为 65×71，概率在 0 到 1 之间')
+ if(!Array.isArray(raw.lightning_points)||raw.lightning_points.some(p=>!p))throw Error('lightning_points 落雷点字段缺失或无效')
+ if(!Array.isArray(raw.line_risks)||raw.line_risks.some(l=>!l))throw Error('line_risks 线路风险字段缺失或无效')
  const points=raw.lightning_points.map(({cell_id,row,col,event_time}):Point=>{
-  if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||row>=65||col<0||col>=71||row*71+col!==cell_id||!Number.isFinite(Date.parse(event_time)))throw Error('落雷时间或格点编号无效')
+  if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||row>=65||col<0||col>=71||row*71+col!==cell_id||!Number.isFinite(Date.parse(event_time)))throw Error('lightning_points 落雷时间或格点编号无效')
   return [cell_id,null,beijing(event_time).slice(11,19)]
  })
  const lines=raw.line_risks.map(({line_id,risk_level,risk_probability})=>{
-  if(!line_id||!valid(risk_probability)||!Object.hasOwn(level,risk_level))throw Error('线路风险字段无效')
+  if(typeof line_id!=='string'||!line_id||!valid(risk_probability)||!Object.hasOwn(level,risk_level))throw Error('line_risks 线路风险字段无效')
   return {line_id,risk_level:level[risk_level],risk_score:risk_probability,cells:paths[line_id]||[]}
  }).sort((a,b)=>b.risk_score-a.risk_score)
  return {time:raw.frame_time,product:products[raw.product as Product],probability:raw.probability_grid.flat(),lines,points,mock:raw.is_mock}

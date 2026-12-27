@@ -23,7 +23,14 @@ const incoming=ref<Frame|null>(null)
 const connected=ref(false)
 const replayLabel=ref('未开始回放')
 const currentFrame=computed(()=>connected.value?incoming.value?.time??null:null)
-const stamp=computed(()=> beijing(currentFrame.value??shared().time).slice(0,16))
+const sampleResult=computed(()=>{
+ try{return {frame:shared()}}
+ catch(e){return {error:e instanceof Error?e.message:'团队样例不可用'}}
+})
+const stamp=computed(()=>{
+ const time=currentFrame.value??sampleResult.value.frame?.time
+ return time?beijing(time).slice(0,16):''
+})
 let stream:EventSource|undefined
 
 function closeReplay(label:string){
@@ -52,10 +59,9 @@ function startReplay(){
  connection.addEventListener('end',()=>{if(stream===connection)closeReplay('回放结束，已返回样例')})
  connection.onerror=()=>{if(stream===connection)closeReplay('连接中断，请检查 #14 服务')}
 }
-const result=computed(()=>{
- try{return {frame:example.value?(incoming.value??shared()):demo(product.value,index.value,head.value)}}
- catch(e){return {error:e instanceof Error?e.message:'数据不可用'}}
-})
+const result=computed<{frame?:Frame;error?:string}>(()=>
+ example.value ? (incoming.value?{frame:incoming.value}:sampleResult.value)
+ : {frame:demo(product.value,index.value,head.value)})
 const frame=computed(()=>result.value.frame)
 const selected=computed(()=>frame.value?.lines.find(l=>l.line_id===line.value)??frame.value?.lines[0])
 const stats=computed(()=>{
@@ -83,7 +89,7 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
 <header>
  <div class="brand"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="63 9"/><path fill="currentColor" d="M31 5 11 30H24L20 47 42 21H29Z"/></svg>雷电风险态势大屏</div>
  <nav><button :aria-pressed="!ask&&!example" @click="source(false)">动态演示</button><button :aria-pressed="!ask&&example" @click="source(true)">团队样例</button><button :aria-pressed="ask" @click="showAsk()">智能问答</button></nav>
- <span class="badge" v-if="frame?.mock">MOCK · 模拟数据</span>
+ <span class="badge">MOCK · 模拟数据</span>
 </header>
 <section class="workspace" v-show="ask">
  <AskDesk :stamp="stamp" :line="example&&selected?selected.line_id:'MOCK-LINE-001'" :cell="example?cell:null" :current-frame="currentFrame"/>
@@ -105,7 +111,7 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
    <button v-for="l in frame.lines" :key="l.line_id" class="risk" :class="{chosen:l===selected}" @click="select(l.cells[0]??null,l.line_id);layers[2]=true">
     <b>{{l.line_id}}</b><span :style="{color:colors[l.risk_level]}">●</span><i><u :style="{width:pct(l.risk_score),background:colors[l.risk_level]}"/></i>{{pct(l.risk_score)}}
    </button>
-   <div v-if="selected" class="hint"><h3>{{selected.line_id}}　{{pct(selected.risk_score)}}</h3><p>{{example?'样例缺少杆塔位置，无法定位走廊。':'沿线模拟格点平均概率 · 红色虚线表示概率 ≥ 35% 的模拟杆塔格。'}}</p></div>
+   <div v-if="selected" class="hint"><h3>{{selected.line_id}}　{{pct(selected.risk_score)}}</h3><p>{{example?'样例缺少杆塔位置，无法定位走廊。':'沿线模拟格点平均概率 · 红色标记表示概率 ≥ 35% 的模拟杆塔格。'}}</p></div>
   </aside>
   <article class="box map">
    <CourseMap :grouped="grouped" :frame="frame" :line="selected?.line_id||''" :cell="cell" :threshold="threshold" :sigma="sigma" :opacity="opacity" :layers="layers" @select="select"/>
@@ -119,9 +125,9 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
     <button :aria-pressed="!grouped" @click="grouped=false">逐格查看</button>
    </div>
    <div class="symbol-key" aria-label="地图图例">
-    <span v-if="layers[4]"><i class="strike"/>橙点 · 模拟落雷</span>
-    <span v-if="!example&&layers[2]"><i class="line-cell"/>白方块 · 重点线路格</span>
-    <span v-if="!example&&layers[3]"><i class="exposed"/>红圈 · 模拟风险塔格</span>
+    <span v-if="layers[4]"><i :class="grouped?'strike':'tile'"/>模拟落雷</span>
+    <span v-if="!example&&layers[2]"><i class="line-cell"/>重点线路</span>
+    <span v-if="!example&&layers[3]"><i class="exposed"/>模拟风险塔格</span>
    </div>
    <label class="slider">显示阈值<input type="range" min=".05" max=".95" step=".05" v-model.number="threshold"/>{{pct(threshold)}}</label>
    <label class="slider">热力浓度<input type="range" min="0" max="1" step=".05" v-model.number="opacity"/>{{pct(opacity)}}</label>
@@ -150,7 +156,10 @@ onBeforeUnmount(()=>{stream?.close();clearInterval(timer);window.removeEventList
   </template>
  </footer>
 </section>
-<div v-else role="alert">数据不可用　{{result.error}}</div>
+<div v-else v-show="!ask" role="alert" class="sample-error">
+ <h2>团队样例暂时无法显示</h2><p>{{result.error}}</p>
+ <button class="primary" @click="source(false)">返回动态演示</button>
+</div>
 <div class="foot">某地区电网 10 kV 线路脱敏样本（2026）　·　仅供教学联调，不能定位单塔</div>
 </main>
 </template>

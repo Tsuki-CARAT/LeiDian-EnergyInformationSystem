@@ -1,6 +1,14 @@
 # 雷电-能源信息系统设计综合实践
 
+## 课程验收与复现
+
+[任务对照与复现命令](model_training/results/delivery.md) · [三线模型卡](model_training/results/model_card.md) · [损失实验](model_training/results/loss_extension.md) · [线路命中诊断](model_training/results/line_hits.md) · [离线答辩材料](model_training/results/defense.html)
+
+在仓库根目录按清单依次复核冻结指标、训练记录及导出样例。答辩材料可直接用浏览器离线打开。逐帧数据、权重和巡检简报只在本机生成。
+
 ## M5 / M6 本地联调
+
+**三线预测与风险核验（#20）** 在 VS Code 选择“课设｜Issue 20 本地预测与线路风险”。[配套索引、接入说明及对账命令](docs/issue20.md) 面向 #11 本地导出。未提供同版预测文件时保留历史查询，禁止以模拟数据补齐。
 
 **OpenAI 兼容规划器（#19）** 默认使用离线规则。VS Code 提供独立的模拟任务启动项，可在授权环境中选择兼容接口。配置、证据校验、数据边界与离线复测见 [规划器说明](docs/issue19.md)。
 
@@ -8,26 +16,9 @@
 
 **本地历史落雷（#17）** 在 VS Code 的“运行和调试”选择“课设｜Issue 17 本地历史落雷查询”，按 F5 打开 [联调页](http://127.0.0.1:8765/)。数据目录、双范围查询、DuckDB 独立复算及错误处理见 [本地历史查询说明](docs/issue17.md)。
 
-第一阶段使用共享模拟帧和 LangGraph 规则规划器。启动、验收命令和 API 示例见 [智能体与 SSE 回放说明](docs/issue4.md)。本地运行无需模型密钥，暂未接入真实预测。
+第一阶段使用共享模拟帧和 LangGraph 规则规划器。启动、验收命令和 API 示例见 [智能体与 SSE 回放说明](docs/issue4.md)。本地规则运行无需外部模型密钥。#20 通过独立的本地模式读取 #33 冻结预测，配套的 `/api/forecast/verification` 提供事后同窗对照。
 
 在已配置的项目根目录执行 `python -m scripts.verify_issue4` 可重新生成本机验收结果。使用 `python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765` 启动后访问 [本地联调页](http://127.0.0.1:8765/)。
-
-### 历史雷电观测链路
-
-`realtime/observations.py` 通过项目共用的 `LIGHTNING_DATA_DIR` 配置读取 `lightning_points_202606.csv`，按 15 分钟事件时间输出独立的历史观测 SSE。配置优先读取环境变量，再读取仓库根目录的 `.env`，相对路径以仓库根目录为准。`.env.example` 已给出 `02_原始数据` 示例。
-
-每帧保留原始事件，并将观测与预测概率帧分开。`current_ka` 的正负号表示极性，正值计正闪，负值计负闪，零值只计总数。全量事件与 `in_grid=1` 的格点统计分开返回。地图应使用 `in_grid_count`、`positive_count`、`negative_count` 和 `max_abs_current_ka`，后者是入格事件的最大绝对电流。全量峰值另由 `all_max_abs_current_ka` 返回。
-
-```powershell
-python -m uvicorn realtime.replay_gateway:app --host 127.0.0.1 --port 8765
-```
-
-- `GET /api/observations/capabilities` 查看来源、时间范围、数据版本和字段能力。
-- `GET /api/observations/replay?day=2026-06-01&start=0&speed=1&loop=0` 播放某一天的 96 个 15 分钟观测帧。
-- 回放日期必须是数据覆盖范围内的 `YYYY-MM-DD`。无效格式或越界日期在 SSE 建连前返回中文 JSON 错误。
-- CSV 通过 `model_training/csv_v2_sha256.json` 校验版本。源文件或清单变化会触发重新加载，版本不匹配时拒绝继续提供缓存帧。
-- 当前数据为本机历史教学文件，接口不将其称为在线实况。真实供应商、地图服务和授权线路身份需通过独立适配器配置，不能从脱敏坐标或 `FDR-*` 编号推断。
-- 详细字段和验收边界见 [Issue 34 说明](docs/issue34.md)。
 
 某地区 10 kV 配电网雷电风险预测与雷电智能体综合项目。
 ## 项目目标

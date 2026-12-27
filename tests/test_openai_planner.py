@@ -1,6 +1,7 @@
 """Issue #19. Synthetic responses only. The SDK test uses a loopback server."""
 
 import json
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from uuid import uuid4
@@ -464,7 +465,9 @@ def test_window_claims_checked_before_trace(ask, monkeypatch, tool, question, ou
     assert clean["outcome"] == "answered" and "第 2 头" in clean["answer"]
     monkeypatch.setitem(CORE_TOOLS, tool, corrupt)
     r = ask(q)
-    assert r["outcome"] == outcome and "2099" not in str(r)
+    assert r["outcome"] == outcome
+    # Check the injected year everywhere, without matching random hex tool-call IDs.
+    assert not re.search(r"\b2099\b", str(r), re.ASCII)
     assert not r["trace"][-1]["result"]["ok"]
     if tool == "query_grid_probability":
         assert "第 2 头" in r["answer"] and "11:00:00+08:00" in r["answer"]

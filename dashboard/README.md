@@ -55,6 +55,12 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 检查后端数据来源时可访问 `http://127.0.0.1:8765/api/observations/capabilities`。若返回缺少数据或版本校验失败，先核对本地 `LIGHTNING_DATA_DIR` 和 CSV 校验清单，不要把 CSV 复制进前端 `public/`。
 
+### 智能研判问答
+
+打开「智能研判」后，页面从 `GET /api/capabilities` 读取线路和预测范围。点击卡片或示例只会填入草稿。Enter 发送，Shift + Enter 换行，Esc 取消模板选中。更改参数后可保留手动编辑的草稿。
+
+实时进度需要同时启动本版本网关。前端向 `POST /api/chat` 发送 `Accept: application/x-ndjson`，请求体沿用原接口。网关按行返回 UTF-8 JSON，事件类型包括规划（planning、plan）、调度（dispatch）、工具（tool_start、tool_end）、核验（review）、生成回答（answering）以及结束（final 或 error）。final 的 result 是原始问答结果，elapsed_ms 是本轮耗时。普通 JSON 客户端仍收到完整结果。旧网关仅返回 JSON 时，页面等待真实结果后展示记录。
+
 ### 运行检查
 
 ~~~powershell

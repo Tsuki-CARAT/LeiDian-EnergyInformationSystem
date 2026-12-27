@@ -22,6 +22,7 @@ button[aria-pressed=true]{color:#99f1ff;background:#174965;box-shadow:inset 0 0 
 .foot{text-align:center;font-size:14px;line-height:34px;color:#829cb6}
 .workspace{display:grid;grid-template-columns:345px minmax(0,1fr) 410px;gap:18px;min-height:0;grid-template-rows:100%}
 .workspace[style*="display: none"]{display:none}
+.workspace.assistant{grid-template-columns:398px minmax(0,1fr)}
 .box{border:1px solid var(--edge);background:linear-gradient(130deg,#102942eb,#09182a 76%);padding:24px;border-radius:15px;min-height:0}
 aside{display:flex;flex-direction:column;gap:15px}
 .push{margin-left:auto}

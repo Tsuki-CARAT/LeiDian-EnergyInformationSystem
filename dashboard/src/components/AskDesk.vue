@@ -1,229 +1,277 @@
 <script setup lang="ts">
-import {computed,nextTick,ref,onBeforeUnmount} from 'vue'
+import {computed,nextTick,ref,onBeforeUnmount,watch,reactive} from 'vue'
+import MarkdownIt from 'markdown-it'
 import TraceCharts from './TraceCharts.vue'
+import ChatProgress from './ChatProgress.vue'
+import Icon from '../atlas/Icon.vue'
 import {exportText} from '../course'
-const props=defineProps<{stamp:string;line:string;cell:number|null;currentFrame:string|null}>()
-type Step={tool:string;worker:string;round:number;ms:number;args:Record<string,any>;result:{ok:boolean;summary:string;data:any;sources:string[];error?:string}}
-type Reply={query:string;answer:string;notice:string;status:string;context:Record<string,any>;trace:Step[]}
-const labels:Record<string,string>={query_lightning:'统计落雷',query_grid_probability:'计算格点概率',assess_line_risk:'研判线路',rank_risk_lines:'风险排序',search_measures:'查找防雷措施',get_data_capabilities:'核对能力边界',build_report:'生成预警报告'}
-const purpose:Record<string,string>={
- query_lightning:'核对时间范围内的落雷活动和空间分布',
- query_grid_probability:'对照格点均值和峰值，找出风险集中的位置',
- assess_line_risk:'汇总沿线杆塔概率，检查暴露规模和风险等级',
- rank_risk_lines:'按风险分比较线路，确定优先复核顺序',
- search_measures:'从知识库查找适用措施并保留出处',
- get_data_capabilities:'确认可用数据、空间分辨率和研判范围',
- build_report:'汇总风险、实况和措施，整理带依据的报告'
-}
-const samples=computed(()=>{
- const t=props.stamp,l=props.line
- return [
- ['联合研判','结合实况落雷与格点概率，研判 '+l+' 在 '+t+' 的雷电风险'],
- ['重点线路',t+' 哪些线路需要重点值守？'],
- ['历史落雷','查询 '+t+' 起一小时全域实况落雷，并统计 '+l+' 走廊落雷'],
- ['网格预测',t+' '+(props.cell===null?l+' 走廊':'格点 '+props.cell)+' 的概率是多少？'],
- ['防雷措施',l+' 线路有哪些防雷措施建议？'],
- ['预警报告','生成 '+t+' 起的雷电预警报告'],
- ['当前帧落雷','当前回放帧全域落雷情况如何？'],
- ['多轮追问',l+' 风险怎么样？'],
- ['能力边界','哪座杆塔风险最高？']]
-})
-const input=ref(''),busy=ref(false),turns=ref<Reply[]>([]),selected=ref(-1),scroll=ref<HTMLElement>(),pending=ref('')
-const evidence=ref<HTMLElement>()
-function observation(s:Step){
- const d=s.result.data
- if(!s.result.ok)return s.result.error||'调用失败，未取得结果'
- if(s.tool==='query_lightning'&&Number.isFinite(d?.total_strokes)){
-  const period=d.frame_time&&d.end_time?d.frame_time.slice(11,16)+'–'+d.end_time.slice(11,16)+' ':''
-  return period+(s.args.line_id||'全域')+' 落雷 '+d.total_strokes+' 次'
- }
- if(s.tool==='assess_line_risk'&&Number.isFinite(d?.risk_score)){
-  const exposure=Number.isFinite(d.exposed_towers)&&d.tower_count>0?'，暴露杆塔 '+d.exposed_towers+'/'+d.tower_count+' 基':''
-  return (d.line_id||'该线路')+' 风险分 '+d.risk_score.toFixed(4)+exposure
- }
- if(s.tool==='query_grid_probability'&&Number.isFinite(d?.prob_max)){
-  const hot=d.top_cells?.[0]
-  const id=hot?.probability===d.prob_max?'（格点 '+hot.cell_id+'）':''
-  return (Number.isFinite(d.prob_mean)?'平均概率 '+(100*d.prob_mean).toFixed(1)+'%，':'')+'峰值 '+(100*d.prob_max).toFixed(1)+'%'+id
- }
- if(s.tool==='rank_risk_lines'&&d?.rank?.length)return '按风险分排序，首位为 '+d.rank[0].line_id
- if(s.tool==='build_report'&&d?.top_line?.line_id)return '汇总报告依据，首位线路为 '+d.top_line.line_id
- return s.result.summary||'已返回结果，点击核对详情'
-}
-const current=computed(()=>turns.value[selected.value])
-const context=computed(()=>turns.value.at(-1)?.context||{})
+import {makeSamples,products,readChat,updateTurn,type Capabilities,type Turn} from '../chat'
+const props=defineProps<{visible?:boolean;local?:boolean;stamp:string;line:string;cell:number|null;currentFrame:string|null}>()
+const md=new MarkdownIt({html:false,breaks:true}).disable(['image','link','autolink'])
+const caps=ref<Capabilities>(),unavailable=ref(false)
+const line=ref(props.line),product=ref(products[1].key),stamp=ref(props.stamp.slice(0,16))
+const lines=computed(()=>caps.value?.line_ids?.length?caps.value.line_ids:[props.line])
+const selection=computed(()=>products.find(p=>p.key===product.value)!)
+const ranges=computed(()=>caps.value?.forecast_ranges?.filter(r=>r.product===selection.value.product&&r.head===selection.value.head)||[])
+const localTime=(iso:string)=>iso.slice(0,16).replace('T',' ')
+const minTime=computed(()=>caps.value?.time?.start.slice(0,16))
+const noForecast=computed(()=>caps.value&&!caps.value.is_mock&&!ranges.value.some(r=>stamp.value>=localTime(r.start)&&stamp.value<localTime(r.end_exclusive)))
+const mock=computed(()=>caps.value?.is_mock??!props.local)
+const samples=computed(()=>makeSamples(line.value,stamp.value,selection.value.text,props.cell))
+const input=ref(''),selected=ref(-1),dirty=ref(false),regen=ref(false),choice=ref(-1),hover=ref(-1)
+const area=ref<HTMLTextAreaElement>(),scroll=ref<HTMLElement>()
+const busy=ref(false),turns=ref<Turn[]>([]),copied=ref(-1),copyError=ref(false)
+const context=computed(()=>turns.value.findLast(t=>t.reply)?.reply?.context||{})
+const answerText=(text:string)=>text.replace(/^【[^】]* · [^】]*】\n/,'')
+const markdown=computed(()=>turns.value.map(t=>md.render(answerText(t.reply?.answer||''))))
+const template=computed(()=>samples.value[selected.value]?.[3])
 let controller:AbortController|undefined
-function reset(){turns.value=[];selected.value=-1;input.value=''}
-async function bottom(){
- await nextTick()
- const el=scroll.value
- if(el)el.scrollTop=busy.value?el.scrollHeight:Math.max(0,(el.querySelector('.turn:last-child') as HTMLElement)?.offsetTop-8||0)
- if(evidence.value)evidence.value.scrollTop=0
-}
-// Keep newly opened records in the chat viewport, without scrolling the page.
-function showRecord(event:Event){
- const row=event.currentTarget as HTMLDetailsElement
- const pane=scroll.value
- if(!row.open||!pane||!pane.clientHeight)return
- const bounds=pane.getBoundingClientRect()
- const area=row.getBoundingClientRect()
- const scale=bounds.height/pane.offsetHeight
- if(!scale||area.bottom<=bounds.bottom)return
- const distance=Math.min(area.bottom-bounds.bottom+12,area.top-bounds.top-12)
- if(distance>0)pane.scrollTop+=distance/scale
-}
-async function send(question:string){
- const query=question.trim()
- if(busy.value||!query)return
- input.value='';pending.value=query;busy.value=true
- controller=new AbortController()
- const timer=setTimeout(()=>controller?.abort(),20000)
- const previous=context.value
- const capturedFrame=props.currentFrame
- await bottom()
+const settings=new AbortController()
+watch(()=>props.visible,async visible=>{
+ if(!visible||caps.value)return
  try{
-  const resp=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({message:query,context:previous,current_frame:capturedFrame})})
-  if(!resp.ok)throw Error()
-  const body=await resp.json()
-  if(!Array.isArray(body.trace)||!body.context||typeof body.answer!=='string'||body.is_mock!==true)throw Error()
-  const trace=body.trace.map((s:{iteration:number;agent:string;elapsed_ms:number})=>({...s,round:s.iteration,worker:s.agent,ms:s.elapsed_ms}))
-  const outcomes:Record<string,string>={clarify:'待补充信息',refused:'超出数据能力',limit:'达到轮次上限',error:'工具执行失败'}
-  turns.value.push({...body,trace,notice:outcomes[body.outcome]||''})
- }catch{
-  turns.value.push({query,context:previous,status:'error',answer:'模拟问答服务不可用。请按 dashboard/README 启动 #14 后端并核对代理端口，再重试。',notice:'',trace:[]})
+  const response=await fetch('/api/capabilities',{signal:settings.signal})
+  const body=await response.json()
+  if(!body.ok||!body.data.line_ids?.length)throw Error()
+  caps.value=body.data
+  if(!lines.value.includes(line.value))line.value=lines.value.includes('FDR-05')?'FDR-05':lines.value[0]
+  const available=caps.value!.forecast_ranges||[]
+  if(available.length&&!ranges.value.length){
+   const first=available[0]
+   product.value=products.find(p=>p.product===first.product&&p.head===first.head)?.key||product.value
+  }
+  const start=localTime(body.data.time.start)
+  // Joint analysis needs an hour of observations before the issue time.
+  const earliest=new Date(Date.parse(start.replace(' ','T')+'Z')+3600000).toISOString().slice(0,16).replace('T',' ')
+  if(ranges.value.length&&(noForecast.value||stamp.value<earliest)){
+   const range=ranges.value.find(r=>localTime(r.end_exclusive)>earliest)||ranges.value[0]
+   stamp.value=localTime(range.start)<earliest&&localTime(range.end_exclusive)>earliest?earliest:localTime(range.start)
+  }else if(stamp.value<earliest||stamp.value>=localTime(body.data.time.end_exclusive)){
+   const sameClock=start.slice(0,11)+stamp.value.slice(11)
+   stamp.value=sameClock>=earliest&&sameClock<localTime(body.data.time.end_exclusive)?sameClock:earliest
+  }
+  unavailable.value=false
+ }catch{unavailable.value=true}
+},{immediate:true})
+watch(()=>props.line,value=>{if(!caps.value||lines.value.includes(value))line.value=value})
+watch(()=>props.stamp,value=>{
+ const time=value.slice(0,16),window=caps.value?.time
+ if(!window||time>=localTime(window.start)&&time<localTime(window.end_exclusive))stamp.value=time
+})
+watch([line,product,stamp,()=>props.cell],()=>{
+ if(!template.value)return
+ if(dirty.value)regen.value=true
+ else input.value=template.value
+})
+watch(input,async()=>{
+ await nextTick()
+ const el=area.value
+ if(el){el.style.height='auto';el.style.height=Math.min(170,Math.max(52,el.scrollHeight+2))+'px'}
+})
+async function focus(){
+ await nextTick()
+ area.value?.focus()
+ area.value?.setSelectionRange(input.value.length,input.value.length)
+}
+function deselect(){
+ selected.value=choice.value=-1
+ dirty.value=!!input.value
+ regen.value=false
+}
+function clear(){
+ input.value=''
+ deselect()
+ focus()
+}
+function fill(i:number,append=false){
+ input.value=(append?input.value+'\n':'')+samples.value[i][3]
+ selected.value=i
+ choice.value=hover.value=-1
+ dirty.value=append
+ regen.value=false
+ focus()
+}
+function choose(i:number){
+ if(input.value.trim()&&dirty.value)choice.value=i
+ else fill(i)
+}
+function edit(){
+ dirty.value=true
+ if(!input.value)deselect()
+}
+function escape(){
+ if(choice.value>=0){choice.value=-1;focus()}
+ else deselect()
+}
+function reset(){
+ turns.value=[]
+ copied.value=-1
+ clear()
+}
+function bottom(){
+ nextTick(()=>{
+  const pane=scroll.value
+  if(!pane)return
+  const last=pane.querySelector<HTMLElement>('.turn:last-child')
+  pane.scrollTop=busy.value?pane.scrollHeight:Math.max(0,(last?.offsetTop||0)-12)
+ })
+}
+async function send(){
+ const query=input.value.trim()
+ if(busy.value||!query||input.value.length>500||choice.value>=0)return
+ const payload={message:query,context:context.value,current_frame:props.currentFrame}
+ const turn=reactive<Turn>({query,phase:'connecting',context:{},plan:[],trace:[],elapsed:0})
+ turns.value.push(turn)
+ busy.value=true
+ clear()
+ bottom()
+ controller=new AbortController()
+ const start=performance.now()
+ const tick=window.setInterval(()=>{turn.elapsed=performance.now()-start},100)
+ const timeout=window.setTimeout(()=>controller?.abort(),180000)
+ try{
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson'},signal:controller.signal,body:JSON.stringify(payload)})
+  await readChat(response,event=>{
+   const pane=scroll.value
+   const follow=pane&&pane.scrollHeight-pane.scrollTop-pane.clientHeight<60
+   if(event.type==='final')turn.elapsed=performance.now()-start
+   updateTurn(turn,event,mock.value)
+   if(follow)bottom()
+  })
+ }catch(e){
+  turn.error=controller.signal.aborted?'等待超时，请检查问答服务。':e instanceof Error&&!(e instanceof TypeError||e instanceof SyntaxError)?e.message:'问答服务不可用，请检查本机网关。'
+  turn.elapsed=performance.now()-start
  }finally{
-  clearTimeout(timer);busy.value=false;pending.value='';selected.value=turns.value.length-1;await bottom()
+  clearInterval(tick)
+  clearTimeout(timeout)
+  busy.value=false
+  bottom()
  }
 }
-onBeforeUnmount(()=>controller?.abort())
+async function copy(i:number){
+ try{await navigator.clipboard.writeText(answerText(turns.value[i].reply!.answer));copyError.value=false}
+ catch{copyError.value=true}
+ copied.value=i
+}
+function reuse(text:string){
+ if(input.value)return
+ input.value=text
+ deselect()
+ focus()
+}
+function sources(t:Turn){
+ return [...new Set([...(t.reply?.sources||[]),...t.trace.flatMap(s=>s.result.sources||[])])]
+}
+function report(t:Turn){return t.trace.find(s=>s.result.ok&&s.result.data?.markdown)?.result.data.markdown}
+onBeforeUnmount(()=>{controller?.abort();settings.abort()})
 </script>
 <template>
-<aside class="box prompts">
- <h2>常用问题</h2>
- <p>使用团队样例或正在回放的模拟帧</p>
- <div class="scope">{{stamp}}　·　北京<br>{{line}}</div>
- <button v-for="([label,q],i) of samples" :key="label" :disabled="busy" @click="send(q)" :title="q">
-  <em>0{{i+1}}</em>{{label}}<span>↗</span>
- </button>
- <p>{{currentFrame?'回放中 · 当前帧问题取发送时刻的帧':'当前无回放帧。可在「团队样例」开始回放。'}}<br>新对话中点「多轮追问」，再补充时间。</p>
-</aside>
-<article class="box chat">
-  <div class="top"><h2>雷电智能问答</h2><span class="chip">LangGraph · 模拟数据与规则规划</span><button class="minor" :disabled="busy" @click="reset">＋ 新对话</button></div>
-  <div class="history" ref="scroll" aria-live="polite">
-    <div v-if="!turns.length&&!busy" class="empty">
-      <svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="51" stroke-dasharray="2 5"/><circle cx="60" cy="60" r="40" stroke-width="2"/><path fill="currentColor" d="M70 26 38 65H56L50 94 83 53H64Z"/></svg>
-      <h3>想了解哪条线路的雷电风险？</h3>
-      <p>查询历史落雷，结合格点概率比较线路，或生成可下载的预警报告。</p>
-      <button v-for="[label,q] of samples.slice(0,3)" :key="label" @click="send(q)">{{q}}　↗</button>
-    </div>
-    <div class="turn" v-for="(r,i) in turns" :key="i">
-      <div class="user">{{r.query}}</div>
-      <div class="answer" :class="{active:i===selected}" @click="selected=i">
-        <div class="top"><b>研判助手</b></div>
-        <TraceCharts :steps="r.trace"/>
-        <div v-if="r.trace.at(-1)?.result.data?.markdown" class="report">
-          <template v-for="(lineText,k) in r.answer.split('\n')" :key="k">
-            <h4 v-if="lineText.startsWith('## ')">{{lineText.slice(3)}}</h4>
-            <div v-else-if="lineText.startsWith('|')&&!lineText.includes('---')" class="tableline"><span v-for="(v,j) in lineText.split('|').slice(1,-1)" :key="j">{{v}}</span></div>
-            <div v-else-if="!lineText.startsWith('|')">{{lineText}}</div>
-          </template>
-          <button class="primary" @click="exportText('雷电预警报告.md',r.trace.at(-1)?.result.data.markdown)">下载报告 ↓</button>
-        </div>
-        <div v-else class="reply">{{r.answer}}</div>
-        <details v-if="r.trace.length" class="method" @click.stop @toggle="showRecord">
-          <summary>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="18" rx="4"/>
-              <path d="m7 9 3 3-3 3m6 0h4"/>
-            </svg>
-            已调用 {{r.trace.length}} 次工具
-            <span v-if="r.trace.some(s=>!s.result.ok)" class="failed">含失败记录</span>
-          </summary>
-          <ol>
-            <li v-for="(s,k) in r.trace" :key="k">
-              <details class="call" @toggle="showRecord">
-                <summary :class="{failed:!s.result.ok}">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="2" y="3" width="20" height="18" rx="4"/>
-                    <path d="m7 9 3 3-3 3m6 0h4"/>
-                  </svg>
-                  <span>{{s.result.ok?'已运行':'调用失败'}} {{labels[s.tool]||s.tool}}</span>
-                  <span class="preview">{{observation(s)}}</span>
-                  <span v-if="Number.isFinite(s.ms)" class="duration">{{s.ms}} ms</span>
-                </summary>
-                <div class="call-body">
-                  <code>{{s.tool}}</code><span v-if="s.worker"> · {{s.worker}}</span>
-                  <p v-if="purpose[s.tool]">{{purpose[s.tool]}}</p>
-                  <p class="result">{{s.result.summary||observation(s)}}</p>
-                  <p>数据来源　{{s.result.sources?.join(' · ')||'未提供'}}</p>
-                  <h4>输入参数</h4>
-                  <pre>{{JSON.stringify(s.args,null,2)}}</pre>
-                  <h4>返回结果</h4>
-                  <pre>{{JSON.stringify(s.result,null,2)}}</pre>
-                </div>
-              </details>
-            </li>
-          </ol>
-        </details>
-        <p v-if="r.notice">{{r.notice}}</p>
-        <button v-if="r.status==='error'" @click="send(r.query)">重试</button>
-        <button v-if="r.notice==='待补充信息'&&i===turns.length-1&&r.context.intent" @click="send(r.context.line_id?stamp:line)">补充 {{r.context.line_id?stamp:line}} →</button>
-      </div>
-    </div>
-    <div v-if="busy"><div class="user">{{pending}}</div><p>正在调用团队模拟工具…</p></div>
-  </div>
-  <div class="compose">
-    <div class="top"><p>{{context.time||'可输入完整日期和时间'}}　{{context.line_id||''}}</p><small>Enter 发送　Shift + Enter 换行</small></div>
-    <form @submit.prevent="send(input)">
-      <textarea v-model="input" maxlength="400" rows="2" aria-label="问题" placeholder="例如，2026-06-01 08:00 哪些线路需要重点值守？" @keydown.enter="e=>{if(!e.shiftKey&&!e.isComposing){e.preventDefault();send(input)}}"/>
-      <button class="primary" :disabled="busy||!input.trim()">发送 ↑</button>
-    </form>
-  </div>
-</article>
-<aside class="box evidence" ref="evidence">
-  <h2>研判分析</h2>
-  <p v-if="!current?.trace.length">提问后，这里会汇总研判依据。工具记录可在每条回答下方展开。</p>
-  <template v-else>
-    <p>第 {{selected+1}} 轮 · {{current.query}}</p>
-    <section class="trace-step" v-for="(s,i) in current.trace" :key="selected+'-'+i">
-      <div class="top"><b>{{i+1}}　{{labels[s.tool]||s.tool}}</b><small v-if="!s.result.ok" class="fail">未取得结果</small></div>
-      <p>{{purpose[s.tool]}}</p>
-      <div class="observation">{{s.result.summary||s.result.error}}</div>
-    </section>
-    <button class="minor" @click="exportText('研判轨迹.json',JSON.stringify(current,null,2))">下载本轮轨迹 ↓</button>
+<aside class="box prompts" @keydown.esc="escape">
+ <div class="top"><h2>常用问题</h2><small>点击填入输入框</small></div>
+ <label>线路<select v-model="line"><option v-for="l in lines" :key="l">{{l}}</option></select></label>
+ <label>产品<select v-model="product" :title="product">
+  <option v-for="p in products" :key="p.key" :value="p.key" :title="p.key">{{p.label}}</option>
+ </select></label>
+ <label>起报<input type="datetime-local" step="900" :min="minTime" :value="stamp.replace(' ','T')" @change="e=>{const v=(e.target as HTMLInputElement).value;if(v)stamp=localTime(v)}"/></label>
+ <small v-if="noForecast" class="warning">该时段未查到预测数据。{{ranges.length?'可选起报时间从 '+localTime(ranges[0].start)+' 开始。':''}}</small>
+ <div class="cards">
+  <template v-for="([label,icon,description,q],i) in samples" :key="label">
+   <h4 v-if="i===0||i===4||i===6">{{i===0?'智能研判':i===4?'辅助决策':'更多查询'}}</h4>
+   <button :aria-pressed="selected===i" :aria-label="label+'，点击填入输入框。'+q" @click="choose(i)" @mouseenter="hover=i" @mouseleave="hover=-1" @focus="hover=i" @blur="hover=-1">
+    <Icon :name="icon"/><div>{{label}}<small>{{description}}</small></div><span>↗</span>
+   </button>
   </template>
-  <div class="hint"><h3>数据范围</h3><p>实况来自团队模拟帧，仅支持北京时间 2026 年 6 月 1 日。</p><p>问答风险分由独立模拟杆塔汇总。大屏展示共享帧的风险概率，二者口径不同。</p></div>
+ </div>
+ <div v-if="hover>=0" class="preview" role="tooltip"><b>点击填入输入框</b>{{samples[hover][3]}}</div>
 </aside>
+<article class="box chat" @keydown.esc="escape">
+ <div class="top"><h2>雷电智能问答</h2><span class="chip">{{unavailable?'网关未连接':caps?(mock?'模拟数据':'本地教学数据'):'智能研判'}}</span><button class="minor" :disabled="busy" @click="reset">＋ 新对话</button></div>
+ <div class="history" ref="scroll">
+  <div v-if="!turns.length" class="empty">
+   <svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="51" stroke-dasharray="2 5"/><circle cx="60" cy="60" r="40" stroke-width="2"/><path fill="currentColor" d="M70 26 38 65H56L50 94 83 53H64Z"/></svg>
+   <h3>想了解哪条线路的雷电风险？</h3>
+   <p>选择左侧模板或下方示例，编辑问题后发送。</p>
+   <button v-for="([label,,,q],i) in samples.slice(0,3)" :key="label" @click="choose(i)" title="点击填入输入框">{{q}}<span>↗</span></button>
+  </div>
+  <section class="turn" v-for="(t,i) in turns" :key="i">
+   <div class="user">{{t.query}}</div>
+   <div class="answer" :class="{active:i===turns.length-1}">
+    <ChatProgress :turn="t"/>
+    <template v-if="t.reply">
+     <TraceCharts :steps="t.trace"/>
+     <div class="reply" v-html="markdown[i]"/>
+     <button v-if="report(t)" class="primary" @click="exportText('雷电预警报告.md',report(t))">下载报告 ↓</button>
+     <button v-if="t.reply.outcome==='clarify'&&i===turns.length-1&&t.reply.context.intent" :disabled="!!input" @click="reuse(t.reply.context.line_id?stamp:line)">填入 {{t.reply.context.line_id?stamp:line}} ↗</button>
+    </template>
+    <button v-if="t.error" :disabled="!!input" @click="reuse(t.query)">重新填入问题</button>
+    <div v-if="t.reply||t.error" class="actions">
+     <details><summary>数据来源</summary><div>{{sources(t).join(' · ')||'本轮未返回数据来源'}}</div></details>
+     <details><summary>查看执行详情</summary>
+      <div><span v-if="t.reply?.model_attempts">模型响应 {{t.reply.model_responses}} / {{t.reply.model_attempts}}</span><pre>{{JSON.stringify(t.reply||t,null,2)}}</pre></div>
+     </details>
+     <button @click="exportText('研判记录-'+(i+1)+'.json',JSON.stringify(t.reply?{...t.reply,elapsed_ms:t.elapsed}:t,null,2))">下载研判记录 ↓</button>
+     <button v-if="t.reply" @click="copy(i)">{{copied===i?(copyError?'复制失败，请手动选择':'已复制'):'复制'}}</button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <div class="compose">
+  <div v-if="choice>=0" class="decision" role="dialog" aria-label="输入框中已有正在编辑的问题">
+   输入框中已有正在编辑的问题
+   <button @click="fill(choice)">替换当前内容</button>
+   <button :disabled="input.length+1+samples[choice][3].length>500" @click="fill(choice,true)">追加问题</button>
+   <button @click="escape">取消</button>
+  </div>
+  <div v-else-if="regen" class="decision">参数已更新，是否重新生成问题？
+   <button @click="fill(selected)">使用新参数重新生成</button><button @click="regen=false">保留编辑内容</button>
+  </div>
+  <div class="top">
+   <small role="status">{{selected>=0?'已填入'+samples[selected][0]+'模板'+(dirty?' · 已编辑':''):context.time||'可直接提问，或点击左侧模板'}}</small>
+   <small>Enter 发送　Shift + Enter 换行　Esc 取消模板</small>
+  </div>
+  <form @submit.prevent="send">
+   <textarea v-model="input" ref="area" maxlength="500" rows="1" aria-label="问题" placeholder="请输入您的问题…" @input="edit" @keydown.enter="e=>{if(!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send()}}"/>
+   <small v-if="input">{{input.length}} / 500</small>
+   <button type="button" :disabled="!input" @click="clear">清空</button>
+   <button class="primary" :disabled="busy||!input.trim()||choice>=0">{{busy?'研判中…':'发送 ↑'}}</button>
+  </form>
+ </div>
+</article>
 </template>
 <style scoped>
-.history{position:relative}
-.trace-step{border-left:2px solid #3689ad;background:#0e2943;padding:14px 15px;border-radius:0 9px 9px 0}
-.trace-step .top{justify-content:space-between;gap:4px;color:#8aeaff}
-.trace-step small{color:#74dfc1;font-size:14px}
-.trace-step .fail{color:#ff8f91}
-.trace-step p{margin:6px 0;font-size:15px}
-.observation{font-size:16px;line-height:1.6;overflow-wrap:anywhere}
-.reply{font-size:17px;line-height:1.65}
-.evidence .primary,.evidence .minor{flex:none}
-.evidence{position:relative}
-.method{margin-top:16px;font-size:17px;line-height:1.55}
-.method summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;padding:7px 0;color:#d8e8f6;width:fit-content;max-width:100%}
-.method summary::-webkit-details-marker{display:none}
-.method summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-.method summary:hover{color:var(--cyan)}
-.method svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
-.method summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);opacity:.75;flex:none}
-.method[open]>summary::after,.call[open]>summary::after{transform:translateY(-2px) rotate(45deg)}
-.method ol{list-style:none;border-left:1px solid #41617d;margin:6px 0 4px 9px;padding-left:22px}
-.call summary{width:100%;color:#afc7dc;font-size:16px;padding:9px 6px 9px 0}
-.call[open]>summary{color:#9eeaff}
-.call .preview{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-.call .duration{font-variant-numeric:tabular-nums;font-size:15px}
-.method .failed,.method .call summary.failed{color:#ffb2a7}
-.call-body{padding:15px 18px;margin:2px 0 12px 30px;background:#091e33;border-radius:9px;overflow-wrap:anywhere;font-size:16px}
-.call-body code,.call-body h4{font-size:16px;color:#92e3f9}
-.call-body h4{margin-top:14px}
-.call-body p{margin:5px 0}
-.call-body .result{color:#e4f3ff}
-.call-body pre{margin:5px 0 0;max-height:230px;background:#051425;cursor:text}
+.prompts{position:relative;padding:22px;gap:11px}
+.prompts .top{justify-content:space-between;margin-bottom:6px}
+.prompts label{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;font-size:17px;color:#afc7dc}
+.prompts input,.prompts select{height:43px;padding:7px 11px;font:inherit;color:#e1effe;background:#10263d;border:1px solid #2b4863;border-radius:8px;color-scheme:dark}
+.prompts .warning{color:#ffd17a}
+.cards{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#33536f transparent;padding-right:4px}
+.cards h4{display:flex;align-items:center;gap:12px;font-size:15px;letter-spacing:2px;color:#89aac7;margin:12px 0}
+.cards h4:after{content:'';height:1px;background:#29435e;flex:1}
+.cards button{display:flex;align-items:center;justify-content:flex-start;gap:15px;width:100%;height:67px;border-radius:10px;background:#10283f;border:1px solid #24405a;padding:9px 14px;margin:0 0 8px;text-align:left;font-size:18px}
+.cards button small{display:block;font-size:15px}
+.cards .ico{width:26px;height:26px;color:#88bcdf;margin:0 5px}
+.prompts .cards button:hover,.prompts .cards button[aria-pressed=true],#atlas .prompts .cards button:is(:hover,[aria-pressed=true]){border-color:var(--cyan);background:#123b50;color:#efffff}
+.cards button:is(:hover,[aria-pressed=true]) .ico{color:var(--cyan)}
+.preview{position:absolute;left:calc(100% + 12px);bottom:100px;z-index:4;width:405px;border:1px solid #407695;padding:18px;background:#102b42;box-shadow:0 10px 30px #0006;border-radius:12px;line-height:1.6;pointer-events:none}
+.preview b{display:block;font-size:16px;color:var(--cyan);margin-bottom:5px}
+.chat{min-width:0;grid-template-columns:minmax(0,1fr)}
+.history{position:relative;padding:0 36px}
+.empty button{width:760px;max-width:100%;display:flex;align-items:center;gap:20px;line-height:1.6}
+.empty button span{margin-left:auto;color:var(--cyan)}
+.reply{font-size:18px;line-height:1.8;overflow-wrap:anywhere;overflow-x:auto}
+.reply :deep(p){font-size:inherit;line-height:inherit;color:#e0effd;margin:10px 0}
+.reply :deep(table){border-collapse:collapse;margin:15px 0;font-size:17px}
+.reply :deep(th),.reply :deep(td){border:1px solid #315271;padding:8px 18px}
+.reply :deep(th){background:#143956;color:var(--cyan)}
+.reply :deep(h2),.reply :deep(h3){margin:20px 0 10px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:20px;border-top:1px solid #29435e;padding-top:12px;font-size:16px;color:var(--cyan)}
+.actions summary{color:inherit}
+.actions details[open]{width:100%}
+.actions details div{margin-top:8px;color:#c0d5e8;overflow-wrap:anywhere}
+.compose form:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px #50dfe712}
+.compose textarea{height:52px;line-height:1.65;padding:10px;outline:0}
+.compose form .primary{min-width:110px;height:48px;background:var(--cyan)}
+.decision{display:flex;align-items:center;gap:15px;border:1px solid #997e51;border-radius:10px;padding:10px 16px;background:#282d36;color:#ffda99}
+.decision button{color:#e4f6ff;background:#234762;border-radius:7px;padding:9px 13px}
+.decision button:first-child{margin-left:auto}
 </style>

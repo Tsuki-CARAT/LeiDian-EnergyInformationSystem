@@ -1,16 +1,18 @@
 # 雷电-能源信息系统设计综合实践
 
-## 6 月全量版本
+## 完整项目分支
 
-本分支 `release/june-full-forecast` 保存项目源码、前端构建、课程 CSV、模型权重、训练特征及全月预测。大文件使用 Git LFS 存储，无损分块合计约 4.43 GB。请使用 Git LFS 克隆。GitHub 的 ZIP 下载可能只含指针。完整恢复建议预留 20 GB 空间。
+本分支 `feat/full-project-20261228` 包含项目源码、前端构建、课程数据、测试结果和训练环境文件。大文件通过 Git LFS 和无损分块归档保存。克隆时请使用 Git LFS，完整恢复建议预留 20 GB 空间。GitHub 的 ZIP 下载可能只含 LFS 指针。
 
 ~~~powershell
 git lfs install
-git clone --single-branch --branch release/june-full-forecast https://github.com/Tsuki-CARAT/LeiDian-EnergyInformationSystem.git
+git clone --single-branch --branch feat/full-project-20261228 https://github.com/Tsuki-CARAT/LeiDian-EnergyInformationSystem.git
 cd LeiDian-EnergyInformationSystem
 git lfs pull
 py -3.12 scripts/june_artifacts.py
 ~~~
+
+`.env` 不在仓库中。需要使用 DeepSeek 时，按 [.env.example](.env.example) 在仓库根目录创建 `.env` 并填写自己的密钥。
 
 恢复脚本只用 Python 标准库，按 SHA-256 核对每个块和最终文件，遇到不同版本的本地文件会停止。已有完整文件时可以重复执行。运行 `py -3.12 scripts/june_artifacts.py --verify` 可在不写文件的情况下检查全部分块。原始大小、分块顺序和校验值见 [分块清单](june_artifacts/manifest.json)。
 

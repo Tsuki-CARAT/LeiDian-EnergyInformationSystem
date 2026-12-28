@@ -87,7 +87,7 @@ def test_default_rule_and_missing_configuration(monkeypatch):
     monkeypatch.delenv("LIGHTNING_AGENT_PLANNER")
     configure(monkeypatch)
     r = run_agent(Q)
-    assert r["planner"] == "rule" and r["ok"] and "未调用大模型" in r["answer"]
+    assert r["planner"] == "rule" and r["ok"] and r["mode"] == "本地规则规划"
 
 
 @pytest.mark.parametrize("key", ["MODEL", "BASE_URL", "API_KEY"])
@@ -182,10 +182,10 @@ def test_local_data_never_reaches_provider(scripted, monkeypatch):
 def test_report_is_local_and_citations_never_sent(scripted):
     scripted.queue = [
         call("get_data_capabilities", {}),
-        call("build_report", dict(time=T), "step-2"),
+        call("build_report", dict(time=T, lookback_minutes=60), "step-2"),
         AIMessage(content="伪造报告"),
     ]
-    r = run_agent(T + " 生成报告")
+    r = run_agent(T + " 生成报告 起报前一小时")
     assert r["ok"] and "伪造报告" not in str(r)
     assert r["trace"][-1]["result"]["data"]["markdown"] in r["answer"]
     assert "TEST_REF" in r["answer"]
@@ -218,14 +218,14 @@ def test_duplicate_id_and_limit(scripted):
     end = "2026-06-01T08:00:00+08:00"
     first = call("query_lightning", dict(start_time=start, end_time=end, line_id=LINE))
     scripted.queue = [first, call()]
-    r = run_agent(Q + " 联合研判")
+    r = run_agent(Q + " 联合研判 起报前一小时")
     assert not r["ok"] and len(r["trace"]) == 1 and "编号" in r["answer"]
     scripted.queue = [
         first,
         call(identifier="second"),
         call("query_grid_probability", ARGS, "third"),
     ]
-    r = run_agent(Q + " 联合研判", max_iterations=3)
+    r = run_agent(Q + " 联合研判 起报前一小时", max_iterations=3)
     assert r["outcome"] == "limit" and r["model_attempts"] == 3 and len(r["trace"]) == 3
 
 
@@ -443,10 +443,10 @@ def test_work_refusal_precedes_slots_and_inherited_risk(ask, work):
     "tool,question,outcome",
     [
         (RISK, Q, "error"),
-        (RISK, Q + " 联合研判", "partial"),
-        ("query_grid_probability", Q + " 联合研判", "partial"),
+        (RISK, Q + " 联合研判 起报前一小时", "partial"),
+        ("query_grid_probability", Q + " 联合研判 起报前一小时", "partial"),
         ("rank_risk_lines", T + " 排行", "error"),
-        ("build_report", T + " 报告", "error"),
+        ("build_report", T + " 报告 起报前一小时", "error"),
     ],
 )
 def test_window_claims_checked_before_trace(ask, monkeypatch, tool, question, outcome):
@@ -503,7 +503,7 @@ def test_report_rejects_table_disagreement(ask, monkeypatch, change):
         return result
 
     monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
-    r = ask(Q + " 生成报告")
+    r = ask(Q + " 生成报告 起报前一小时")
     assert r["outcome"] == "error" and "## 三、" not in str(r)
     assert [e["tool"] for e in r["evidence"]] == ["get_data_capabilities"]
 

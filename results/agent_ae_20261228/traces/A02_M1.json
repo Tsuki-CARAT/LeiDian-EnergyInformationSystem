@@ -1,0 +1,371 @@
+{
+ "id": "A02",
+ "run": "M1",
+ "design": [
+  "P0",
+  "查询同一时段 FDR-05 走廊落雷",
+  "主→HA→QL(line_id)",
+  "返回走廊次数；与全域结果可区分；标注走廊过滤口径"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "查询 2026-06-15 11:45–12:45 全域实况落雷"
+   },
+   "seconds": 2.045,
+   "start": 1798437842.5888307,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 2,
+    "model_responses": 2,
+    "rendering": "verified_refs",
+    "query": "查询 2026-06-15 11:45–12:45 全域实况落雷",
+    "mode": "DeepSeek · 本地核验",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15 12:45",
+       "line_id": null
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "call_00_xSxPedrLZiQjUsJAf6pq3727",
+      "tool": "query_lightning",
+      "sources": [
+       "lightning_points_202606.csv"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "实况与历史",
+      "mode": "DeepSeek · 本地核验",
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "tool_call_id": "call_00_xSxPedrLZiQjUsJAf6pq3727",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15 12:45",
+       "line_id": null
+      },
+      "result": {
+       "ok": true,
+       "tool": "query_lightning",
+       "query": {
+        "start_time": "2026-06-15 11:45",
+        "end_time": "2026-06-15 12:45",
+        "line_id": null,
+        "top_n": 5
+       },
+       "data": {
+        "requested_time": "2026-06-15 11:45",
+        "frame_time": "2026-06-15T11:45:00+08:00",
+        "product": null,
+        "is_mock": false,
+        "data_version": "csv-v2-202606",
+        "line_id": null,
+        "start_time": "2026-06-15T11:45:00+08:00",
+        "end_time": "2026-06-15T12:45:00+08:00",
+        "total_strokes": 3101,
+        "active_cells": 815,
+        "max_current_ka": 91.1,
+        "current_unit": "kA",
+        "positive": 1615,
+        "negative": 1486,
+        "frames": [
+         {
+          "frame_time": "2026-06-15T11:45:00+08:00",
+          "count": 626,
+          "max_abs_ka": 37.1,
+          "positive": 412,
+          "negative": 214
+         },
+         {
+          "frame_time": "2026-06-15T12:00:00+08:00",
+          "count": 584,
+          "max_abs_ka": 57.2,
+          "positive": 343,
+          "negative": 241
+         },
+         {
+          "frame_time": "2026-06-15T12:15:00+08:00",
+          "count": 630,
+          "max_abs_ka": 91.1,
+          "positive": 332,
+          "negative": 298
+         },
+         {
+          "frame_time": "2026-06-15T12:30:00+08:00",
+          "count": 1261,
+          "max_abs_ka": 71.8,
+          "positive": 528,
+          "negative": 733
+         }
+        ],
+        "hotspots": [
+         {
+          "cell_id": 2877,
+          "count": 57
+         },
+         {
+          "cell_id": 2172,
+          "count": 53
+         },
+         {
+          "cell_id": 2243,
+          "count": 52
+         },
+         {
+          "cell_id": 2313,
+          "count": 49
+         },
+         {
+          "cell_id": 2242,
+          "count": 43
+         }
+        ]
+       },
+       "sources": [
+        "lightning_points_202606.csv"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+        "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+       ],
+       "summary": "全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。\n热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。\n前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。"
+      },
+      "elapsed_ms": 55.927,
+      "decision": "finish",
+      "reason": "所需证据已齐"
+     }
+    ],
+    "sources": [
+     "lightning_points_202606.csv"
+    ],
+    "answer": "全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。\n热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。\n前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": null,
+    "effective_scope": {
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    },
+    "message": "查询同一时段 FDR-05 走廊落雷"
+   },
+   "seconds": 1.335,
+   "start": 1798437844.633589,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 2,
+    "model_responses": 2,
+    "rendering": "verified_refs",
+    "query": "查询同一时段 FDR-05 走廊落雷",
+    "mode": "DeepSeek · 本地核验",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "lightning",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15T12:45:00+08:00",
+       "line_id": "FDR-05"
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "call_00_lS6RlVTYcXGlx2eKa4gh0793",
+      "tool": "query_lightning",
+      "sources": [
+       "lightning_points_202606.csv",
+       "lines.csv",
+       "towers.csv"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "实况与历史",
+      "mode": "DeepSeek · 本地核验",
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "tool_call_id": "call_00_lS6RlVTYcXGlx2eKa4gh0793",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15T12:45:00+08:00",
+       "line_id": "FDR-05"
+      },
+      "result": {
+       "ok": true,
+       "tool": "query_lightning",
+       "query": {
+        "start_time": "2026-06-15 11:45",
+        "end_time": "2026-06-15T12:45:00+08:00",
+        "line_id": "FDR-05",
+        "top_n": 5
+       },
+       "data": {
+        "requested_time": "2026-06-15 11:45",
+        "frame_time": "2026-06-15T11:45:00+08:00",
+        "product": null,
+        "is_mock": false,
+        "data_version": "csv-v2-202606",
+        "line_id": "FDR-05",
+        "start_time": "2026-06-15T11:45:00+08:00",
+        "end_time": "2026-06-15T12:45:00+08:00",
+        "total_strokes": 13,
+        "active_cells": 6,
+        "max_current_ka": 10.6,
+        "current_unit": "kA",
+        "positive": 1,
+        "negative": 12,
+        "frames": [
+         {
+          "frame_time": "2026-06-15T11:45:00+08:00",
+          "count": 2,
+          "max_abs_ka": 8.3,
+          "positive": 0,
+          "negative": 2
+         },
+         {
+          "frame_time": "2026-06-15T12:00:00+08:00",
+          "count": 8,
+          "max_abs_ka": 10.6,
+          "positive": 1,
+          "negative": 7
+         },
+         {
+          "frame_time": "2026-06-15T12:15:00+08:00",
+          "count": 0,
+          "max_abs_ka": null,
+          "positive": 0,
+          "negative": 0
+         },
+         {
+          "frame_time": "2026-06-15T12:30:00+08:00",
+          "count": 3,
+          "max_abs_ka": 4.4,
+          "positive": 0,
+          "negative": 3
+         }
+        ],
+        "hotspots": [
+         {
+          "cell_id": 2032,
+          "count": 5
+         },
+         {
+          "cell_id": 2033,
+          "count": 3
+         },
+         {
+          "cell_id": 1962,
+          "count": 2
+         },
+         {
+          "cell_id": 1891,
+          "count": 1
+         },
+         {
+          "cell_id": 1960,
+          "count": 1
+         }
+        ]
+       },
+       "sources": [
+        "lightning_points_202606.csv",
+        "lines.csv",
+        "towers.csv"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+        "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+       ],
+       "summary": "FDR-05 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 13 次，活跃格 6 个。正闪 1 次，负闪 12 次。最大绝对电流 10.6 kA。\n热点格点（按落雷次数取前 5 个）为 2032（5 次）、2033（3 次）、1962（2 次）、1891（1 次）、1960（1 次）。\n前 5 个格点共 12 次（占 92.3%），其余 1 个格点共 1 次，合计 13 次。"
+      },
+      "elapsed_ms": 11.179,
+      "decision": "finish",
+      "reason": "所需证据已齐"
+     }
+    ],
+    "sources": [
+     "lightning_points_202606.csv",
+     "lines.csv",
+     "towers.csv"
+    ],
+    "answer": "FDR-05 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 13 次，活跃格 6 个。正闪 1 次，负闪 12 次。最大绝对电流 10.6 kA。\n热点格点（按落雷次数取前 5 个）为 2032（5 次）、2033（3 次）、1962（2 次）、1891（1 次）、1960（1 次）。\n前 5 个格点共 12 次（占 92.3%），其余 1 个格点共 1 次，合计 13 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    }
+   }
+  }
+ ]
+}

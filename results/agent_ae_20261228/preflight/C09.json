@@ -1,0 +1,10 @@
+{
+  "id": "C09",
+  "priority": "P1",
+  "input": "重复问同一问题两次",
+  "expected_route": "主→同工具",
+  "assertion": "结果一致/幂等；trace 两次记录；不累积错误上下文",
+  "environment": "E2 RulePlanner + local data",
+  "result": "阻塞",
+  "blocker": "设计报告仅提供场景摘要，没有给出可逐字复现的完整多轮输入或 UI/网络操作"
+}

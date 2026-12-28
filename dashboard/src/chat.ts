@@ -2,15 +2,22 @@ export type Context=Record<string,any>
 export type Job={step:number;tool:string;agent:string;args:Context;status?:string}
 export type Step=Job & {
  iteration:number;elapsed_ms:number;decision?:string;reason?:string
- result:{ok:boolean;summary?:string;data?:any;sources?:string[];error?:string}
+ result:{ok:boolean;caveats?:string[];summary?:string;data?:any;sources?:string[];error?:string}
+}
+export type FollowUpOption={value:string;label:string;detail?:string}
+export type FollowUpQuestion={key:string;label:string;question:string;detail?:string;hint?:string;options?:FollowUpOption[]}
+export type Clarification={
+ questions?:FollowUpQuestion[];time_unavailable?:boolean
+ prompt?:string;question?:string;detail?:string;hint?:string;missing?:string[];options?:FollowUpOption[]
+ line_ids?:string[];forecast_ranges?:Range[];observation_range?:Pick<Range,'start'|'end_exclusive'>
 }
 export type Reply={
- query:string;context:Context;answer:string;outcome:string;trace:Step[];is_mock:boolean
+ action?:string;planner?:string;replay_note?:string;clarification?:Clarification;resume_context?:Context;analysis?:unknown;query:string;context:Context;answer:string;outcome:string;trace:Step[];is_mock:boolean
  plan?:(Job & {subgraph:string})[];sources?:string[];model_attempts?:number;model_responses?:number
 }
 export type Turn={
  query:string;phase:string;context:Context;plan:Job[];trace:Step[];active?:Job
- elapsed:number;error?:string;reply?:Reply
+ elapsed:number;error?:string;reply?:Reply;skipped?:boolean;cancelled?:boolean;omitted?:string[];questionCount?:number
 }
 export type Progress=
  | {type:'planning'|'dispatch'|'answering'}
@@ -89,18 +96,14 @@ export const products=Object.entries({'1h_3h':2,'1h_24':24,'3h_8':8}).flatMap(([
 )
 export type Range={start:string;end_exclusive:string;product:string;head:number}
 export type Capabilities={line_ids:string[];is_mock:boolean;time:Range;forecast_ranges:Range[]}
-export function makeSamples(line:string,time:string,window:string,cell:number|null){
+export function makeSamples(line:string,time:string,window:string,observationHours:number){
  const period=time+' 起的'+window
- const grid=cell===null?line+' 走廊':'格点 '+cell
  return [
-  ['联合研判','layers','综合实况与格点预测','结合实况落雷与格点概率，研判 '+line+' 线路在 '+period+'雷电风险。'],
+  ['联合研判','layers','综合实况与格点预测','结合起报前'+observationHours+'小时实况落雷与格点概率，研判 '+line+' 线路在 '+period+'雷电风险。'],
   ['重点线路','sort','查看线路风险排行',period+'中，哪些线路需要重点值守？'],
-  ['历史落雷','bolt','统计全域与线路走廊落雷','查询 '+time+' 起一小时全域实况落雷，并统计 '+line+' 走廊落雷。'],
-  ['网格预测','grid','查询选中格点或线路走廊',grid+' 在 '+period+'落雷概率是多少？'],
-  ['防雷措施','tower','查找线路防护建议',line+' 线路有哪些防雷措施建议？'],
-  ['预警报告','download','汇总风险与处置建议','生成 '+line+' 线路在 '+period+'雷电预警报告。'],
-  ['当前帧落雷','live','按发送时的回放帧查询','当前回放帧全域落雷情况如何？'],
-  ['多轮追问','ask','结合上文继续提问',line+' 风险怎么样？'],
-  ['能力边界','info','了解数据和工具的适用范围','目前支持哪些查询和预测产品？']
+  ['历史落雷','bolt','统计全域与线路走廊落雷','查询 '+time+' 起'+observationHours+'小时全域实况落雷，并统计 '+line+' 走廊落雷。'],
+  ['复合提问','layers','多线路实况、预测、措施与报告','查询 2026-06-23 18:15 起3小时 FDR-05 走廊实况落雷，同时研判 FDR-01 线路在 2026-06-23 18:15 起的短临预测未来3小时 的雷电风险，并给出防雷措施、生成预警报告。'],
+  ['防雷措施','tower','按线路档案与风险筛选',line+' 线路在 '+period+'有哪些防雷措施建议？'],
+  ['预警报告','download','查看风险依据与分阶段建议','结合起报前'+observationHours+'小时实况，生成 '+line+' 线路在 '+period+'雷电预警报告。']
  ]
 }

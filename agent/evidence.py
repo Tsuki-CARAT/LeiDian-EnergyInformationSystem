@@ -10,7 +10,7 @@ from agent import local_forecasts
 from agent.data_provider import DataError, align, data_source, parse_time
 from agent.forecast import validity
 from agent.lightning import aggregate
-from agent.measures import REPORT_PRIORITIES, library, select_measures
+from agent.measures import MOCK_PRIORITIES, library, select_measures
 from agent.summaries import RENDERERS, caveats, report_markdown, verdict
 
 PREDICTIONS = {"query_grid_probability", "assess_line_risk", "rank_risk_lines", "build_report"}
@@ -96,15 +96,22 @@ def valid_report(args, result, schemas):
     """Check the report's own citations, including the requested line if present."""
     report = result["data"]
     markdown = report["markdown"]
-    if markdown != result["summary"]:
+    lookback = args["lookback_minutes"]
+    if (
+        markdown != result["summary"]
+        or report.get("lookback_minutes") != lookback
+        or report.get("top_n") != args.get("top_n", 3)
+    ):
         return False
     frame = align(parse_time(args["time"]))
     forecast = dict(time=args["time"], forecast=args.get("forecast"))
     required = {
         "query_grid_probability": dict(forecast, line_id=None, cell_id=None),
-        "rank_risk_lines": dict(forecast, top_n=args.get("top_n", 3)),
+        "rank_risk_lines": dict(
+            forecast, top_n=20 if args.get("line_id") else args.get("top_n", 3)
+        ),
         "query_lightning": dict(
-            start_time=(frame - timedelta(hours=1)).isoformat(),
+            start_time=(frame - timedelta(minutes=lookback)).isoformat(),
             end_time=frame.isoformat(),
             line_id=None,
             top_n=5,
@@ -112,11 +119,14 @@ def valid_report(args, result, schemas):
     }
     if args.get("line_id"):
         required["assess_line_risk"] = dict(forecast, line_id=args["line_id"])
+        for tool in ("query_grid_probability", "query_lightning"):
+            required[tool + "_line"] = dict(required[tool], line_id=args["line_id"])
     try:
         library()
-        measures = iter(REPORT_PRIORITIES)
+        measures = iter(MOCK_PRIORITIES if report["is_mock"] else [True])
     except DataError:
         measures = iter(())
+    focus = None
     ids = set()
     sources = set()
     body, _, mapping = markdown.partition("## 五、说明")
@@ -127,13 +137,40 @@ def valid_report(args, result, schemas):
         if not isinstance(key, str) or not re.fullmatch(r"E[1-9]\d*", key) or key in ids:
             return False
         ids.add(key)
+        scope = name
+        if name in ("query_grid_probability", "query_lightning") and item.get("query", {}).get(
+            "line_id"
+        ):
+            scope += "_line"
+        if name == "assess_line_risk":
+            focus = item["data"]
+        if name == "rank_risk_lines" and not args.get("line_id"):
+            focus = item["data"]["rank"][0]
         if name == "search_measures":
             selection = next(measures, None)
-            if selection is None:
+            if selection is None or not focus:
                 return False
-            expected = dict(risk_level=selection, query=None, top_k=1, line_id=None)
-        elif name in required:
-            expected = required.pop(name)
+            expected = (
+                dict(
+                    risk_level=selection,
+                    query=None,
+                    top_k=1,
+                    line_id=None,
+                    as_of=None,
+                    forecast=None,
+                )
+                if report["is_mock"]
+                else dict(
+                    risk_level=focus["risk_level"],
+                    query=None,
+                    top_k=3,
+                    line_id=focus["line_id"],
+                    as_of=frame.isoformat(),
+                    forecast=args.get("forecast"),lookback_minutes=lookback,
+                )
+            )
+        elif scope in required:
+            expected = required.pop(scope)
         else:
             return False
         if not valid_result(name, expected, item, schemas):
@@ -155,8 +192,15 @@ def valid_report(args, result, schemas):
                 return False
         elif f"{item['summary']} [{key}]" not in body:
             return False
+    from agent.warning_report import fingerprint, make_report
+
+    if required:
+        return False
+    view = make_report(report, report["evidence"])
     return (
-        not required
+        report.get("report_id") == fingerprint(view)
+        and report.get("references") == view["refs"]
+        and report.get("citations") == view["citations"]
         and next(measures, None) is None
         and sources == set(result["sources"])
         and markdown == report_markdown(report, report["evidence"])
@@ -167,7 +211,7 @@ def valid_report(args, result, schemas):
 
 def valid_measures(result):
     query = result["query"]
-    data, summary, sources = select_measures(query["query"], query["risk_level"], query["top_k"])
+    data, summary, sources = select_measures(**query)
     return (
         all(type(row.get("priority")) is int for row in result["data"]["items"])
         and result["data"] == data

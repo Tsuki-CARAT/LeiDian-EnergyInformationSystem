@@ -128,11 +128,12 @@ def risks(probability, src):
         {"line_id": pl.String, "voltage_kv": pl.Float64, "historical_fault_count": pl.Int64},
         read_json(local.MANIFEST),
     )
-    rows = []
+    rows, factors = [], {}
     for key, kv, faults in lines.iter_rows():
         values = [probability[i] for i in src.line(key)["cells"]]
         mean = math.fsum(values) / len(values)
-        score = mean * (kv / 10) * (1 + min(faults, 5) * 0.04)
+        f = factors[key] = fc.risk_factors(kv, faults)
+        score = mean * f["voltage_factor"] * f["history_factor"]
         rows.append(
             fc.Risk(
                 line_id=key,
@@ -143,7 +144,7 @@ def risks(probability, src):
                 exposed_towers=sum(p >= 0.35 for p in values),
             )
         )
-    return sorted(rows, key=lambda r: (-r.risk_score, r.line_id))
+    return sorted(rows, key=lambda r: (-r.risk_score, r.line_id)), factors
 
 
 def digest(obj):
@@ -188,7 +189,7 @@ def lookup(directory, time, selection):
         **config, frame_time=dt.isoformat(), frame_sha256=digest(frame), **window
     )
     src = observations()
-    rows = risks(probs, src)
+    rows, factors = risks(probs, src)
     side = fc.Sidecar(
         identity=identity,
         risks=rows,
@@ -214,4 +215,6 @@ def lookup(directory, time, selection):
         verification_available=parse_time(window["valid_end"]) <= src.end,
     )
     sources = [MANIFEST, name, product + ".sha256", local.LINES, local.TOWERS, fc.LOCK_FILE]
-    return meta, probs, [r.model_dump() for r in rows], side, sources, frame
+    # Keep explanation fields separate from the published sidecar and its digest.
+    ranked = [dict(r.model_dump(), factors=factors[r.line_id]) for r in rows]
+    return meta, probs, ranked, side, sources, frame

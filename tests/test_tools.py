@@ -29,13 +29,13 @@ def library(tmp_path, monkeypatch):
 
 def test_seven_contracts(library):
     valid = {
-        "query_lightning": {"start_time": T},
+        "query_lightning": {"start_time": T, "end_time": "2026-06-01 09:00"},
         "query_grid_probability": {"time": T},
         "assess_line_risk": {"time": T, "line_id": LINE},
         "rank_risk_lines": {"time": T},
         "search_measures": {"query": "接地"},
         "get_data_capabilities": {},
-        "build_report": {"time": T},
+        "build_report": {"time": T, "lookback_minutes": 60},
     }
     assert valid.keys() == TOOL_SCHEMAS.keys() == CORE_TOOLS.keys()
     for name, args in valid.items():
@@ -105,7 +105,7 @@ def test_risk_aggregation_counts_each_tower():
 def test_measures_and_evidence(library):
     items = execute_tool("search_measures", {})["data"]["items"]
     assert len(items) == 1 and items[0]["reg_ids"] == ["DEMOREG"]
-    report = execute_tool("build_report", dict(time=T))["data"]
+    report = execute_tool("build_report", dict(time=T, lookback_minutes=60))["data"]
     assert report["markdown"].count("## ") == 5
     assert "DEMO1" in report["markdown"] and "TEST-001" in report["markdown"]
     for record in report["evidence"]:
@@ -116,7 +116,10 @@ def test_missing_measures(tmp_path, monkeypatch):
     monkeypatch.setenv("LIGHTNING_DATA_DIR", str(tmp_path))
     assert "不可用" in execute_tool("search_measures", {})["error"]
     assert "本地措施检索" not in execute_tool("get_data_capabilities", {})["data"]["supported"]
-    assert "不可用" in execute_tool("build_report", dict(time=T))["data"]["markdown"]
+    assert (
+        "不可用"
+        in execute_tool("build_report", dict(time=T, lookback_minutes=60))["data"]["markdown"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -129,10 +132,10 @@ def test_missing_measures(tmp_path, monkeypatch):
         ("query_grid_probability", dict(time=T, cell_id=4615), "格点"),
         ("query_grid_probability", dict(time=T, cell_id=True), "格点"),
         ("query_grid_probability", dict(time=T, head=2), "参数"),
-        ("query_lightning", dict(start_time=T, end_time="2026-06-02 08:01"), "24"),
+        ("query_lightning", dict(start_time=T, end_time="2026-06-02 08:01"), "越界"),
         ("query_lightning", dict(start_time=T, end_time=T), "结束时间"),
         ("rank_risk_lines", dict(time=T, top_n=0), "整数"),
-        ("build_report", dict(time="2026-06-01 00:00"), "不足"),
+        ("build_report", dict(time="2026-06-01 00:00", lookback_minutes=60), "不足"),
         ("unknown", {}, "未注册"),
     ],
 )
@@ -168,7 +171,7 @@ def test_report_uses_exact_priority_and_verifiable_regulations(library, tmp_path
             "DEMO4,分类,第三项,10kV,汇总,TEST-0012,3\n"
             "DEMO0,分类,不适用,110kV,规程,TEST-001,2\n"
         )
-    report = execute_tool("build_report", dict(time=T))["data"]
+    report = execute_tool("build_report", dict(time=T, lookback_minutes=60))["data"]
     evidence = report["evidence"][-3:]
     assert [item["query"]["risk_level"] for item in evidence] == list("红橙黄")
     assert all(item["query"]["query"] is None for item in evidence)
@@ -189,7 +192,9 @@ def test_invalid_library_priority_is_not_available(library, tmp_path, value):
     assert "优先级" in execute_tool("search_measures", {})["error"]
     caps = execute_tool("get_data_capabilities", {})["data"]
     assert "search_measures" not in caps["available_tools"]
-    assert "措施库不可用" in execute_tool("build_report", dict(time=T))["summary"]
+    assert (
+        "措施库不可用" in execute_tool("build_report", dict(time=T, lookback_minutes=60))["summary"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -205,4 +210,13 @@ def test_tampering_with_measure_metadata_stops_report(library, monkeypatch, key,
         return result
 
     monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
-    assert not execute_tool("build_report", dict(time=T))["ok"]
+    assert not execute_tool("build_report", dict(time=T, lookback_minutes=60))["ok"]
+
+
+def test_time_bounds_are_required_by_tool_contract():
+    for tool, args, required in [
+        ("query_lightning", {"start_time": T}, "end_time"),
+        ("build_report", {"time": T}, "lookback_minutes"),
+    ]:
+        assert required in TOOL_SCHEMAS[tool]["input"]["required"]
+        assert not execute_tool(tool, args)["ok"]

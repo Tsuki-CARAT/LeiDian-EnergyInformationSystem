@@ -1,0 +1,6 @@
+Local assets verified, planner: rule
+Catalog: 10 lines, 3 evaluation rows, 2856 x 34 forecasts
+History: 30 days, 2880 frames, 378741 events incl. out of grid
+Replay: 96 consecutive frames matched history on June 23
+June 23 18:15-19:15: events / active / TP / FP / FN [424, 218, 101, 360, 117]
+PASS: all 34 heads and their verification windows

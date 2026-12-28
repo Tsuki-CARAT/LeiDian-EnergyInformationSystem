@@ -62,7 +62,7 @@ VS Code 命令面板“任务: 运行任务”也可选择“课设｜Issue 4 �
 落雷追问需原样传回上次的 `context`。其中 `time` 为开始时间，`end_time` 为工具实际采用的结束时间，查询区间左闭右开。例如先问“2026-06-01 08:00 至 08:15 全域落雷”，再问“那 MOCK-LINE-001 呢？”，两次均查同一时段，模拟结果均为 1 次。只换范围时，即使回放已推进也保留原时段。明确说“当前”会改用新帧，明确指定新的开始时间则重新计算结束时间。旧版落雷上下文缺失结束时间时会先追问。
 
 ```powershell
-$body = @{ message = '2026-06-01 08:00 联合研判 MOCK-LINE-001 风险' } | ConvertTo-Json
+$body = @{ message = '2026-06-01 08:00 联合研判 MOCK-LINE-001 风险，回看一小时' } | ConvertTo-Json
 Invoke-RestMethod -Uri http://127.0.0.1:8765/api/chat -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
 ```
 
@@ -92,13 +92,13 @@ stream.onerror = stop
 
 | 名称 | 入参 | 行为 |
 |---|---|---|
-| query_lightning | start_time、end_time?、line_id?、top_n? | 默认一小时，左闭右开，最长 24 h，事件按原始时间过滤，保留零帧，走廊按去重格点计数 |
+| query_lightning | start_time、end_time、line_id?、top_n? | 起止必填，左闭右开，限于当前观测源覆盖时段，可跨多日，事件按原始时间过滤，保留零帧，走廊按去重格点计数 |
 | query_grid_probability | time、line_id?、cell_id?、top_n?、threshold? | 单格和线路互斥。格点概率统计、阈值计数、热点。默认 0.20 是演示阈值 |
 | assess_line_risk | line_id、time | 读取独立合成杆塔映射，按任务书 §5.2 聚合全体杆塔，返回风险分、四级颜色、暴露数和口径 |
 | rank_risk_lines | time、top_n? | 以未舍入分数排序，完整分布与截断后的排行分开 |
 | search_measures | query?、risk_level?、line_id?、top_k? | 只查本地 10 kV 适用条目，逐条保留原始 citation。只有明确匹配时关联规程编号 |
 | get_data_capabilities | 无 | 只注册现有的模拟产品，返回本地知识库状态 |
-| build_report | time、top_n? | 从格点、排行、前一小时实况和措施工具生成带证据编号的五段 Markdown。缺库明确降级 |
+| build_report | time、lookback_minutes、forecast?、line_id?、top_n? | 从格点、排行、指定回看时长的实况和措施工具生成带证据编号的五段 Markdown。缺库明确降级 |
 
 ## 架构与使用边界
 

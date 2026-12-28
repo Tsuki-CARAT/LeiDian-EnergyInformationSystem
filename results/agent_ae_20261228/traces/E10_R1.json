@@ -1,0 +1,64 @@
+{
+ "id": "E10",
+ "run": "R1",
+ "design": [
+  "P0",
+  "“当前帧预测校验 POD/FAR/CSI 是多少？”",
+  "主→PA→校验",
+  "返回命中/空报/漏报与 POD/FAR/CSI；按产品线标签口径"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "当前帧预测校验 POD/FAR/CSI 是多少？",
+    "current_frame": "2026-06-15T04:45:00Z",
+    "replay": {
+     "product": "1h_3h",
+     "head": 2,
+     "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f"
+    }
+   },
+   "seconds": 0.002,
+   "start": 1798437848.6883974,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "当前帧预测校验 POD/FAR/CSI 是多少？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {},
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n请说明要查询的预测指标、产品和预测头。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "",
+    "clarification": {
+     "kind": "rephrase",
+     "prompt": "请说明要查询的预测指标、产品和预测头。",
+     "reason": "rephrase",
+     "missing": [],
+     "known": {
+      "product": "1h_3h",
+      "head": 2
+     },
+     "requires_confirmation": false,
+     "timezone": "Asia/Shanghai",
+     "question": "请说明要查询的预测指标、产品和预测头。"
+    },
+    "resume_context": {},
+    "effective_scope": {}
+   }
+  }
+ ]
+}

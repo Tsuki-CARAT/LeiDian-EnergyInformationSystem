@@ -1,0 +1,10 @@
+{
+  "id": "E15",
+  "priority": "P1",
+  "input": "回放结束问“还在实时吗？”",
+  "expected_route": "主→RA/状态",
+  "assertion": "显示结束提示与“历史回放”；不显示为实时运行",
+  "environment": "E2 RulePlanner + local data",
+  "result": "阻塞",
+  "blocker": "设计报告仅提供场景摘要，没有给出可逐字复现的完整多轮输入或 UI/网络操作"
+}

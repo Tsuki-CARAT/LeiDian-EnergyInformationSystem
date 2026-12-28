@@ -67,8 +67,8 @@ QUESTIONS = {
 PENDING = {
     "AQ1": "3.5 小时无对应预测头，待确认，禁止换算成 3 小时或套用示例分值。",
     "AQ2": "需明确排行的预测产品和预测头。",
-    "AQ4": "需明确联合研判的预测产品和预测头。",
-    "AQ6": "能力核查后仍需确认报告产品和预测头。",
+    "AQ4": "需明确联合研判的预测产品、预测头和起报前实况时长。",
+    "AQ6": "需确认报告产品、预测头和起报前实况时长。",
 }
 
 
@@ -118,7 +118,11 @@ def check_evidence(aq, result, params):
         if not item["ok"] or not item.get("sources"):
             failures.append(f"{name} 缺少成功证据或来源")
             continue
-        if outcome == "answered" and name != CAP and item["summary"] not in answer:
+        if (
+            outcome == "answered"
+            and name not in (CAP, "build_report")
+            and item["summary"] not in answer
+        ):
             failures.append(f"答复未包含 {name} 的核验摘要")
         data = item["data"]
         if name == OBS:
@@ -162,9 +166,28 @@ def check_evidence(aq, result, params):
                 ]:
                     failures.append("报告章节不完整或顺序错误")
                 measures = [e for e in data["evidence"] if e["tool"] == "search_measures"]
-                if len(measures) != 3 or any(not e["data"]["items"] for e in measures):
-                    failures.append("缺少分级措施")
-                if not all(e["sources"] and f"[{e['id']}]" in answer for e in data["evidence"]):
+                from agent.warning_report import chat_text, make_report
+
+                if not data["is_mock"] and answer != chat_text(make_report(data, data["evidence"])):
+                    failures.append("报告正文与本地证据不符")
+                if data["is_mock"] and item["summary"] not in answer:
+                    failures.append("教学模拟报告缺少核验摘要")
+                focus = next(
+                    (e["data"] for e in data["evidence"] if e["tool"] == "assess_line_risk"),
+                    data["top_line"],
+                )
+                if data["is_mock"]:
+                    if [e["query"]["risk_level"] for e in measures] != list("红橙黄"):
+                        failures.append("模拟预案缺少分级措施")
+                elif (
+                    len(measures) != 1
+                    or not measures[0]["data"]["items"]
+                    or any(measures[0]["query"][k] != focus[k] for k in ("risk_level", "line_id"))
+                ):
+                    failures.append("未按目标线路和风险等级选择措施")
+                if not all(
+                    e["sources"] and f"[{e['id']}]" in data["markdown"] for e in data["evidence"]
+                ):
                     failures.append("证据编号或来源缺失")
     return failures
 
@@ -225,7 +248,7 @@ def run_cases(stamp):
             if aq in PENDING or aq == "AQ9"
             else "answered"
         )
-        sequence = ([CAP] if aq == "AQ6" else []) if aq in PENDING else tools
+        sequence = [] if aq in PENDING else tools
         records.append(
             record(aq, "original", query, params, outcome, sequence, PENDING.get(aq, ""))
         )
@@ -238,6 +261,8 @@ def run_cases(stamp):
         selected = dict(params, time=stamp, forecast=SELECTION)
         selected.pop("hours", None)
         q = original.replace(ORIGIN, stamp).replace("未来 3.5 小时", "未来 3 小时") + " 双头第2头"
+        if aq in ("AQ4", "AQ6"):
+            q += " 起报前一小时"
         records.append(record(aq, "adapted", q, selected, "answered", tools, reason))
         if aq == "AQ4":
             records.append(
@@ -258,7 +283,7 @@ def run_cases(stamp):
         record(
             "AQ6",
             "current",
-            "当前帧 双头第2头 生成雷电预警报告",
+            "当前帧 双头第2头 生成雷电预警报告 起报前一小时",
             dict(time=stamp, forecast=SELECTION),
             "answered",
             [CAP, "build_report"],
@@ -271,11 +296,11 @@ def run_cases(stamp):
         record(
             "AQ6",
             "followup",
-            f"{stamp} 双头第2头",
+            f"{stamp} 双头第2头 起报前一小时",
             dict(time=stamp, forecast=SELECTION),
             "answered",
             [CAP, "build_report"],
-            reason + "回传原题 context 后只补充起报与产品头。",
+            reason + "回传原题 context 后补充起报、产品头与实况时长。",
             context=pending["actual"]["context"],
         )
     )

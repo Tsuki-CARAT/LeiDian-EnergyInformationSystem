@@ -12,7 +12,7 @@ import {CITY_SCENE} from './city'
 import type {Hit} from './surface'
 const params=new URLSearchParams(location.search)
 const live=params.get('live')==='1'
-const mode=ref(live?0:1),tabs=['实时监测','历史回放','风险预测','智能研判']
+const mode=ref(location.hash==='#ask'?3:live?0:1),tabs=['实时监测','历史回放','风险预测','智能研判']
 const initDay=Number(params.get('day')?.replace('2026-06-',''))
 const day=ref(initDay>=1&&initDay<=30&&Number.isInteger(initDay)?initDay:23)
 const origin=Number(params.get('start')??(live?0:73))
@@ -29,6 +29,48 @@ const predict=computed(()=>mode.value===2)
 const instant=computed(()=>mode.value===0)
 const isReady=computed(()=>!!range.value&&(!instant.value||!!incoming.value))
 const today=computed(()=>range.value!.today)
+// Only a fully loaded frame can be captured. A stopped stream carries a reason, never a cached value.
+const chatFrame=ref<string|null>(null)
+const chatScreen=ref<string>()
+const liveChat=computed(()=>mode.value===3&&['following','connecting'].includes(chatScreen.value||''))
+const streaming=computed(()=>instant.value||liveChat.value)
+const liveProblem=ref('')
+function receiveChatFrame(){
+ if(mode.value!==3||!incoming.value)return
+ chatFrame.value=stamp.value.replace(' ','T')+':00+08:00'
+ chatScreen.value='following'
+ liveProblem.value=''
+}
+function clearLive(status:string){
+ chatFrame.value=null
+ chatForecast.value=undefined
+ chatScreen.value=status
+}
+function liveControl(action:string,at:string){
+ if(mode.value!==3)return
+ if(action==='lock'&&chatScreen.value==='following'&&chatFrame.value){
+  stop()
+  chatScreen.value='snapshot'
+  return
+ }
+ if(action==='stop'){
+  rev++;stop();clearLive('stopped');liveProblem.value='';return
+ }
+ if(action!=='start'&&action!=='resume')return
+ const from=action==='resume'?chatFrame.value?.slice(0,16).replace('T',' '):at
+ if(!from||!/^2026-06-(?:0[1-9]|[12]\d|30) (?:[01]\d|2[0-3]):(?:00|15|30|45)$/.test(from)){
+  liveProblem.value='请选择 2026 年 6 月内的整 15 分钟时刻。'
+  return
+ }
+ const d=Number(from.slice(8,10))
+ liveProblem.value=''
+ clearLive('connecting')
+ index.value=Number(from.slice(11,13))*4+Number(from.slice(14,16))/15
+ if(d!==day.value)day.value=d
+ else if(range.value)run()
+ else void refresh()
+}
+const chatForecast=shallowRef<ForecastView['sourceMeta']>()
 const frame=shallowRef<ForecastView>()
 const events=computed<Strike[]>(()=>predict.value?frame.value?.verification?.lightning_points.map(e=>[e.cell_id,e.current_ka,beijing(e.event_time).slice(11)] as Strike)||[]:instant.value?incoming.value?.events||[]:range.value?.today.frames[index.value]||[])
 const stats=computed(()=>summarise(events.value))
@@ -129,9 +171,10 @@ function run(){
  stop()
  if(!range.value)return
  message.value=''
- if(index.value===95&&!instant.value)index.value=0
+ if(index.value===95&&!streaming.value)index.value=0
  playing.value=true
- if(!instant.value){schedule();return}
+ if(!streaming.value){schedule();return}
+ if(mode.value===3)clearLive('connecting')
  message.value='正在校验观测源…'
  const s=stream=new EventSource('/api/observations/replay?day='+date(day.value)+'&start='+index.value+'&speed='+speed.value+'&loop='+Number(loop.value))
  s.addEventListener('frame',e=>{
@@ -140,13 +183,25 @@ function run(){
    const f=streamFrame(day.value,JSON.parse(e.data))
    if(f.events.length!==curve.value[f.index])throw Error('数据版本不同，请重新生成本地数据')
    index.value=f.index;incoming.value=f;message.value=''
-  }catch(err){stop((err as Error).message)}
+   receiveChatFrame()
+  }catch(err){
+   stop((err as Error).message)
+   if(mode.value===3){clearLive('disconnected');liveProblem.value=message.value}
+  }
  })
  s.addEventListener('end',e=>{if(s===stream){
   stop('历史回放结束，观测已清空')
   if(JSON.parse(e.data).status==='source_changed')message.value='来源已变更，请重新载入'
+  if(mode.value===3){
+   const ended=message.value.includes('结束')
+   clearLive(ended?'ended':'disconnected')
+   if(!ended)liveProblem.value=message.value
+  }
  }})
- s.onerror=()=>{if(s===stream)stop('回放连接中断，请检查本机网关')}
+ s.onerror=()=>{if(s===stream){
+  stop('回放连接中断，请检查本机网关')
+  if(mode.value===3)clearLive('disconnected')
+ }}
 }
 async function refresh(){
  const current=++rev
@@ -163,11 +218,28 @@ async function refresh(){
   const r=await loadRange(day.value,c.version)
   if(current!==rev)return
   cat.value=c;range.value=r
-  if(instant.value)run()
- }catch(e){if(current===rev)error.value=(e as Error).message}
+  if(streaming.value)run()
+ }catch(e){if(current===rev){
+  error.value=(e as Error).message
+  if(mode.value===3){clearLive('disconnected');liveProblem.value=error.value}
+ }}
 }
 function switchMode(n:number){
  if(n===mode.value)return
+ const carry=n===3&&instant.value&&(playing.value||!range.value&&!error.value)
+ const back=n===0&&liveChat.value&&playing.value
+ liveProblem.value=''
+ if(n===3){
+  chatForecast.value=predict.value&&!pending.value&&isReady.value?frame.value?.sourceMeta:undefined
+  chatFrame.value=instant.value?currentFrame.value:predict.value?chatForecast.value?.frame_time??null:
+   isReady.value?stamp.value.replace(' ','T')+':00+08:00':null
+  chatScreen.value=carry?(chatFrame.value?'following':'connecting'):message.value.includes('结束')?'ended':
+   /中断|变更/.test(message.value)?'disconnected':
+   !chatFrame.value?'stopped':instant.value?'snapshot':predict.value?'forecast':'history'
+  if(chatScreen.value==='ended'||chatScreen.value==='disconnected')chatFrame.value=null
+ }else{
+  chatFrame.value=null;chatForecast.value=undefined;chatScreen.value=undefined
+ }
  if(n===2){
   scene.value='3D'
   const available=issues.value
@@ -176,6 +248,7 @@ function switchMode(n:number){
  else if(n!==3)scene.value=CITY_SCENE
  full.value=false;filter.value=0;mode.value=n;model.value=false
  display.threshold=n===1?.12:.35
+ if(carry||back)return
  if(n!==3)refresh()
  else {rev++;stop()}
 }
@@ -198,7 +271,14 @@ watch([speed,loop],()=>{if(playing.value)run()})
 watch(day,refresh)
 watch(product,()=>{head.value=0},{flush:'sync'})
 watch(filter,()=>selection.value=undefined)
-onMounted(()=>{resize();window.addEventListener('resize',resize);window.addEventListener('keydown',escape);if(params.get('view')==='forecast')switchMode(2);else refresh()})
+onMounted(()=>{
+ resize()
+ window.addEventListener('resize',resize)
+ window.addEventListener('keydown',escape)
+ if(mode.value===3)return
+ if(params.get('view')==='forecast')switchMode(2)
+ else refresh()
+})
 onBeforeUnmount(()=>{ticket++;request?.abort();stop();rev++;window.removeEventListener('resize',resize);window.removeEventListener('keydown',escape)})
 const comparison=computed(()=>{
  const c=check.value
@@ -219,9 +299,9 @@ const comparison=computed(()=>{
  <div class="mast">
   <div class="identity"><svg viewBox="0 0 54 54"><path d="M26 4A23 23 0 0 0 6 36M28 50a23 23 0 0 0 20-32" fill="none" stroke="currentColor" stroke-width="3.7"/><path d="M36 1 10 30h15l-6 23 26-32H30z" fill="currentColor"/></svg><strong>雷迹</strong><i/>配电网雷电态势感知</div>
   <div class="tabs"><button v-for="(tab,i) in tabs" :class="{active:mode===i}" @click="switchMode(i)"><I :name="['live','history','predict','ask'][i]"/>{{tab}}</button></div>
-  <div class="system"><span class="status">{{instant?'历史流回放':predict?'冻结预测':'课程数据'}}</span><span class="stamp">{{isReady||mode===3?stamp:'—'}}</span><button title="数据口径" @click="info=true"><I name="info"/></button></div>
+  <div class="system"><span class="status">{{instant||liveChat?'历史流回放':predict?'冻结预测':mode===3&&chatScreen==='snapshot'?'锁定快照':'课程数据'}}</span><span class="stamp">{{mode===3?(chatFrame?.slice(0,16).replace('T',' ')||'—'):isReady?stamp:'—'}}</span><button title="数据口径" @click="info=true"><I name="info"/></button></div>
  </div>
- <div v-show="mode===3" class="workspace assistant"><AskDesk local :visible="mode===3" :stamp="stamp" :line="active||picked?.id||cat?.lines[0]?.id||''" :cell="selection?.id??null" :current-frame="currentFrame"/></div>
+ <div v-show="mode===3" class="workspace assistant"><AskDesk local :visible="mode===3" :stamp="stamp" :line="active||picked?.id||cat?.lines[0]?.id||''" :cell="selection?.id??null" :current-frame="mode===3?chatFrame:currentFrame" :screen="chatScreen" :forecast="chatForecast" :live-problem="liveProblem" :live-speed="speed" @live-control="liveControl"/></div>
  <template v-if="mode!==3">
  <div v-if="error||!range" class="blank"><b>{{error||'正在读取历史记录…'}}</b><button v-if="error" @click="refresh">重新加载</button></div>
  <template v-else>
@@ -255,6 +335,7 @@ const comparison=computed(()=>{
     <div class="sectionTitle">预报产品<small>冻结模型</small></div>
     <div class="seg"><button v-for="(p,i) in products" :class="{on:i===product}" @click="product=i">{{p}}</button></div>
     <label class="row">预报时段<select v-model.number="head" aria-label="预报时段"><option v-for="(o,i) in opts" :value="i">{{o.label}}</option></select></label>
+    <div class="row">平滑 σ<input type="range" min="0" max="3" step=".1" v-model.number="display.sigma" aria-label="平滑强度"/>{{display.sigma.toFixed(1)}}</div>
     <div class="row">显示阈值<input type="range" min="0" max="1" step=".01" v-model.number="display.threshold" aria-label="显示阈值"/>{{pct(display.threshold)}}</div>
    </div>
    <div class="tile ranking"><div class="sectionTitle">线路风险排行<small>暴露杆塔 / 基</small></div>
@@ -317,7 +398,7 @@ const comparison=computed(()=>{
   <div class="speedBox"><b>{{message&&!instant?message:pad(index+1)+' / 96'}}</b><select v-model.number="speed" aria-label="播放速度"><option v-for="s in [...new Set([.5,1,2,4,speed])]" :value="s">{{s}}×</option></select><button :class="{on:loop}" title="循环播放" @click="loop=!loop"><I name="history"/></button></div>
  </div>
  </template></template>
- <div class="baseBar"><span>10 kV 配电网　 /　 65 × 71 网格　 /　 {{mode===2?'冻结预测 · 同窗核验':'历史观测 · 北京时间'}}</span><span>2026 年 6 月　 ·　 15 分钟 / 帧　　{{predict?frame?.sourceMeta.model_version:isReady&&mode!==3?'未入格 '+today.outside[index]+' 次':''}}</span></div>
+ <div v-if="mode!==3" class="baseBar"><span>10 kV 配电网　 /　 65 × 71 网格　 /　 {{mode===2?'冻结预测 · 同窗核验':'历史观测 · 北京时间'}}</span><span>2026 年 6 月　 ·　 15 分钟 / 帧　　{{predict?frame?.sourceMeta.model_version:isReady?'未入格 '+today.outside[index]+' 次':''}}</span></div>
  <div v-if="info||model" class="scrim" @click.self="info=model=false"><div class="dialog tile">
   <div class="sectionTitle">{{model?'模型评估与敏感性分析':'数据口径与模型边界'}}<button @click="info=model=false" title="关闭"><I name="close"/></button></div>
   <template v-if="model">

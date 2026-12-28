@@ -57,7 +57,7 @@ def source(tmp_path, monkeypatch):
 
 
 def query(**kwargs):
-    return execute_tool("query_lightning", {"start_time": START, **kwargs})
+    return execute_tool("query_lightning", {"start_time": START, "end_time": END, **kwargs})
 
 
 def test_local_joint_degrades_and_requeries(source):
@@ -117,6 +117,8 @@ def test_area_and_corridor(source):
     assert d["total_strokes"] == 4 and d["active_cells"] == 2
     assert d["max_current_ka"] == 8.25 and d["positive"] == d["negative"] == 2
     assert d["hotspots"] == [{"cell_id": 0, "count": 3}]
+    assert "前 1 个格点共 3 次（占 75.0%），其余 1 个格点共 1 次，合计 4 次" in line["summary"]
+    assert "全部 3 个活跃格点" in area["summary"]
     assert [f["count"] for f in d["frames"]] == [2, 1, 0, 1]
     assert [f["max_abs_ka"] for f in d["frames"]] == [3, 8.25, None, 4.5]
 
@@ -138,7 +140,7 @@ def test_exact_window_and_timezone(source):
         {"start_time": "2026-05-31 23:59"},
         {"start_time": "2026-06-30 23:01"},
         {"end_time": START},
-        {"end_time": "2026-06-16 11:45:00.001"},
+        {"end_time": "2026-07-01 00:00:00.001"},
         {"line_id": "FDR-99"},
         {"start_time": "2026-06-15 11:450"},
         {"top_n": 0},
@@ -198,7 +200,7 @@ def test_no_mock_fallback(source, monkeypatch):
         assert d["time"]["end_exclusive"] == "2026-07-01T00:00:00+08:00"
         assert client.get("/api/replay").status_code == 503
         assert client.get("/api/tools").json()["data_source"] == "local"
-        for q in ["格点概率", "生成报告", LINE + " 风险", "线路排行"]:
+        for q in ["格点概率", "生成报告 起报前一小时", LINE + " 风险", "线路排行"]:
             reply = run_agent("2026-06-01 08:00 " + q)
             assert not reply["is_mock"] and reply["outcome"] == "error"
             assert "不可用" in reply["answer"]
@@ -291,7 +293,7 @@ def test_single_iso_offset_remains_an_instant(source):
     stamp = "2026-06-14T22:45:00-05:00"
     direct = query(start_time=stamp)
     assert direct["data"]["start_time"] == "2026-06-15T11:45:00+08:00"
-    reply = run_agent(f"{stamp} 全域落雷")
+    reply = run_agent(f"{stamp} 起一小时全域落雷")
     assert reply["trace"][0]["result"]["data"] == direct["data"]
 
 

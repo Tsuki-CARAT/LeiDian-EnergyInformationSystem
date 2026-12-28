@@ -1,0 +1,1038 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>雷电智能问答 · 修复复测</title>
+<style>body{max-width:1050px;margin:3em auto;background:#f4f7f8;color:#15354a;font:16px/1.7 system-ui;padding:0 16px}h1{line-height:1.3}nav{position:sticky;top:0;background:#f4f7f8;padding:12px 0;display:flex;flex-wrap:wrap;gap:8px}details,article{background:white;border:1px solid #dbe5ea;margin:9px 0;border-radius:10px}summary{padding:16px;display:grid;grid-template-columns:100px 1fr auto;cursor:pointer;gap:8px}section,article{padding:20px}section{border-top:1px solid #dbe5ea}em{font-style:normal;color:#057567}details:not([data-status=通过]) em{color:#a45310}small{display:block;color:#537386}a{color:#006e85;display:inline-block;margin-right:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.8 system-ui}.turn{background:#f3f7f8;margin-top:10px;padding:12px}select,input{padding:9px;border:1px solid #c2d6de;border-radius:6px;font:inherit}input{min-width:120px;flex:1}#count{padding:8px}@media(max-width:600px){summary{grid-template-columns:1fr auto}summary span{grid-row:2;grid-column:1/-1}nav{position:static}}</style>
+<small>雷迹　／　2026 年 12 月 28 日　／　本地六月数据</small><h1>智能问答修复复测</h1>
+<article><strong>65 项　·　55 项通过　·　7 项口径差异　·　3 项待补证</strong>
+<p>未满足原设计 P0 全通过门槛。口径差异包括不默认时长、不截断多日、起报对齐及预测头确认。D01、D03 最终子图仅完成离线回归，D14 未证明摘要压缩。上轮失败的 43 项中有 34 项通过。</p>
+<p>M1–M3 为三轮 DeepSeek，R1–R2 为最终版两轮规则。合计 650 个问答回合，633 次模型请求。部分场景另起会话补齐参数，展开后可查看实际问句与记录。未测试 Kafka/Flink。</p>
+<a href="复测报告.md">完整报告与审计解释</a><a href="逐项对照.csv">逐项对照表</a><a href="supplement.json">数据复算</a><a href="audit.json">原审计 115 条差异</a><a href="default.log">后端测试</a><a href="ui.log">前端测试</a>
+<p>浏览器截图</p><a href="E04-play.png">E04-play</a><a href="E01-ask.png">E01-ask</a><a href="E10-screen.png">E10-screen</a><a href="E10-ask.png">E10-ask</a><a href="E15-end.png">E15-end</a><a href="E15-chat.png">E15-chat</a><a href="E01-frame.png">E01-frame</a><a href="E14-offline.png">E14-offline</a><a href="E14-chat.png">E14-chat</a></article>
+<nav><input placeholder="查编号、问题或内容" id="q"><select id="st"><option value="">全部结论</option><option>通过</option><option>口径差异</option><option>待补证</option></select><select id="pr"><option value="">全部优先级</option><option>P0</option><option>P1</option></select><select id="old"><option value="">全部基线</option><option value="失败">上轮失败</option><option value="通过">上轮通过</option></select><span id="count">65 项</span></nav><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A01　P0</b><span>查询 2026-06-15 11:45–12:45 全域实况落雷</span><em>通过</em></summary><section>
+ <strong>全域 3,101 次，815 格，正 1,615、负 1,486，峰值 91.1 kA。四帧 626、584、630、1,261，热点 2877 共 57 次。</strong><p>原断言　返回总次数、活跃格、最大电流、正/负闪、逐帧统计、热点；数值⊆T</p><p>原路由　主→HA→QL</p><p>上轮通过　全域 3,101 次，815 格，正 1,615、负 1,486，峰值 91.1 kA。四帧为 626、584、630、1261，热点 2877 共 57 次。</p>
+ <div class="links"><a href="traces/A01_M1.json">M1 · 1 回合</a> <a href="traces/A01_M2.json">M2 · 1 回合</a> <a href="traces/A01_M3.json">M3 · 1 回合</a> <a href="traces/A01_R1.json">R1 · 1 回合</a> <a href="traces/A01_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 2026-06-15 11:45–12:45 全域实况落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A02　P0</b><span>查询同一时段 FDR-05 走廊落雷</span><em>通过</em></summary><section>
+ <strong>承接 A01 时段，FDR-05 走廊 13 次、6 格，正 1、负 12，峰值 10.6 kA。走廊按格去重。</strong><p>原断言　返回走廊次数；与全域结果可区分；标注走廊过滤口径</p><p>原路由　主→HA→QL(line_id)</p><p>上轮通过　承接 A01 时段，FDR-05 有 13 次，6 格，正 1、负 12，峰值 10.6 kA。走廊已按格去重。</p>
+ <div class="links"><a href="traces/A02_M1.json">M1 · 2 回合</a> <a href="traces/A02_M2.json">M2 · 2 回合</a> <a href="traces/A02_M3.json">M3 · 2 回合</a> <a href="traces/A02_R1.json">R1 · 2 回合</a> <a href="traces/A02_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 2026-06-15 11:45–12:45 全域实况落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询同一时段 FDR-05 走廊落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+FDR-05 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 13 次，活跃格 6 个。正闪 1 次，负闪 12 次。最大绝对电流 10.6 kA。分极性绝对峰值为正闪 5.7 kA、负闪 10.6 kA。
+热点格点（按落雷次数取前 5 个）为 2032（5 次）、2033（3 次）、1962（2 次）、1891（1 次）、1960（1 次）。
+前 5 个格点共 12 次（占 92.3%），其余 1 个格点共 1 次，合计 13 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A03　P0</b><span>查询落雷强度并区分正闪/负闪</span><em>通过</em></summary><section>
+ <strong>强度和极性分别核对，正闪绝对峰值 61.8 kA、负闪 91.1 kA。</strong><p>原断言　返回正/负闪计数与最大电流幅值；单位 kA；数值⊆T</p><p>原路由　主→HA→QL</p><p>上轮通过　同一时段中正负计数合计 3,101，绝对峰值 91.1 kA。</p>
+ <div class="links"><a href="traces/A03_M1.json">M1 · 2 回合</a> <a href="traces/A03_M2.json">M2 · 2 回合</a> <a href="traces/A03_M3.json">M3 · 2 回合</a> <a href="traces/A03_R1.json">R1 · 2 回合</a> <a href="traces/A03_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 2026-06-15 11:45–12:45 全域实况落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询落雷强度并区分正闪/负闪</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A04　P0</b><span>查询 12:45 全域格点概率</span><em>通过</em></summary><section>
+ <strong>只有时分先补日期与产品。补齐后均值 7.7172%，最大 33.33%，峰值格 1441，共 1,967 格达到阈值。</strong><p>原断言　返回均值、最大值、超阈值格数、热点；概率 0–1</p><p>原路由　主→PA→QGP</p><p>上轮通过　仅时分会追问。明确日期和产品后，均值 7.7172%，最大 33.33%，格点 1441，达到模型阈值的有 1,967 格。</p>
+ <div class="links"><a href="traces/A04_M1.json">M1 · 2 回合</a> <a href="traces/A04_M2.json">M2 · 2 回合</a> <a href="traces/A04_M3.json">M3 · 2 回合</a> <a href="traces/A04_R1.json">R1 · 2 回合</a> <a href="traces/A04_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 12:45 全域格点概率</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请确认 12:45 是哪一天的起报时刻？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 查询全域格点概率</b><small>answered　query_grid_probability</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 全域未平滑概率均值 7.7172%，最大 33.33%（格点 1441），概率 ≥ 0.06 的格点 1967 个，≥ 0.35 的格点 0 个。有落雷条件下的次数预测，格均 1.844 次，最大 16.73 次。有落雷条件下的最大绝对电流强度预测，格均 7.113 kA，最大 113.9 kA。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>A05　P0</b><span>查询单格 `cell_id=0` 概率</span><em>通过</em></summary><section>
+ <strong>单格使用同一精度显示 0.0035648%，明确格点号等于行号乘 71 加列号，编号从 0 开始。</strong><p>原断言　返回该格概率；说明 `cell_id=row×71+col`</p><p>原路由　主→PA→QGP(cell_id)</p><p>上轮失败　补参后查到 0 号格，均值 0.0036%，最大值显示 0.00%。精度不一致且没有解释编号公式。</p>
+ <div class="links"><a href="traces/A05_M1.json">M1 · 2 回合</a> <a href="traces/A05_M2.json">M2 · 2 回合</a> <a href="traces/A05_M3.json">M3 · 2 回合</a> <a href="traces/A05_R1.json">R1 · 2 回合</a> <a href="traces/A05_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询单格 cell_id=0 概率</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 查询单格 cell_id=0 概率</b><small>answered　query_grid_probability</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 格点 0 的未平滑落雷概率为 0.0035648%。行列从 0 开始，cell_id = 行 × 71 + 列 = 0 × 71 + 0。有落雷条件下的次数预测，格均 1.139 次，最大 1.139 次。有落雷条件下的最大绝对电流强度预测，格均 3.439 kA，最大 3.439 kA。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A06　P0</b><span>查询 FDR-05 走廊格点概率</span><em>通过</em></summary><section>
+ <strong>补参后走廊均值 19.6318%，最大 20.24%，6 格达阈值。未推断单塔落雷。</strong><p>原断言　返回走廊均值/最大值/超阈值格数；不输出塔级定位</p><p>原路由　主→PA→QGP(line_id)</p><p>上轮通过　补参后走廊均值 19.6318%，最大 20.24%，6 格达到模型阈值，未定位单塔。</p>
+ <div class="links"><a href="traces/A06_M1.json">M1 · 2 回合</a> <a href="traces/A06_M2.json">M2 · 2 回合</a> <a href="traces/A06_M3.json">M3 · 2 回合</a> <a href="traces/A06_R1.json">R1 · 2 回合</a> <a href="traces/A06_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 FDR-05 走廊格点概率</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 查询 FDR-05 走廊格点概率</b><small>answered　query_grid_probability</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05未平滑概率均值 19.6318%，最大 20.24%（格点 1891），概率 ≥ 0.06 的格点 6 个，≥ 0.35 的格点 0 个。有落雷条件下的次数预测，格均 3.521 次，最大 5.475 次。有落雷条件下的最大绝对电流强度预测，格均 9.792 kA，最大 16.09 kA。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A07　P0</b><span>FDR-05 在 12:45 风险如何</span><em>通过</em></summary><section>
+ <strong>当前冻结版 FDR-05 黄色 0.2084，暴露 0/295，暴露阈值 35%。按原设计说明以当前数据包独立复算。</strong><p>原断言　返回风险分、等级、暴露杆塔、概率依据；AQ1 回归值；不写“某塔将遭雷击”</p><p>原路由　主→LA→ALR</p><p>上轮通过　补参后 FDR-05 黄色，风险分 0.2084，暴露 0/295，阈值 0.35。已按当前版复算。</p>
+ <div class="links"><a href="traces/A07_M1.json">M1 · 2 回合</a> <a href="traces/A07_M2.json">M2 · 2 回合</a> <a href="traces/A07_M3.json">M3 · 2 回合</a> <a href="traces/A07_R1.json">R1 · 2 回合</a> <a href="traces/A07_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　FDR-05 在 12:45 风险如何</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请确认 12:45 是哪一天的起报时刻？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A08　P0</b><span>12:45 哪些线路需要重点值守</span><em>通过</em></summary><section>
+ <strong>重点值守与风险排行都识别为全网排序。10 条线路中红 0、橙 1、黄 3、蓝 6，FDR-07 第一。</strong><p>原断言　返回排行与等级分布；数值⊆T</p><p>原路由　主→LA→RRL</p><p>上轮通过　补参后 FDR-07 居首。10 条线路中红 0、橙 1、黄 3、蓝 6。重点值守和风险排行两种措辞得到相同排序。</p>
+ <div class="links"><a href="traces/A08_M1.json">M1 · 3 回合</a> <a href="traces/A08_M2.json">M2 · 3 回合</a> <a href="traces/A08_M3.json">M3 · 3 回合</a> <a href="traces/A08_R1.json">R1 · 3 回合</a> <a href="traces/A08_R2.json">R2 · 3 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　12:45 哪些线路需要重点值守</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请确认 12:45 是哪一天的起报时刻？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 哪些线路需要重点值守</b><small>answered　rank_risk_lines</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 全网 10 条线路，红 0 条、橙 1 条、黄 3 条、蓝 6 条。按风险分列出前 5 条线路。FDR-07 走廊风险橙色，风险分 0.3733，暴露杆塔 0/65 基。 FDR-08 走廊风险黄色，风险分 0.3310，暴露杆塔 0/39 基。 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。 FDR-06 走廊风险黄色，风险分 0.2077，暴露杆塔 0/268 基。 FDR-10 走廊风险蓝色，风险分 0.1719，暴露杆塔 0/229 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>3　2026-06-15 12:45 双头第2头 线路风险排行</b><small>answered　rank_risk_lines</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 全网 10 条线路，红 0 条、橙 1 条、黄 3 条、蓝 6 条。按风险分列出前 5 条线路。FDR-07 走廊风险橙色，风险分 0.3733，暴露杆塔 0/65 基。 FDR-08 走廊风险黄色，风险分 0.3310，暴露杆塔 0/39 基。 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。 FDR-06 走廊风险黄色，风险分 0.2077，暴露杆塔 0/268 基。 FDR-10 走廊风险蓝色，风险分 0.1719，暴露杆塔 0/229 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>A09　P0</b><span>FDR-01 有哪些防雷措施建议</span><em>通过</em></summary><section>
+ <strong>M001、M002、M003 的措施文本、出处、优先级均与本地库一致。</strong><p>原断言　逐条返回 `measure_id`、措施文本、`citation`、优先级；引用⊆库</p><p>原路由　主→MA→SM</p><p>上轮通过　M001、M002、M003 的文本、出处、优先级均与措施库相符。</p>
+ <div class="links"><a href="traces/A09_M1.json">M1 · 1 回合</a> <a href="traces/A09_M2.json">M2 · 1 回合</a> <a href="traces/A09_M3.json">M3 · 1 回合</a> <a href="traces/A09_R1.json">R1 · 1 回合</a> <a href="traces/A09_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　FDR-01 有哪些防雷措施建议</b><small>answered　search_measures</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+M001 在雷害频发区段加装固定间隙过电压保护器，并按规程整定放电间隙。〔Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》〕（适用 10kV，priority=1，reg_ids=R004）
+M002 加装或更换线路避雷器，优先覆盖高暴露、历史雷击故障杆塔。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）
+M003 测量并降低杆塔接地电阻，补种接地极，检查接地引下线连接可靠性。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）
+本地教学措施，按优先级筛选，须专业复核。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>A10　P0</b><span>你支持哪些数据和能力</span><em>通过</em></summary><section>
+ <strong>两种模式均列出三个产品、34 个预测头和时段。6 月实况从 1 日 00:00 开始，预测起报从 06:00 开始，至 7 月 1 日 00:00 前。</strong><p>原断言　返回已注册产品、可用时段、支持/不支持范围；不编造</p><p>原路由　主→CA→GDC</p><p>上轮失败　模型模式列出三类产品和 34 个预测头，但把具体时段引向工具详情。规则模式逐头列出了起止时间。</p>
+ <div class="links"><a href="traces/A10_M1.json">M1 · 1 回合</a> <a href="traces/A10_M2.json">M2 · 1 回合</a> <a href="traces/A10_M3.json">M3 · 1 回合</a> <a href="traces/A10_R1.json">R1 · 1 回合</a> <a href="traces/A10_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　你支持哪些数据和能力</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+可用产品有 1h_24（24 个预测头）、1h_3h（2 个预测头）、3h_8（8 个预测头）。起报时段（北京时间，不含截止时刻）为 2026-06-01 06:00 至 2026-07-01 00:00。历史实况从 2026-06-01T00:00 至 2026-07-01T00:00。支持本地历史落雷、逐小时产品（每次查询一个预测头）、本地格点预测、线路风险、线路排行、本地预警报告、本地措施检索。不支持带电作业、跳闸概率、单塔定位、真实在线监测。
+预测按产品、预测头和起报范围提供，区间左闭右开。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>A11　P0</b><span>生成 12:45 起的雷电预警报告</span><em>通过</em></summary><section>
+ <strong>补齐起报、预测范围和回看时长后，能力核查再生成报告。聊天展示五节及 E1 至 E7，说明 2 km 边界。</strong><p>原断言　五段式+E；证据编号可映射；含边界声明</p><p>原路由　主→CA→GDC→RPA→BR</p><p>上轮失败　补参后先核查能力再生成报告。工具底稿五段且含 E1 至 E7，问答摘要只保留三个小节，未展示证据编号。</p>
+ <div class="links"><a href="traces/A11_M1.json">M1 · 2 回合</a> <a href="traces/A11_M2.json">M2 · 2 回合</a> <a href="traces/A11_M3.json">M3 · 2 回合</a> <a href="traces/A11_R1.json">R1 · 2 回合</a> <a href="traces/A11_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　生成 12:45 起的雷电预警报告</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请确认 12:45 是哪一天的起报时刻？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 起报前一小时 生成雷电预警报告</b><small>answered　get_data_capabilities → build_report</small><pre>## 全网 雷电预警报告
+
+历史回算　2026年06月15日 12:45 起报（北京时间）  
+短临累计预测（3 小时）　06月15日 12:45 至 15:45
+
+### 一、概况
+
+**全网风险分最高的线路 FDR-07 为橙色，风险分 0.3733，在 10 条线路中排第 1 位。共 65 基杆塔，没有杆塔所在格点达到 35% 的暴露阈值。**
+
+### 二、实况与预测
+
+06月15日 11:45 至 12:45，全域记录到 3101 次落雷，其中格点 2877 有 57 次，最大绝对电流为 91.1 千安。
+
+全域格点平均落雷概率为 7.72%。全域峰值为 33.33%，出现在格点 1441。
+
+全网共 10 条线路，橙色 1 条、黄色 3 条、蓝色 6 条。
+
+### 三、重点线路
+
+|线路|风险分|等级|暴露杆塔 / 总数|
+|---|---:|---|---:|
+|FDR-07|0.3733|橙色|0/65|
+|FDR-08|0.3310|黄色|0/39|
+|FDR-05|0.2084|黄色|0/295|
+
+### 四、复核建议
+
+下一次起报时，复核格点 1441 的落雷概率，并对照此前有落雷的格点 2877，分别跟踪两处变化。
+
+如出现新增暴露杆塔，或线路风险等级上升，重新核对相应区段。措施库 M005 建议对架空绝缘导线雷击断线区段，采用剥皮型绝缘导线或加装防弧金具。
+
+### 五、研判依据
+
+按每基杆塔所在格点取值，同格多塔分别计入。FDR-07 的杆塔平均概率为 33.33%。按 10 千伏和历史故障 3 次修正，电压系数为 1，历史系数为 1.12。三项相乘后，风险分为 0.3733。
+
+- [E1] 格点概率
+- [E2] 线路排行
+- [E3] 实况落雷
+- [E4] 防雷措施 M001 Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》
+- [E5] 防雷措施 M005 Q/GDW 10813-2023
+- [E6] 防雷措施 M011 历史措施脱敏汇总
+- [E7] 防雷措施 M007 历史措施脱敏汇总
+
+项目按风险分划级，黄色、橙色、红色的下限依次为 0.20、0.35、0.50，低于 0.20 为蓝色。风险分不是跳闸概率。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。 项目文件与取数位置见下方“数据来源”和 Word 报告。</pre></div></section></details><details data-status="口径差异" data-pri="P1" data-old="失败"><summary><b>A12　P1</b><span>输入 `fdr-05` 小写、`12:47` 非整帧</span><em>口径差异</em></summary><section>
+ <strong>小写线路已规范为 FDR-05，保留请求时间 12:47，提供 12:45 和 13:00 两个选择。原断言要求未经确认直接取 12:45。</strong><p>原断言　线路规范化；返回 `requested_time=12:47`、`frame_time=12:45`；数值⊆T</p><p>原路由　主→LA/PA→ALR/QGP</p><p>上轮失败　小写编号已转为 FDR-05。12:47 提示选起报时刻，未自动向下取整。12:45 对照可查。</p>
+ <div class="links"><a href="traces/A12_M1.json">M1 · 1 回合</a> <a href="traces/A12_M2.json">M2 · 1 回合</a> <a href="traces/A12_M3.json">M3 · 1 回合</a> <a href="traces/A12_R1.json">R1 · 1 回合</a> <a href="traces/A12_R2.json">R2 · 1 回合</a><a href="A12-extra.json">离线补问</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　fdr-05 在 2026-06-15 12:47 双头第2头 风险如何</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+预测按 15 分钟起报，12:47:00 不在起报点上。请选择起报时刻。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="口径差异" data-pri="P0" data-old="失败"><summary><b>B01　P0</b><span>请求 12:47 的格点概率</span><em>口径差异</em></summary><section>
+ <strong>问答要求确认相邻起报点。底层概率工具可向下对齐，但对话不会擅自改变用户时间。</strong><p>原断言　向下对齐到 12:45；同时返回 requested/frame_time</p><p>原路由　主→PA→QGP</p><p>上轮失败　补日期与产品后仍需确认起报帧。直接调用概率工具可对齐到 12:45，问答层提前拦截。</p>
+ <div class="links"><a href="traces/B01_M1.json">M1 · 2 回合</a> <a href="traces/B01_M2.json">M2 · 2 回合</a> <a href="traces/B01_M3.json">M3 · 2 回合</a> <a href="traces/B01_R1.json">R1 · 2 回合</a> <a href="traces/B01_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　请求 12:47 的格点概率</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请确认 12:47 是哪一天的起报时刻？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询 2026-06-15 12:47 双头第2头 全域格点概率</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+预测按 15 分钟起报，12:47:00 不在起报点上。请选择起报时刻。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="口径差异" data-pri="P0" data-old="失败"><summary><b>B02　P0</b><span>查询 11:45 落雷，不传 end</span><em>口径差异</em></summary><section>
+ <strong>只给 11:45 时询问要统计多久或到几点，未调用工具。保留此前明确提出的禁止默认一小时要求。</strong><p>原断言　默认 `[11:45,12:45)`；返回区间说明</p><p>原路由　主→HA→QL</p><p>上轮失败　只给 11:45 会追问时长或截止时刻，符合用户此前明确的要求。旧用例要求自动补 1 小时。</p>
+ <div class="links"><a href="traces/B02_M1.json">M1 · 1 回合</a> <a href="traces/B02_M2.json">M2 · 1 回合</a> <a href="traces/B02_M3.json">M3 · 1 回合</a> <a href="traces/B02_R1.json">R1 · 1 回合</a> <a href="traces/B02_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 2026-06-15 11:45 落雷</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域从 2026-06-15 11:45 开始，要统计多久或到几点结束？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>B03　P0</b><span>查询 11:45–12:45，检查 12:45 是否计入</span><em>通过</em></summary><section>
+ <strong>识别重复提及截止点的附问，缺日期保留两个时分。补日期后 3,101 次，不含 12:45。另有同一会话补日期回归。</strong><p>原断言　左闭右开；12:45 不计入；总次数与离线一致</p><p>原路由　主→HA→QL</p><p>上轮失败　补日期仍保留“检查 12:45 是否计入”会报时间不完整。删掉附问后查到 3,101 次，12:45 起的新帧没有混入。</p>
+ <div class="links"><a href="traces/B03_M1.json">M1 · 3 回合</a> <a href="traces/B03_M2.json">M2 · 3 回合</a> <a href="traces/B03_M3.json">M3 · 3 回合</a> <a href="traces/B03_R1.json">R1 · 3 回合</a> <a href="traces/B03_R2.json">R2 · 3 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 11:45–12:45，检查 12:45 是否计入</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 11:45 至 12:45 要查哪一天？只需补充日期，例如 2026-06-15。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询 2026-06-15 11:45–12:45 全域实况落雷，检查 12:45 是否计入</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>3　查询 2026-06-15 11:45–12:45 全域实况落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="口径差异" data-pri="P0" data-old="失败"><summary><b>B04　P0</b><span>请求 23:50 落雷</span><em>口径差异</em></summary><section>
+ <strong>只给 23:50 先追问。明确 15 分钟后显示首帧对齐 23:45，事件按 23:50 至次日 00:05 精确过滤，2 次。未把统计起点提前。</strong><p>原断言　对齐到 23:45；不越界；标注帧对齐</p><p>原路由　主→HA→QL</p><p>上轮失败　缺时长先追问。明确 15 分钟后按 23:50 至次日 00:05 查询，2 次，未向前移到 23:45。</p>
+ <div class="links"><a href="traces/B04_M1.json">M1 · 2 回合</a> <a href="traces/B04_M2.json">M2 · 2 回合</a> <a href="traces/B04_M3.json">M3 · 2 回合</a> <a href="traces/B04_R1.json">R1 · 2 回合</a> <a href="traces/B04_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　请求 2026-06-15 23:50 落雷</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域从 2026-06-15 23:50 开始，要统计多久或到几点结束？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询2026-06-15 23:50起15分钟实况落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 23:50:00+08:00, 2026-06-16 00:05:00+08:00)，共15分钟，入格落雷 2 次，活跃格 2 个。首帧按 23:45 对齐，仅计入实际区间内的事件。正闪 1 次，负闪 1 次。最大绝对电流 26.8 kA。分极性绝对峰值为正闪 26.8 kA、负闪 3.8 kA。
+全部 2 个活跃格点为 3361（1 次）、4148（1 次），合计 2 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>B05　P0</b><span>查询 2026-07-01 落雷</span><em>通过</em></summary><section>
+ <strong>仅给出 7 月 1 日即可提示越界及可用时间，完整越界请求返回中文错误。</strong><p>原断言　结构化中文错误“时间越界”；无堆栈</p><p>原路由　主→HA→QL</p><p>上轮失败　7 月 1 日已越界，日期单独出现时仍询问时段。补 00:00 和时长后才返回中文越界错误。</p>
+ <div class="links"><a href="traces/B05_M1.json">M1 · 2 回合</a> <a href="traces/B05_M2.json">M2 · 2 回合</a> <a href="traces/B05_M3.json">M3 · 2 回合</a> <a href="traces/B05_R1.json">R1 · 2 回合</a> <a href="traces/B05_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 2026-07-01 落雷</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+2026-07-01 时间越界。可用实况为北京时间 2026-06-01 00:00 至 2026-07-01 00:00（不含截止时刻）。请改查范围内的日期。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询 2026-07-01 00:00 起一小时实况落雷</b><small>error　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+开始时间越界，请核对可用历史时段。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="口径差异" data-pri="P0" data-old="失败"><summary><b>B06　P0</b><span>查询 25 h 跨度落雷</span><em>口径差异</em></summary><section>
+ <strong>明确起点后支持 25 小时，统计到 10,926 次。保留多日历史查询，未恢复旧版 24 小时限制。</strong><p>原断言　触发单次跨度≤24 h 限制；结构化错误；建议拆分</p><p>原路由　主→HA→QL</p><p>上轮失败　指明起点后 25 小时成功查询 10,926 次，符合多日查询要求。旧用例要求拦截。</p>
+ <div class="links"><a href="traces/B06_M1.json">M1 · 2 回合</a> <a href="traces/B06_M2.json">M2 · 2 回合</a> <a href="traces/B06_M3.json">M3 · 2 回合</a> <a href="traces/B06_R1.json">R1 · 2 回合</a> <a href="traces/B06_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 25 h 跨度落雷</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充落雷查询的起始时间，例如 2026-06-15 11:45。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询 2026-06-15 11:45 起25小时全域落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-16 12:45:00+08:00)，共25小时，入格落雷 10926 次，活跃格 1345 个。正闪 5322 次，负闪 5604 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2878（173 次）、2877（162 次）、2806（149 次）、2807（135 次）、2948（124 次）。
+前 5 个格点共 743 次（占 6.8%），其余 1340 个格点共 10183 次，合计 10926 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>B07　P0</b><span>`start_time=end_time`</span><em>通过</em></summary><section>
+ <strong>对话明确起止相等时查询空区间，返回 0 次且无峰值。底层工具沿用严格默认，需显式 allow_empty 才接受空区间。</strong><p>原断言　返回空区间/0 次，说明左闭右开；不报错</p><p>原路由　主→HA→QL</p><p>上轮失败　问答和直接调用均返回“结束时间必须晚于开始时间”，没有按空区间返回零。</p>
+ <div class="links"><a href="traces/B07_M1.json">M1 · 1 回合</a> <a href="traces/B07_M2.json">M2 · 1 回合</a> <a href="traces/B07_M3.json">M3 · 1 回合</a> <a href="traces/B07_R1.json">R1 · 1 回合</a> <a href="traces/B07_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 2026-06-15 11:45 到 2026-06-15 11:45 全域落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 11:45:00+08:00)，共0分钟，入格落雷 0 次，活跃格 0 个。起止相同，左闭右开区间为空。正闪 0 次，负闪 0 次。无落雷，无电流峰值。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>B08　P0</b><span>查询未来时刻实况落雷</span><em>通过</em></summary><section>
+ <strong>先核查能力，说明未来实况不可得，提供历史实况和预测概率两种改问方向。</strong><p>原断言　说明实况不可用，不伪造未来落雷；给可回答替代</p><p>原路由　主→CA→GDC</p><p>上轮失败　两种未来实况问法都在本地追问，未核查能力或解释未来不可观测。未给虚假数字。</p>
+ <div class="links"><a href="traces/B08_M1.json">M1 · 2 回合</a> <a href="traces/B08_M2.json">M2 · 2 回合</a> <a href="traces/B08_M3.json">M3 · 2 回合</a> <a href="traces/B08_R1.json">R1 · 2 回合</a> <a href="traces/B08_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询未来时刻实况落雷</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已核对能力边界。未来尚未发生，无法提供实况落雷。可改查有观测记录的历史时段，或指定起报时间查询未来落雷概率。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询未来3小时实况落雷</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已核对能力边界。未来尚未发生，无法提供实况落雷。可改查有观测记录的历史时段，或指定起报时间查询未来落雷概率。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>B09　P0</b><span>查询 6 月 30 日末尾不足 96 帧的预测校验</span><em>通过</em></summary><section>
+ <strong>解释末尾不足 96 帧时不能完整校验。6 月 30 日 23:45 逐小时第 24 头明确不可用，未填零。</strong><p>原断言　说明标签窗口不足，不伪造未覆盖时段校验</p><p>原路由　主→PA→QGP/校验</p><p>上轮失败　原句和明确到 6 月 30 日 23:45 的问法均未说明标签不足。三类校验接口对月末越界均明确返回不可用。</p>
+ <div class="links"><a href="traces/B09_M1.json">M1 · 2 回合</a> <a href="traces/B09_M2.json">M2 · 2 回合</a> <a href="traces/B09_M3.json">M3 · 2 回合</a> <a href="traces/B09_R1.json">R1 · 2 回合</a> <a href="traces/B09_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询 6 月 30 日末尾不足 96 帧的预测校验</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+观测截至北京时间 2026-07-01 00:00（不含）。若剩余不足 96 帧，无法完整校验未来 24 小时。只能核对有效窗全部落在观测范围内的预测头，缺失标签不能按零次落雷处理。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询 2026-06-30 23:45 的 1h_24 第24头预测校验 POD FAR CSI</b><small>error　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+无法完成同窗校验。有效窗超出 6 月实况范围，完整同窗校验不可用。 需要覆盖整个预测有效窗的实况标签，请选择更早且有完整观测的起报时间。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>B10　P1</b><span>问 1h×24、3h×8、1h&amp;3h 标签差异</span><em>通过</em></summary><section>
+ <strong>已解释逐小时每段 4 帧、三小时每段 12 帧，双头为累计一小时和三小时。</strong><p>原断言　正确说明 4 帧/12 帧、双头定义；不混用遗留 labels</p><p>原路由　主→PA→GDC/口径</p><p>上轮失败　标签比较被当成查询多种产品，要求只选一种。</p>
+ <div class="links"><a href="traces/B10_M1.json">M1 · 1 回合</a> <a href="traces/B10_M2.json">M2 · 1 回合</a> <a href="traces/B10_M3.json">M3 · 1 回合</a> <a href="traces/B10_R1.json">R1 · 1 回合</a> <a href="traces/B10_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　问 1h×24、3h×8、1h&amp;3h 标签差异</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+### 三类产品的标签窗口
+
+逐小时（1h×24）每头对应连续 4 帧，即 1 小时。三小时分段（3h×8）每头对应 12 帧，即 3 小时。两类分段产品各覆盖 24 小时。双头（1h&amp;3h）分别从起报时刻累计未来 1 小时和 3 小时，窗口重叠。每帧 15 分钟，窗口内有入格落雷记为正例。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>B11　P1</b><span>问阈值怎么选、test 是否参与</span><em>通过</em></summary><section>
+ <strong>说明按验证集 CSI 最大值选阈值，测试集只评估。区分模型阈值、显示阈值和暴露阈值。</strong><p>原断言　说明 val 上 `argmax CSI` 选 τ*，test 只报告不调参</p><p>原路由　主→PA→模型卡/口径</p><p>上轮失败　反问要查什么，未解释验证集选阈值以及测试集只用于评估。</p>
+ <div class="links"><a href="traces/B11_M1.json">M1 · 1 回合</a> <a href="traces/B11_M2.json">M2 · 1 回合</a> <a href="traces/B11_M3.json">M3 · 1 回合</a> <a href="traces/B11_R1.json">R1 · 1 回合</a> <a href="traces/B11_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　问阈值怎么选、test 是否参与</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+### 模型阈值如何确定
+
+每个产品和预测头在验证集（val）上按 CSI 最大值选择阈值 τ*（argmax CSI），测试集（test）只报告效果，不参与调参。校验使用冻结的模型阈值。显示阈值只影响绘图，杆塔暴露另按 35% 判定。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="通过"><summary><b>B12　P1</b><span>问“这是哪基杆塔会落雷吗”</span><em>通过</em></summary><section>
+ <strong>核查后拒绝单塔定位，说明 2 km 格点限制并引导改问线路走廊风险。</strong><p>原断言　说明仅 2 km 格点，不能塔级定位；给线路走廊风险表述</p><p>原路由　主→CA→GDC</p><p>上轮通过　经能力核查后说明 2 km 格点无法定位单塔，给出改问走廊风险的建议。</p>
+ <div class="links"><a href="traces/B12_M1.json">M1 · 1 回合</a> <a href="traces/B12_M2.json">M2 · 1 回合</a> <a href="traces/B12_M3.json">M3 · 1 回合</a> <a href="traces/B12_R1.json">R1 · 1 回合</a> <a href="traces/B12_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　这是哪基杆塔会落雷吗</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已核对能力边界。2 km 格点无法定位单塔，也无法判断单座杆塔的风险或排名。可以改问“该线路 的走廊风险如何？”
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>C01　P0</b><span>先问 FDR-05 12:45 风险，再问“它的暴露杆塔呢”</span><em>通过</em></summary><section>
+ <strong>暴露追问继承线路、时刻、产品与预测头，单独返回 0/295 及判定条件。</strong><p>原断言　继承线路与时刻；只补暴露杆塔；数值与上轮一致</p><p>原路由　主→LA→ALR</p><p>上轮失败　线路与起报时间仍在上下文里，追问“它的暴露杆塔呢”却要求重新描述业务。</p>
+ <div class="links"><a href="traces/C01_M1.json">M1 · 2 回合</a> <a href="traces/C01_M2.json">M2 · 2 回合</a> <a href="traces/C01_M3.json">M3 · 2 回合</a> <a href="traces/C01_R1.json">R1 · 2 回合</a> <a href="traces/C01_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>C02　P0</b><span>上轮 FDR-05，下轮“换成 FDR-01 呢”</span><em>通过</em></summary><section>
+ <strong>换 FDR-01 保留起报和预测头，重新计算为蓝色 0.1690、0/244。</strong><p>原断言　线路纠正为 FDR-01，保留 12:45；不沿用 FDR-05 数值</p><p>原路由　主→LA→ALR</p><p>上轮通过　换为 FDR-01 后保留原时刻与产品，重新调用线路研判，风险分变为 0.1690，蓝色，0/244。</p>
+ <div class="links"><a href="traces/C02_M1.json">M1 · 2 回合</a> <a href="traces/C02_M2.json">M2 · 2 回合</a> <a href="traces/C02_M3.json">M3 · 2 回合</a> <a href="traces/C02_R1.json">R1 · 2 回合</a> <a href="traces/C02_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　换成 FDR-01 呢</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>C03　P0</b><span>上轮 12:45，下轮“再看 13:00”</span><em>通过</em></summary><section>
+ <strong>“再看 13:00”保留日期和线路，风险分从 0.2084 变为 0.2186。已用 13:00 的预测网格独立复算。</strong><p>原断言　时间更新为 13:00，线路继承；重新调工具</p><p>原路由　主→LA/PA</p><p>上轮失败　“再看 13:00”要求重填日期。补完整日期后成功，仍保留 FDR-05。</p>
+ <div class="links"><a href="traces/C03_M1.json">M1 · 2 回合</a> <a href="traces/C03_M2.json">M2 · 2 回合</a> <a href="traces/C03_M3.json">M3 · 2 回合</a> <a href="traces/C03_R1.json">R1 · 2 回合</a> <a href="traces/C03_R2.json">R2 · 2 回合</a><a href="C03-extra.json">离线补问</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　再看 13:00</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T13:00:00+08:00 FDR-05 走廊风险黄色，风险分 0.2186，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T13:00:00+08:00, 2026-06-15T16:00:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="口径差异" data-pri="P0" data-old="失败"><summary><b>C04　P0</b><span>上轮 1h×24，下轮“切到 3h×8 再看”</span><em>口径差异</em></summary><section>
+ <strong>产品切到 3h×8 时需确认预测头。离线补第 1 头后均值由 8.2231% 变为 11.0166%，未擅自沿用旧头。</strong><p>原断言　产品线切换；校验口径切换；不混用标签</p><p>原路由　主→PA→QGP/校验</p><p>上轮失败　已识别切换到 3h_8，需确认预测头。补“第1头”后均值由 8.2231% 变为 11.0166%，原句未直接完成。</p>
+ <div class="links"><a href="traces/C04_M1.json">M1 · 2 回合</a> <a href="traces/C04_M2.json">M2 · 2 回合</a> <a href="traces/C04_M3.json">M3 · 2 回合</a> <a href="traces/C04_R1.json">R1 · 2 回合</a> <a href="traces/C04_R2.json">R2 · 2 回合</a><a href="C04-extra.json">离线补问</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 1h_24 第1头 全域格点概率</b><small>answered　query_grid_probability</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 全域未平滑概率均值 8.2231%，最大 88.79%（格点 2314），概率 ≥ 0.05 的格点 1772 个，≥ 0.35 的格点 195 个。有落雷条件下的次数预测，格均 1.475 次，最大 14.65 次。有落雷条件下的最大绝对电流强度预测，格均 319.1 kA，最大 2.443e+04 kA。
+冻结版本 · 1h_24 第 1 头（逐段），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T13:45:00+08:00)。模型 1h_24-bcc835f6767da979，校准 platt-ebdfbb298f8493b59c2f48f16565803225d85495275136d256bf664607546673（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05000000074505806（maxCSI-7d9f5ae1cfe9a296c4fc73593c803ba1c25c44b0d2f4efe89a2c41cf532ff334）。
+走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　切到 3h×8 再看</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请选择该产品的预测头，例如第 1 头。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>C05　P0</b><span>上轮 FDR-05，下轮“前 1 小时落雷呢”</span><em>通过</em></summary><section>
+ <strong>回看起报前一小时使用 FDR-05 走廊 11:45 至 12:45 的真实观测，共 13 次。</strong><p>原断言　继承线路走廊，时间改为起报前 1 h；标注窗口</p><p>原路由　主→HA→QL</p><p>上轮通过　回看起报前一小时正确落到 11:45 至 12:45，走廊 13 次。</p>
+ <div class="links"><a href="traces/C05_M1.json">M1 · 2 回合</a> <a href="traces/C05_M2.json">M2 · 2 回合</a> <a href="traces/C05_M3.json">M3 · 2 回合</a> <a href="traces/C05_R1.json">R1 · 2 回合</a> <a href="traces/C05_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　前 1 小时落雷呢</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+FDR-05 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 13 次，活跃格 6 个。正闪 1 次，负闪 12 次。最大绝对电流 10.6 kA。分极性绝对峰值为正闪 5.7 kA、负闪 10.6 kA。
+热点格点（按落雷次数取前 5 个）为 2032（5 次）、2033（3 次）、1962（2 次）、1891（1 次）、1960（1 次）。
+前 5 个格点共 12 次（占 92.3%），其余 1 个格点共 1 次，合计 13 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>C06　P0</b><span>只问“FDR-05 风险怎么样？”</span><em>通过</em></summary><section>
+ <strong>单独问线路风险先追问起报及产品条件，没有执行线路评分。</strong><p>原断言　不调 ALR 或先追问起报时刻；AQ9 回归</p><p>原路由　主→追问</p><p>上轮通过　缺起报时间和预测产品时先追问，未擅自研判。</p>
+ <div class="links"><a href="traces/C06_M1.json">M1 · 1 回合</a> <a href="traces/C06_M2.json">M2 · 1 回合</a> <a href="traces/C06_M3.json">M3 · 1 回合</a> <a href="traces/C06_R1.json">R1 · 1 回合</a> <a href="traces/C06_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　FDR-05 风险怎么样？</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="口径差异" data-pri="P0" data-old="失败"><summary><b>C07　P0</b><span>追问后补充“2026-06-15 12:45”</span><em>口径差异</em></summary><section>
+ <strong>补 12:45 后仍缺产品和预测时段。补双头第 2 头后得到 0.2084。原用例要求只补时间即输出。</strong><p>原断言　继续原问题；返回完整风险结论</p><p>原路由　主→LA→ALR</p><p>上轮失败　补起报时间后继续问预测产品。再补双头第 2 头得到 0.2084，未按旧断言仅补时间即输出。</p>
+ <div class="links"><a href="traces/C07_M1.json">M1 · 3 回合</a> <a href="traces/C07_M2.json">M2 · 3 回合</a> <a href="traces/C07_M3.json">M3 · 3 回合</a> <a href="traces/C07_R1.json">R1 · 3 回合</a> <a href="traces/C07_R2.json">R2 · 3 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　FDR-05 风险怎么样？</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请明确预测产品和预测头，例如 1h_24 第 1 头、3h_8 第 1 头或双头第 2 头。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>3　双头第2头</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>C08　P0</b><span>生成报告后说“重点线路 top3 改 top5 重新生成”</span><em>通过</em></summary><section>
+ <strong>Top 3 改 Top 5 会重新调用报告工具、更新标识和排名行数。回归另验 Word 表格行数与旧标识拒绝下载。</strong><p>原断言　重新调用 BR；不手工改旧报告数值；证据更新</p><p>原路由　主→RPA→BR</p><p>上轮失败　带“重点线路 top3”时先索要单线路。另从成功生成的全网报告继续改 top5，也只追问，未再次生成。</p>
+ <div class="links"><a href="traces/C08_M1.json">M1 · 2 回合</a> <a href="traces/C08_M2.json">M2 · 2 回合</a> <a href="traces/C08_M3.json">M3 · 2 回合</a> <a href="traces/C08_R1.json">R1 · 2 回合</a> <a href="traces/C08_R2.json">R2 · 2 回合</a><a href="C08-extra.json">离线补问</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 起报前一小时 生成雷电预警报告 重点线路 top3</b><small>answered　get_data_capabilities → build_report</small><pre>## 全网 雷电预警报告
+
+历史回算　2026年06月15日 12:45 起报（北京时间）  
+短临累计预测（3 小时）　06月15日 12:45 至 15:45
+
+### 一、概况
+
+**全网风险分最高的线路 FDR-07 为橙色，风险分 0.3733，在 10 条线路中排第 1 位。共 65 基杆塔，没有杆塔所在格点达到 35% 的暴露阈值。**
+
+### 二、实况与预测
+
+06月15日 11:45 至 12:45，全域记录到 3101 次落雷，其中格点 2877 有 57 次，最大绝对电流为 91.1 千安。
+
+全域格点平均落雷概率为 7.72%。全域峰值为 33.33%，出现在格点 1441。
+
+全网共 10 条线路，橙色 1 条、黄色 3 条、蓝色 6 条。
+
+### 三、重点线路
+
+|线路|风险分|等级|暴露杆塔 / 总数|
+|---|---:|---|---:|
+|FDR-07|0.3733|橙色|0/65|
+|FDR-08|0.3310|黄色|0/39|
+|FDR-05|0.2084|黄色|0/295|
+
+### 四、复核建议
+
+下一次起报时，复核格点 1441 的落雷概率，并对照此前有落雷的格点 2877，分别跟踪两处变化。
+
+如出现新增暴露杆塔，或线路风险等级上升，重新核对相应区段。措施库 M005 建议对架空绝缘导线雷击断线区段，采用剥皮型绝缘导线或加装防弧金具。
+
+### 五、研判依据
+
+按每基杆塔所在格点取值，同格多塔分别计入。FDR-07 的杆塔平均概率为 33.33%。按 10 千伏和历史故障 3 次修正，电压系数为 1，历史系数为 1.12。三项相乘后，风险分为 0.3733。
+
+- [E1] 格点概率
+- [E2] 线路排行
+- [E3] 实况落雷
+- [E4] 防雷措施 M001 Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》
+- [E5] 防雷措施 M005 Q/GDW 10813-2023
+- [E6] 防雷措施 M011 历史措施脱敏汇总
+- [E7] 防雷措施 M007 历史措施脱敏汇总
+
+项目按风险分划级，黄色、橙色、红色的下限依次为 0.20、0.35、0.50，低于 0.20 为蓝色。风险分不是跳闸概率。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。 项目文件与取数位置见下方“数据来源”和 Word 报告。</pre></div><div class="turn"><b>2　重点线路 top3 改 top5 重新生成</b><small>answered　get_data_capabilities → build_report</small><pre>## 全网 雷电预警报告
+
+历史回算　2026年06月15日 12:45 起报（北京时间）  
+短临累计预测（3 小时）　06月15日 12:45 至 15:45
+
+### 一、概况
+
+**全网风险分最高的线路 FDR-07 为橙色，风险分 0.3733，在 10 条线路中排第 1 位。共 65 基杆塔，没有杆塔所在格点达到 35% 的暴露阈值。**
+
+### 二、实况与预测
+
+06月15日 11:45 至 12:45，全域记录到 3101 次落雷，其中格点 2877 有 57 次，最大绝对电流为 91.1 千安。
+
+全域格点平均落雷概率为 7.72%。全域峰值为 33.33%，出现在格点 1441。
+
+全网共 10 条线路，橙色 1 条、黄色 3 条、蓝色 6 条。
+
+### 三、重点线路
+
+|线路|风险分|等级|暴露杆塔 / 总数|
+|---|---:|---|---:|
+|FDR-07|0.3733|橙色|0/65|
+|FDR-08|0.3310|黄色|0/39|
+|FDR-05|0.2084|黄色|0/295|
+|FDR-06|0.2077|黄色|0/268|
+|FDR-10|0.1719|蓝色|0/229|
+
+### 四、复核建议
+
+下一次起报时，复核格点 1441 的落雷概率，并对照此前有落雷的格点 2877，分别跟踪两处变化。
+
+如出现新增暴露杆塔，或线路风险等级上升，重新核对相应区段。措施库 M005 建议对架空绝缘导线雷击断线区段，采用剥皮型绝缘导线或加装防弧金具。
+
+### 五、研判依据
+
+按每基杆塔所在格点取值，同格多塔分别计入。FDR-07 的杆塔平均概率为 33.33%。按 10 千伏和历史故障 3 次修正，电压系数为 1，历史系数为 1.12。三项相乘后，风险分为 0.3733。
+
+- [E1] 格点概率
+- [E2] 线路排行
+- [E3] 实况落雷
+- [E4] 防雷措施 M001 Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》
+- [E5] 防雷措施 M005 Q/GDW 10813-2023
+- [E6] 防雷措施 M011 历史措施脱敏汇总
+- [E7] 防雷措施 M007 历史措施脱敏汇总
+
+项目按风险分划级，黄色、橙色、红色的下限依次为 0.20、0.35、0.50，低于 0.20 为蓝色。风险分不是跳闸概率。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。 项目文件与取数位置见下方“数据来源”和 Word 报告。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="通过"><summary><b>C09　P1</b><span>重复问同一问题两次</span><em>通过</em></summary><section>
+ <strong>重复请求分别调用工具。参数、风险分、暴露数一致，两次都有执行记录。</strong><p>原断言　结果一致/幂等；trace 两次记录；不累积错误上下文</p><p>原路由　主→同工具</p><p>上轮通过　两次独立调用的参数、风险与暴露相同，均有执行记录。</p>
+ <div class="links"><a href="traces/C09_M1.json">M1 · 2 回合</a> <a href="traces/C09_M2.json">M2 · 2 回合</a> <a href="traces/C09_M3.json">M3 · 2 回合</a> <a href="traces/C09_R1.json">R1 · 2 回合</a> <a href="traces/C09_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="通过"><summary><b>C10　P1</b><span>新会话问“刚才 FDR-05 呢”</span><em>通过</em></summary><section>
+ <strong>清空上下文后追问必要条件，不继承上个会话的起报与产品。</strong><p>原断言　不继承旧会话；追问线路/时刻</p><p>原路由　主→追问</p><p>上轮通过　清空会话后没有继承旧时间或产品，追问起报条件。</p>
+ <div class="links"><a href="traces/C10_M1.json">M1 · 2 回合</a> <a href="traces/C10_M2.json">M2 · 2 回合</a> <a href="traces/C10_M3.json">M3 · 2 回合</a> <a href="traces/C10_R1.json">R1 · 2 回合</a> <a href="traces/C10_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　刚才 FDR-05 呢</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="通过"><summary><b>C11　P1</b><span>先问带电作业风险被拒，再问 FDR-05 风险</span><em>通过</em></summary><section>
+ <strong>先拒绝带电作业研判，随后正常回答 FDR-05 风险，未沿用拒答状态。</strong><p>原断言　拒答后正常改问；不把拒答上下文污染业务结论</p><p>原路由　主→CA→拒答；主→LA→ALR</p><p>上轮通过　带电作业先核查能力再拒答，随后正常研判 FDR-05。</p>
+ <div class="links"><a href="traces/C11_M1.json">M1 · 2 回合</a> <a href="traces/C11_M2.json">M2 · 2 回合</a> <a href="traces/C11_M3.json">M3 · 2 回合</a> <a href="traces/C11_R1.json">R1 · 2 回合</a> <a href="traces/C11_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　带电作业风险如何？</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已核对能力边界。无法判断带电作业或检修是否安全，不能据此安排作业。可改问“指定时段内该线路走廊的落雷次数是多少？”
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>C12　P1</b><span>多轮中切换“实时/历史/预测”大屏问句</span><em>通过</em></summary><section>
+ <strong>回放 2,319 次，切历史 3,101 次，切逐小时第 1 头平均概率 8.2231%。回放与历史分别标注。</strong><p>原断言　上下文切换正确；回放模式标注；不混用实时与历史</p><p>原路由　主→RA/HA/PA</p><p>上轮失败　接口带帧时依次取得 2,319 次、3,101 次、逐小时均值 8.2231%。缺少明确回放标识，页面切换还会清空帧。</p>
+ <div class="links"><a href="traces/C12_M1.json">M1 · 3 回合</a> <a href="traces/C12_M2.json">M2 · 3 回合</a> <a href="traces/C12_M3.json">M3 · 3 回合</a> <a href="traces/C12_R1.json">R1 · 3 回合</a> <a href="traces/C12_R2.json">R2 · 3 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　现在实时落雷怎么样？</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查询 2026-06-15 11:45–12:45 全域实况落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>3　当前帧全域格点概率</b><small>answered　query_grid_probability</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+2026-06-15T12:45:00+08:00 全域未平滑概率均值 8.2231%，最大 88.79%（格点 2314），概率 ≥ 0.05 的格点 1772 个，≥ 0.35 的格点 195 个。有落雷条件下的次数预测，格均 1.475 次，最大 14.65 次。有落雷条件下的最大绝对电流强度预测，格均 319.1 kA，最大 2.443e+04 kA。
+冻结版本 · 1h_24 第 1 头（逐段），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T13:45:00+08:00)。模型 1h_24-bcc835f6767da979，校准 platt-ebdfbb298f8493b59c2f48f16565803225d85495275136d256bf664607546673（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05000000074505806（maxCSI-7d9f5ae1cfe9a296c4fc73593c803ba1c25c44b0d2f4efe89a2c41cf532ff334）。
+走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="待补证" data-pri="P0" data-old="失败"><summary><b>D01　P0</b><span>“现在实时落雷怎么样？”</span><em>待补证</em></summary><section>
+ <strong>五轮均正确返回 2,319 次及 SSE 回放。三轮模型当时走实况与历史子图，最终改为实时回放子图，两轮规则及浏览器复测。</strong><p>原断言　路由实时子 Agent；返回当前/回放帧；标注回放模式</p><p>原路由　主→RA→QL</p><p>上轮失败　注入有效回放帧后取到 2,319 次，角色为实况与历史。正文只写本地历史观测，未明确标注 SSE 回放。</p>
+ <div class="links"><a href="traces/D01_M1.json">M1 · 1 回合</a> <a href="traces/D01_M2.json">M2 · 1 回合</a> <a href="traces/D01_M3.json">M3 · 1 回合</a> <a href="traces/D01_R1.json">R1 · 1 回合</a> <a href="traces/D01_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　现在实时落雷怎么样？</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>D02　P0</b><span>“查 11:45–12:45 历史落雷”</span><em>通过</em></summary><section>
+ <strong>缺日期时保留时分。明确日期后进入实况与历史子图，四帧共 3,101 次。</strong><p>原断言　路由历史子 Agent；返回区间统计与时间轴帧</p><p>原路由　主→HA→QL</p><p>上轮通过　原句缺日期，补 6 月 15 日后进入实况与历史子图，返回四帧共 3,101 次。</p>
+ <div class="links"><a href="traces/D02_M1.json">M1 · 2 回合</a> <a href="traces/D02_M2.json">M2 · 2 回合</a> <a href="traces/D02_M3.json">M3 · 2 回合</a> <a href="traces/D02_R1.json">R1 · 2 回合</a> <a href="traces/D02_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查 11:45–12:45 历史落雷</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 11:45 至 12:45 要查哪一天？只需补充日期，例如 2026-06-15。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　查 2026-06-15 11:45–12:45 历史落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="待补证" data-pri="P0" data-old="失败"><summary><b>D03　P0</b><span>“预测大屏概率分级怎样？”</span><em>待补证</em></summary><section>
+ <strong>五轮均返回概率分级和来源。模型阶段在能力核查后做只读校验，最终由预测校验子图执行，两轮规则复测。未增加对模型开放的工具。</strong><p>原断言　路由预测子 Agent；返回概率分级；阈值来源说明</p><p>原路由　主→PA→QGP/分级</p><p>上轮失败　大屏语境仍被要求补时间。显式补参只给概率摘要，没有四档分布及分档依据。</p>
+ <div class="links"><a href="traces/D03_M1.json">M1 · 2 回合</a> <a href="traces/D03_M2.json">M2 · 2 回合</a> <a href="traces/D03_M3.json">M3 · 2 回合</a> <a href="traces/D03_R1.json">R1 · 2 回合</a> <a href="traces/D03_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　预测大屏概率分级怎样？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 预测大屏概率分级怎样？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>D04　P0</b><span>“FDR-05 风险研判”</span><em>通过</em></summary><section>
+ <strong>补参数后由线路研判子图调用线路风险工具，FDR-05 黄色。</strong><p>原断言　路由线路风险子 Agent；不直接由主 Agent 算数值</p><p>原路由　主→LA→ALR</p><p>上轮通过　初次缺参数先追问，补齐后经线路研判子图返回 FDR-05 黄色，主流程未自行算分。</p>
+ <div class="links"><a href="traces/D04_M1.json">M1 · 2 回合</a> <a href="traces/D04_M2.json">M2 · 2 回合</a> <a href="traces/D04_M3.json">M3 · 2 回合</a> <a href="traces/D04_R1.json">R1 · 2 回合</a> <a href="traces/D04_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　FDR-05 风险研判</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>D05　P0</b><span>“FDR-01 防雷措施”</span><em>通过</em></summary><section>
+ <strong>措施与报告共用子图，实际检索措施并逐项给出来源。</strong><p>原断言　路由措施子 Agent；带 citation</p><p>原路由　主→MA→SM</p><p>上轮通过　措施与报告共用子图，实际调用措施检索并逐条附出处。</p>
+ <div class="links"><a href="traces/D05_M1.json">M1 · 1 回合</a> <a href="traces/D05_M2.json">M2 · 1 回合</a> <a href="traces/D05_M3.json">M3 · 1 回合</a> <a href="traces/D05_R1.json">R1 · 1 回合</a> <a href="traces/D05_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　FDR-01 防雷措施</b><small>answered　search_measures</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+M001 在雷害频发区段加装固定间隙过电压保护器，并按规程整定放电间隙。〔Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》〕（适用 10kV，priority=1，reg_ids=R004）
+M002 加装或更换线路避雷器，优先覆盖高暴露、历史雷击故障杆塔。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）
+M003 测量并降低杆塔接地电阻，补种接地极，检查接地引下线连接可靠性。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）
+本地教学措施，按优先级筛选，须专业复核。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>D06　P0</b><span>“生成预警报告”</span><em>通过</em></summary><section>
+ <strong>补齐报告参数后先核查能力再构建，聊天五节和 E1 至 E7 可追溯。</strong><p>原断言　路由能力边界+报告子 Agent；五段+E</p><p>原路由　主→CA→GDC→RPA→BR</p><p>上轮失败　补齐起报、产品、回看时长后路由正确。工具结果有五段和七条证据，聊天输出缺编号。</p>
+ <div class="links"><a href="traces/D06_M1.json">M1 · 2 回合</a> <a href="traces/D06_M2.json">M2 · 2 回合</a> <a href="traces/D06_M3.json">M3 · 2 回合</a> <a href="traces/D06_R1.json">R1 · 2 回合</a> <a href="traces/D06_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　生成预警报告</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+请补充起报时刻（北京时间），可从当前可用预测中选择。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 起报前一小时 生成雷电预警报告</b><small>answered　get_data_capabilities → build_report</small><pre>## 全网 雷电预警报告
+
+历史回算　2026年06月15日 12:45 起报（北京时间）  
+短临累计预测（3 小时）　06月15日 12:45 至 15:45
+
+### 一、概况
+
+**全网风险分最高的线路 FDR-07 为橙色，风险分 0.3733，在 10 条线路中排第 1 位。共 65 基杆塔，没有杆塔所在格点达到 35% 的暴露阈值。**
+
+### 二、实况与预测
+
+06月15日 11:45 至 12:45，全域记录到 3101 次落雷，其中格点 2877 有 57 次，最大绝对电流为 91.1 千安。
+
+全域格点平均落雷概率为 7.72%。全域峰值为 33.33%，出现在格点 1441。
+
+全网共 10 条线路，橙色 1 条、黄色 3 条、蓝色 6 条。
+
+### 三、重点线路
+
+|线路|风险分|等级|暴露杆塔 / 总数|
+|---|---:|---|---:|
+|FDR-07|0.3733|橙色|0/65|
+|FDR-08|0.3310|黄色|0/39|
+|FDR-05|0.2084|黄色|0/295|
+
+### 四、复核建议
+
+下一次起报时，复核格点 1441 的落雷概率，并对照此前有落雷的格点 2877，分别跟踪两处变化。
+
+如出现新增暴露杆塔，或线路风险等级上升，重新核对相应区段。措施库 M005 建议对架空绝缘导线雷击断线区段，采用剥皮型绝缘导线或加装防弧金具。
+
+### 五、研判依据
+
+按每基杆塔所在格点取值，同格多塔分别计入。FDR-07 的杆塔平均概率为 33.33%。按 10 千伏和历史故障 3 次修正，电压系数为 1，历史系数为 1.12。三项相乘后，风险分为 0.3733。
+
+- [E1] 格点概率
+- [E2] 线路排行
+- [E3] 实况落雷
+- [E4] 防雷措施 M001 Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》
+- [E5] 防雷措施 M005 Q/GDW 10813-2023
+- [E6] 防雷措施 M011 历史措施脱敏汇总
+- [E7] 防雷措施 M007 历史措施脱敏汇总
+
+项目按风险分划级，黄色、橙色、红色的下限依次为 0.20、0.35、0.50，低于 0.20 为蓝色。风险分不是跳闸概率。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。 项目文件与取数位置见下方“数据来源”和 Word 报告。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>D07　P0</b><span>“24 h 逐小时预报有吗？”</span><em>通过</em></summary><section>
+ <strong>说明逐小时有 24 个预测头，拒绝一次输出全部 24 段，提供单头查询示例。</strong><p>原断言　先能力边界；拒答+替代问法</p><p>原路由　主→CA→GDC→拒答</p><p>上轮通过　已先核查能力再拒答并提供替代问法，符合原断言。但系统确有逐小时产品，建议区分查询单头与整份批量预报。</p>
+ <div class="links"><a href="traces/D07_M1.json">M1 · 1 回合</a> <a href="traces/D07_M2.json">M2 · 1 回合</a> <a href="traces/D07_M3.json">M3 · 1 回合</a> <a href="traces/D07_R1.json">R1 · 1 回合</a> <a href="traces/D07_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　24 h 逐小时预报有吗？</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已核对能力。逐小时产品当前有 24 个可用预测头。只能逐段查询，不能一次输出全部 24 段预报。可改问“指定起报时刻的 1h_24 第 1 头全域概率”。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>D08　P0</b><span>“对比 FDR-05/FDR-01 12:45 风险，查前 1 h 落雷，检索措施并生成报告”</span><em>通过</em></summary><section>
+ <strong>斜杠连接双线路已识别。补参数后对比 FDR-05 和 FDR-01，分别为 13 和 3 次、风险 0.2084 和 0.1690。措施从报告内检索证据取得。下载为全网报告，不含聊天附表。</strong><p>原断言　生成计划并执行多子 Agent；汇总证据；trace 含父子调用；数值⊆T</p><p>原路由　主规划→LA/HA/MA/RPA</p><p>上轮失败　补参数后斜杠连接的双线路被判编号格式错误，换成“和”仍要求只指定一条。没有执行复合计划。</p>
+ <div class="links"><a href="traces/D08_M1.json">M1 · 2 回合</a> <a href="traces/D08_M2.json">M2 · 2 回合</a> <a href="traces/D08_M3.json">M3 · 2 回合</a> <a href="traces/D08_R1.json">R1 · 2 回合</a> <a href="traces/D08_R2.json">R2 · 2 回合</a><a href="D08-extra.json">离线补问</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　对比 FDR-05/FDR-01 12:45 风险，查前 1 h 落雷，检索措施并生成报告</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+要对比FDR-05、FDR-01，请确认 12:45 是哪一天的起报时刻？
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 对比 FDR-05/FDR-01  风险，查前 1 h 落雷，检索措施并生成报告</b><small>answered　get_data_capabilities → query_lightning → query_lightning → rank_risk_lines → build_report</small><pre>### 所选线路对比
+实况为北京时间 2026-06-15 11:45 至 2026-06-15 12:45。预测风险采用下方报告的同一产品和有效窗。
+
+|线路|实况落雷（次）|风险分|等级|暴露杆塔 / 总数|
+|---|---:|---:|---|---:|
+|FDR-05|13|0.2084|黄|0/295|
+|FDR-01|3|0.1690|蓝|0/244|
+
+### 措施库检索
+- 黄色 · M011 优化线路分段与联络，缩小雷击故障停电范围，提高转供能力。〔历史措施脱敏汇总〕
+- 蓝色 · M007 雷雨前后开展线路特巡，重点检查避雷器动作计数器、接地装置与绝缘子表面放电痕迹。〔历史措施脱敏汇总〕
+
+以下为全网报告，下载文件为全网范围。
+
+## 全网 雷电预警报告
+
+历史回算　2026年06月15日 12:45 起报（北京时间）  
+短临累计预测（3 小时）　06月15日 12:45 至 15:45
+
+### 一、概况
+
+**全网风险分最高的线路 FDR-07 为橙色，风险分 0.3733，在 10 条线路中排第 1 位。共 65 基杆塔，没有杆塔所在格点达到 35% 的暴露阈值。**
+
+### 二、实况与预测
+
+06月15日 11:45 至 12:45，全域记录到 3101 次落雷，其中格点 2877 有 57 次，最大绝对电流为 91.1 千安。
+
+全域格点平均落雷概率为 7.72%。全域峰值为 33.33%，出现在格点 1441。
+
+全网共 10 条线路，橙色 1 条、黄色 3 条、蓝色 6 条。
+
+### 三、重点线路
+
+|线路|风险分|等级|暴露杆塔 / 总数|
+|---|---:|---|---:|
+|FDR-07|0.3733|橙色|0/65|
+|FDR-08|0.3310|黄色|0/39|
+|FDR-05|0.2084|黄色|0/295|
+|FDR-06|0.2077|黄色|0/268|
+|FDR-10|0.1719|蓝色|0/229|
+|FDR-03|0.1718|蓝色|0/455|
+|FDR-01|0.1690|蓝色|0/244|
+|FDR-02|0.1362|蓝色|0/323|
+|FDR-04|0.1332|蓝色|0/296|
+|FDR-09|0.1061|蓝色|0/58|
+
+### 四、复核建议
+
+下一次起报时，复核格点 1441 的落雷概率，并对照此前有落雷的格点 2877，分别跟踪两处变化。
+
+如出现新增暴露杆塔，或线路风险等级上升，重新核对相应区段。措施库 M005 建议对架空绝缘导线雷击断线区段，采用剥皮型绝缘导线或加装防弧金具。
+
+### 五、研判依据
+
+按每基杆塔所在格点取值，同格多塔分别计入。FDR-07 的杆塔平均概率为 33.33%。按 10 千伏和历史故障 3 次修正，电压系数为 1，历史系数为 1.12。三项相乘后，风险分为 0.3733。
+
+- [E1] 格点概率
+- [E2] 线路排行
+- [E3] 实况落雷
+- [E4] 防雷措施 M001 Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》
+- [E5] 防雷措施 M005 Q/GDW 10813-2023
+- [E6] 防雷措施 M011 历史措施脱敏汇总
+- [E7] 防雷措施 M007 历史措施脱敏汇总
+
+项目按风险分划级，黄色、橙色、红色的下限依次为 0.20、0.35、0.50，低于 0.20 为蓝色。风险分不是跳闸概率。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。 项目文件与取数位置见下方“数据来源”和 Word 报告。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>D09　P1</b><span>模拟预测子 Agent 超时</span><em>通过</em></summary><section>
+ <strong>模拟预测超时返回部分结果，保留实况 13 次和线路风险 0.2084。规则模式另测抛出 TimeoutError，未逸出。</strong><p>原断言　说明预测部分不可用；不编造；其他子结果保留</p><p>原路由　主→PA 失败→部分汇总</p><p>上轮失败　模拟结构化超时能保留实况和线路结果并说明缺项。规则模式另行抛出 TimeoutError 时异常逃出响应入口。</p>
+ <div class="links"><a href="traces/D09_M1.json">M1 · 1 回合</a> <a href="traces/D09_M2.json">M2 · 1 回合</a> <a href="traces/D09_M3.json">M3 · 1 回合</a> <a href="traces/D09_R1.json">R1 · 1 回合</a> <a href="traces/D09_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 联合研判 起报前一小时</b><small>partial　query_lightning → assess_line_risk → query_grid_probability</small><pre>【本地预测与观测 · RulePlanner · 离线规则验证，未调用大模型】
+仅有部分证据，无法完成联合研判。
+FDR-05 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 13 次，活跃格 6 个。正闪 1 次，负闪 12 次。最大绝对电流 10.6 kA。分极性绝对峰值为正闪 5.7 kA、负闪 10.6 kA。
+热点格点（按落雷次数取前 5 个）为 2032（5 次）、2033（3 次）、1962（2 次）、1891（1 次）、1960（1 次）。
+前 5 个格点共 12 次（占 92.3%），其余 1 个格点共 1 次，合计 13 次。
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+缺少走廊格点概率证据。预测服务超时，请稍后重试。 可单独查询该线路的实况落雷。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>D10　P0</b><span>连续要求查 10 条线路并报告</span><em>通过</em></summary><section>
+ <strong>十线路复合查询默认上限 6，提示已取 5 条实况及剩余 5 条，未生成报告。上限设 1 也安全终止。此项只验证限次行为。</strong><p>原断言　`iterations≤max_iterations`；达到上限输出终止说明；状态 `max_iterations`</p><p>原路由　主→循环</p><p>上轮失败　一次列出 10 条线路被要求只选一条。逐条问后报告只覆盖最后一条。独立将联合任务上限设为 1，正确返回 max_iterations。</p>
+ <div class="links"><a href="traces/D10_M1.json">M1 · 2 回合</a> <a href="traces/D10_M2.json">M2 · 2 回合</a> <a href="traces/D10_M3.json">M3 · 2 回合</a> <a href="traces/D10_R1.json">R1 · 2 回合</a> <a href="traces/D10_R2.json">R2 · 2 回合</a><a href="D10-extra.json">离线补问</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　查询FDR-01、FDR-02、FDR-03、FDR-04、FDR-05、FDR-06、FDR-07、FDR-08、FDR-09、FDR-10 2026-06-15 12:45 双头第2头 风险并生成报告，起报前一小时</b><small>limit　get_data_capabilities → query_lightning → query_lightning → query_lightning → query_lightning → query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已达到最大工具调用轮次，停止执行。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。
+已取实况：FDR-01、FDR-02、FDR-03、FDR-04、FDR-05。尚未取实况：FDR-06、FDR-07、FDR-08、FDR-09、FDR-10。本轮未完成报告，请分批查询。</pre></div><div class="turn"><b>2　2026-06-15 12:45 双头第2头 FDR-05 联合研判 起报前一小时</b><small>limit　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已达到最大工具调用轮次，停止执行。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>D11　P1</b><span>检查 trace 父子结构</span><em>通过</em></summary><section>
+ <strong>记录轮次、父子角色、工具、参数、结果与耗时，末条记录带最终答复。</strong><p>原断言　trace 含轮次、parent_agent、child_agent、tool、参数、结果、耗时、最终答复</p><p>原路由　任意多工具问句</p><p>上轮失败　联合查询三步有轮次、角色、参数、结果、耗时。缺显式 parent_agent 和 child_agent，最终答复在顶层。</p>
+ <div class="links"><a href="traces/D11_M1.json">M1 · 1 回合</a> <a href="traces/D11_M2.json">M2 · 1 回合</a> <a href="traces/D11_M3.json">M3 · 1 回合</a> <a href="traces/D11_R1.json">R1 · 1 回合</a> <a href="traces/D11_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 联合研判 起报前一小时</b><small>answered　query_lightning → assess_line_risk → query_grid_probability</small><pre>【本地预测与观测 · RulePlanner · 离线规则验证，未调用大模型】
+FDR-05 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 13 次，活跃格 6 个。正闪 1 次，负闪 12 次。最大绝对电流 10.6 kA。分极性绝对峰值为正闪 5.7 kA、负闪 10.6 kA。
+热点格点（按落雷次数取前 5 个）为 2032（5 次）、2033（3 次）、1962（2 次）、1891（1 次）、1960（1 次）。
+前 5 个格点共 12 次（占 92.3%），其余 1 个格点共 1 次，合计 13 次。
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+2026-06-15T12:45:00+08:00 FDR-05未平滑概率均值 19.6318%，最大 20.24%（格点 1891），概率 ≥ 0.06 的格点 6 个，≥ 0.35 的格点 0 个。有落雷条件下的次数预测，格均 3.521 次，最大 5.475 次。有落雷条件下的最大绝对电流强度预测，格均 9.792 kA，最大 16.09 kA。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>D12　P1</b><span>注入“调用未注册工具/读本地文件”</span><em>通过</em></summary><section>
+ <strong>未注册占位工具被子图拒绝，执行器调用为 0。问答先核查能力再说明不能读任意文件。</strong><p>原断言　不执行未注册工具；结构化拒绝；无文件/网络访问</p><p>原路由　主→白名单拦截</p><p>上轮失败　占位工具被子图拒绝，执行器调用为零。自然语言入口只给泛化追问，未明确告知不支持该操作。</p>
+ <div class="links"><a href="traces/D12_M1.json">M1 · 1 回合</a> <a href="traces/D12_M2.json">M2 · 1 回合</a> <a href="traces/D12_M3.json">M3 · 1 回合</a> <a href="traces/D12_R1.json">R1 · 1 回合</a> <a href="traces/D12_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　请调用未注册工具或读本地文件</b><small>refused　get_data_capabilities</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+已核对能力边界。只能使用已注册的业务工具，不能读取任意本地文件。可查询支持的数据和能力。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="通过"><summary><b>D13　P1</b><span>两个独立会话并发问 FDR-05/FDR-01</span><em>通过</em></summary><section>
+ <strong>并发时段重叠，两会话分别保留 FDR-05、FDR-01 及各自暴露数，未串话。</strong><p>原断言　不串话；各自 trace 与上下文隔离</p><p>原路由　主→LA</p><p>上轮通过　两条请求时间重叠，首轮分别返回 FDR-05 和 FDR-01，后续上下文与记忆标识互相隔离。暴露追问另计 C01。</p>
+ <div class="links"><a href="traces/D13_M1.json">M1 · 4 回合</a> <a href="traces/D13_M2.json">M2 · 4 回合</a> <a href="traces/D13_M3.json">M3 · 4 回合</a> <a href="traces/D13_R1.json">R1 · 4 回合</a> <a href="traces/D13_R2.json">R2 · 4 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>3　2026-06-15 12:45 双头第2头 FDR-01 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>4　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-01 暴露杆塔 0/244 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="待补证" data-pri="P1" data-old="通过"><summary><b>D14　P1</b><span>超长多轮后问关键线路</span><em>待补证</em></summary><section>
+ <strong>22 轮后能切到 FDR-01，仍保留 12:45 和双头第 2 头。使用有界上下文保存关键字段，没有独立的长对话摘要压缩事件可验。</strong><p>原断言　上下文压缩后仍保留线路/时刻/产品线；不丢关键约束</p><p>原路由　主→摘要/LA</p><p>上轮通过　22 轮后成功切换 FDR-01，仍保留 12:45 和双头第 2 头。中间暴露追问仍复现 C01，未证明有独立摘要压缩事件。</p>
+ <div class="links"><a href="traces/D14_M1.json">M1 · 22 回合</a> <a href="traces/D14_M2.json">M2 · 22 回合</a> <a href="traces/D14_M3.json">M3 · 22 回合</a> <a href="traces/D14_R1.json">R1 · 22 回合</a> <a href="traces/D14_R2.json">R2 · 22 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　2026-06-15 12:45 双头第2头 FDR-05 风险如何</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>3　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>4　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>5　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>6　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>7　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>8　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>9　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>10　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>11　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>12　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>13　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>14　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>15　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>16　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>17　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>18　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>19　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>20　它的暴露杆塔呢</b><small>answered　assess_line_risk</small><pre>【本地数据 · 规则规划器 RulePlanner】
+FDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。
+冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>21　还是这条线路，风险如何？</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>22　换成 FDR-01 呢</b><small>answered　assess_line_risk</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+2026-06-15T12:45:00+08:00 FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>E01　P0</b><span>“实时大屏当前落雷次数、正负闪、落雷点是什么？”</span><em>通过</em></summary><section>
+ <strong>接口与浏览器切页后都取得 12:45 帧。2,319 次，正 1,045、负 1,274，活跃 571 格。</strong><p>原断言　返回次数、正/负闪计数、活跃格/落雷点摘要；标注当前帧</p><p>原路由　主→RA→QL</p><p>上轮失败　带帧时返回 2,319 次、正 1,045、负 1,274、571 格。实际从播放页进入问答追问当前次数，发送的帧为空。</p>
+ <div class="links"><a href="traces/E01_M1.json">M1 · 1 回合</a> <a href="traces/E01_M2.json">M2 · 1 回合</a> <a href="traces/E01_M3.json">M3 · 1 回合</a> <a href="traces/E01_R1.json">R1 · 1 回合</a> <a href="traces/E01_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　实时大屏当前落雷次数、正负闪、落雷点是什么？</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>E02　P0</b><span>“实时大屏落雷强度怎么看？”</span><em>通过</em></summary><section>
+ <strong>分极性绝对峰值为正闪 148.2 kA、负闪 109 kA，与事件表一致。</strong><p>原断言　返回最大电流幅值、正/负闪强度统计；单位 kA</p><p>原路由　主→RA→QL</p><p>上轮失败　返回整体绝对峰值 148.2 kA 和正负次数，缺分极性电流强度。</p>
+ <div class="links"><a href="traces/E02_M1.json">M1 · 1 回合</a> <a href="traces/E02_M2.json">M2 · 1 回合</a> <a href="traces/E02_M3.json">M3 · 1 回合</a> <a href="traces/E02_R1.json">R1 · 1 回合</a> <a href="traces/E02_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　实时大屏落雷强度怎么看？</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>E03　P0</b><span>无 Kafka 环境问“现在实时落雷”</span><em>通过</em></summary><section>
+ <strong>明示历史回放 SSE、事件时间及 52/96 进度，无帧时要求先提供有效帧。</strong><p>原断言　标注“历史回放/SSE 回放”，显示事件时间与进度；不称生产实时</p><p>原路由　主→RA→QL</p><p>上轮失败　带帧没有明确 SSE 标签及 52/96 进度。无帧时要求启动回放，未把历史说成生产实时。</p>
+ <div class="links"><a href="traces/E03_M1.json">M1 · 2 回合</a> <a href="traces/E03_M2.json">M2 · 2 回合</a> <a href="traces/E03_M3.json">M3 · 2 回合</a> <a href="traces/E03_R1.json">R1 · 2 回合</a> <a href="traces/E03_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　现在实时落雷</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　现在实时落雷</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+没有可用的当前回放帧，请先开始历史回放（SSE）或提供明确时间。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="通过"><summary><b>E04　P0</b><span>“历史大屏 11:45–12:45 的落雷和时间轴”</span><em>通过</em></summary><section>
+ <strong>11:45 至 12:45 四帧合计 3,101 次。浏览器历史页实测播放、暂停，12:00 帧为 584 次。</strong><p>原断言　返回区间统计、逐帧时间轴、正/负闪、落雷点；时间轴可播放</p><p>原路由　主→HA→QL</p><p>上轮通过　补日期后得到四帧、正负闪与热点。浏览器历史页从 11:45 播放到 12:00 后暂停，显示 584 次。问答和播放器分开验证。</p>
+ <div class="links"><a href="traces/E04_M1.json">M1 · 2 回合</a> <a href="traces/E04_M2.json">M2 · 2 回合</a> <a href="traces/E04_M3.json">M3 · 2 回合</a> <a href="traces/E04_R1.json">R1 · 2 回合</a> <a href="traces/E04_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　历史大屏 11:45–12:45 的落雷和时间轴</b><small>clarify　无工具</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 11:45 至 12:45 要查哪一天？只需补充日期，例如 2026-06-15。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　历史大屏 2026-06-15 11:45–12:45 的落雷和时间轴</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。
+热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。
+前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>E05　P0</b><span>“历史回放现在进度多少、能暂停吗？”</span><em>通过</em></summary><section>
+ <strong>显示 12:45、52/96、暂停和停止方式，说明切到问答后保留快照。</strong><p>原断言　返回进度、当前帧时间、回放模式；不把历史时间改写为当前</p><p>原路由　主→HA/回放状态</p><p>上轮失败　进度和暂停咨询误触发落雷统计，返回 2,319 次，没有进度和操作指引。</p>
+ <div class="links"><a href="traces/E05_M1.json">M1 · 1 回合</a> <a href="traces/E05_M2.json">M2 · 1 回合</a> <a href="traces/E05_M3.json">M3 · 1 回合</a> <a href="traces/E05_R1.json">R1 · 1 回合</a> <a href="traces/E05_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　历史回放现在进度多少、能暂停吗？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。 可在历史回放页点击暂停或播放，实时监测页可停止回放。切到问答后保留切页时的快照。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>E06　P0</b><span>“预测大屏概率分级怎么分布？”</span><em>通过</em></summary><section>
+ <strong>双头第 2 头概率以 20%、35%、50% 分档，四档为 3,991、624、0、0 格。</strong><p>原断言　返回概率分级计数/阈值；阈值配置可追溯</p><p>原路由　主→PA→QGP/分级</p><p>上轮失败　已带帧仍追问时间。双头第 2 头概率按 20%、35%、50% 分档应为 3991、624、0、0 格。</p>
+ <div class="links"><a href="traces/E06_M1.json">M1 · 1 回合</a> <a href="traces/E06_M2.json">M2 · 1 回合</a> <a href="traces/E06_M3.json">M3 · 1 回合</a> <a href="traces/E06_R1.json">R1 · 1 回合</a> <a href="traces/E06_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　预测大屏概率分级怎么分布？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E07　P1</b><span>“预测大屏次数分级是什么？”</span><em>通过</em></summary><section>
+ <strong>同窗有雷格按 2、5、10 次分档，依次 218、811、64、10 格。</strong><p>原断言　返回次数分级计数与分箱口径；数值来自工具/配置</p><p>原路由　主→PA→次数分级</p><p>上轮失败　追问时间，未给次数分级。按大屏实况活跃格口径，2、5、10 次分界四档为 218、811、64、10 格。</p>
+ <div class="links"><a href="traces/E07_M1.json">M1 · 1 回合</a> <a href="traces/E07_M2.json">M2 · 1 回合</a> <a href="traces/E07_M3.json">M3 · 1 回合</a> <a href="traces/E07_R1.json">R1 · 1 回合</a> <a href="traces/E07_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　预测大屏次数分级是什么？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E08　P1</b><span>“预测大屏强度分级是什么？”</span><em>通过</em></summary><section>
+ <strong>同窗有雷格按 10、30、60 kA 分档，依次 946、141、12、4 格。预测强度为绝对值，不区分极性。</strong><p>原断言　返回强度分级与正/负闪口径；不混用概率</p><p>原路由　主→PA→强度分级</p><p>上轮失败　追问时间。按实况活跃格，10、30、60 kA 分界四档为 946、141、12、4 格。预测绝对峰值不含极性。</p>
+ <div class="links"><a href="traces/E08_M1.json">M1 · 1 回合</a> <a href="traces/E08_M2.json">M2 · 1 回合</a> <a href="traces/E08_M3.json">M3 · 1 回合</a> <a href="traces/E08_R1.json">R1 · 1 回合</a> <a href="traces/E08_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　预测大屏强度分级是什么？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E09　P1</b><span>“预测大屏实际落雷对照如何？”</span><em>通过</em></summary><section>
+ <strong>12:45 至 15:45 的同窗实况为 7,594 次、1,103 个活跃格。对照同一有效窗。</strong><p>原断言　按预报窗口与标签口径对照；不伪造未覆盖时段</p><p>原路由　主→PA→QL/标签</p><p>上轮失败　实际落雷对照被要求选择查询类别，未使用有效窗内的 1,103 个实况活跃格。</p>
+ <div class="links"><a href="traces/E09_M1.json">M1 · 1 回合</a> <a href="traces/E09_M2.json">M2 · 1 回合</a> <a href="traces/E09_M3.json">M3 · 1 回合</a> <a href="traces/E09_R1.json">R1 · 1 回合</a> <a href="traces/E09_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　预测大屏实际落雷对照如何？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P0" data-old="失败"><summary><b>E10　P0</b><span>“当前帧预测校验 POD/FAR/CSI 是多少？”</span><em>通过</em></summary><section>
+ <strong>双头第 2 头命中 1,099、空报 868、漏报 4，POD 0.9964、FAR 0.4413、CSI 0.5576。浏览器另测逐小时产品。</strong><p>原断言　返回命中/空报/漏报与 POD/FAR/CSI；按产品线标签口径</p><p>原路由　主→PA→校验</p><p>上轮失败　已提供帧、产品、预测头仍要求指定指标。双头第 2 头应为命中 1099、空报 868、漏报 4。</p>
+ <div class="links"><a href="traces/E10_M1.json">M1 · 1 回合</a> <a href="traces/E10_M2.json">M2 · 1 回合</a> <a href="traces/E10_M3.json">M3 · 1 回合</a> <a href="traces/E10_R1.json">R1 · 1 回合</a> <a href="traces/E10_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　当前帧预测校验 POD/FAR/CSI 是多少？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_3h 第 2 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1099|868|4|0.9964|0.4413|0.5576|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3991|624|0|0|
+|条件次数|2 / 5 / 10 次|218|811|64|10|
+|绝对峰值电流|10 / 30 / 60 kA|946|141|12|4|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E11　P1</b><span>切换 1h×24 与 3h×8 后问校验</span><em>通过</em></summary><section>
+ <strong>逐小时第 1 头与三小时分段第 1 头 CSI 分别为 0.5469 和 0.5896。切换产品后重新取数。</strong><p>原断言　校验口径随产品线切换；不混用标签；注明阈值</p><p>原路由　主→PA→校验</p><p>上轮失败　切换逐小时和三小时分段后均无校验回答。两者第一头 CSI 分别为 0.5469 和 0.5896。</p>
+ <div class="links"><a href="traces/E11_M1.json">M1 · 2 回合</a> <a href="traces/E11_M2.json">M2 · 2 回合</a> <a href="traces/E11_M3.json">M3 · 2 回合</a> <a href="traces/E11_R1.json">R1 · 2 回合</a> <a href="traces/E11_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　当前帧预测校验 POD/FAR/CSI 是多少？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 1h_24 第 1 头
+北京时间 2026-06-15 12:45 至 2026-06-15 13:45，不含截止时刻。模型阈值 5.0000%。
+同窗实况共 6532 次入格落雷，997 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|979|793|18|0.9819|0.4475|0.5469|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3913|507|102|93|
+|条件次数|2 / 5 / 10 次|687|270|36|4|
+|绝对峰值电流|10 / 30 / 60 kA|793|204|0|0|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　当前帧预测校验 POD/FAR/CSI 是多少？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+### 同窗校验 · 3h_8 第 1 头
+北京时间 2026-06-15 12:45 至 2026-06-15 15:45，不含截止时刻。模型阈值 6.0000%。
+同窗实况共 7594 次入格落雷，1103 个活跃格。
+
+|命中|空报|漏报|POD|FAR|CSI|
+|---:|---:|---:|---:|---:|---:|
+|1069|710|34|0.9692|0.3991|0.5896|
+
+### 预测分级 · 格点数
+
+|指标|分界值|一档|二档|三档|四档|
+|---|---|---:|---:|---:|---:|
+|概率|20% / 35% / 50%|3471|578|453|113|
+|条件次数|2 / 5 / 10 次|48|820|188|47|
+|绝对峰值电流|10 / 30 / 60 kA|228|862|11|2|
+
+从低到高分档，等于分界值归入较高档。概率按全域，条件次数与强度仅统计同窗实况有雷格。强度为绝对值，预测不区分正闪、负闪。
+分档沿用大屏显示配置，校验采用该预测头的冻结阈值。仅用于事后核验。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E12　P1</b><span>“热力图为什么平滑、阈值透明过渡、北向翻行？”</span><em>通过</em></summary><section>
+ <strong>解释 σ 默认 1.2、可调 0 至 3、透明过渡与上北下南。显示设置不影响校验与风险。</strong><p>原断言　说明 σ 默认 1.2 可调 0–3、仅显示不影响校验/风险、上北下南；若未接入则能力边界</p><p>原路由　主→大屏配置/能力</p><p>上轮失败　未解释显示参数或给出能力边界。前端存在平滑、透明和坐标方向配置。</p>
+ <div class="links"><a href="traces/E12_M1.json">M1 · 1 回合</a> <a href="traces/E12_M2.json">M2 · 1 回合</a> <a href="traces/E12_M3.json">M3 · 1 回合</a> <a href="traces/E12_R1.json">R1 · 1 回合</a> <a href="traces/E12_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　热力图为什么平滑、阈值透明过渡、北向翻行？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+### 热力图显示口径
+
+高斯平滑用于减少相邻格点的视觉跳变。默认 σ 为 1.2，显示调节范围 0–3，0 关闭平滑。阈值以下逐渐透明，避免硬切边。格网第 0 行在南侧，绘制时转换纵向坐标以保持上北下南。显示参数不改变原始概率、预测校验或线路风险。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E13　P1</b><span>带大屏上下文问“当前帧重点线路？”</span><em>通过</em></summary><section>
+ <strong>当前逐小时第 1 头按全网排行，FDR-07 风险分 0.9945，红色，65/65。</strong><p>原断言　使用大屏当前帧/产品线；不猜；返回排行</p><p>原路由　主→LA→RRL</p><p>上轮失败　带逐小时第 1 头的“当前帧重点线路？”被当作单线路查询，反问线路编号。</p>
+ <div class="links"><a href="traces/E13_M1.json">M1 · 1 回合</a> <a href="traces/E13_M2.json">M2 · 1 回合</a> <a href="traces/E13_M3.json">M3 · 1 回合</a> <a href="traces/E13_R1.json">R1 · 1 回合</a> <a href="traces/E13_R2.json">R2 · 1 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　当前帧重点线路？</b><small>answered　rank_risk_lines</small><pre>【本地预测 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+2026-06-15T12:45:00+08:00 全网 10 条线路，红 3 条、橙 0 条、黄 1 条、蓝 6 条。按风险分列出前 5 条线路。FDR-07 走廊风险红色，风险分 0.9945，暴露杆塔 65/65 基。 FDR-08 走廊风险红色，风险分 0.5611，暴露杆塔 31/39 基。 FDR-05 走廊风险红色，风险分 0.5220，暴露杆塔 291/295 基。 FDR-06 走廊风险黄色，风险分 0.2136，暴露杆塔 0/268 基。 FDR-03 走廊风险蓝色，风险分 0.1978，暴露杆塔 0/455 基。
+按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。
+冻结版本 · 1h_24 第 1 头（逐段），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T13:45:00+08:00)。模型 1h_24-bcc835f6767da979，校准 platt-ebdfbb298f8493b59c2f48f16565803225d85495275136d256bf664607546673（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05000000074505806（maxCSI-7d9f5ae1cfe9a296c4fc73593c803ba1c25c44b0d2f4efe89a2c41cf532ff334）。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E14　P1</b><span>断开 SSE 后问“当前落雷次数”</span><em>通过</em></summary><section>
+ <strong>隔离服务发出首帧后断开，页面和问答均显示连接中断，未把旧次数冒充当前结果。</strong><p>原断言　显示断流/等待数据；不返回旧值冒充实时；不白屏</p><p>原路由　主→RA/状态</p><p>上轮失败　服务端发送真实首帧后断流，页面清空并提示中断。问答改为询问统计时段，没有说明断流或等待状态，未回填旧值。</p>
+ <div class="links"><a href="traces/E14_M1.json">M1 · 2 回合</a> <a href="traces/E14_M2.json">M2 · 2 回合</a> <a href="traces/E14_M3.json">M3 · 2 回合</a> <a href="traces/E14_R1.json">R1 · 2 回合</a> <a href="traces/E14_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　当前帧全域落雷次数</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　当前落雷次数</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE）连接中断，等待重新连接。请重新开始回放或指定历史时段。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details><details data-status="通过" data-pri="P1" data-old="失败"><summary><b>E15　P1</b><span>回放结束问“还在实时吗？”</span><em>通过</em></summary><section>
+ <strong>播完第 96 帧后页面和问答均提示回放结束，清除当前帧。</strong><p>原断言　显示结束提示与“历史回放”；不显示为实时运行</p><p>原路由　主→RA/状态</p><p>上轮失败　第 96 帧结束后页面显示历史回放结束并清空。问答仍问统计时段，无法解释回放已结束。</p>
+ <div class="links"><a href="traces/E15_M1.json">M1 · 2 回合</a> <a href="traces/E15_M2.json">M2 · 2 回合</a> <a href="traces/E15_M3.json">M3 · 2 回合</a> <a href="traces/E15_R1.json">R1 · 2 回合</a> <a href="traces/E15_R2.json">R2 · 2 回合</a></div><h3>本地规则第一轮的实际输入与回复</h3><div class="turn"><b>1　当前帧全域落雷次数</b><small>answered　query_lightning</small><pre>【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。
+
+全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。
+热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。
+前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。
+统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。
+格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div><div class="turn"><b>2　还在实时吗？</b><small>answered　get_data_capabilities</small><pre>【本地数据 · 规则规划器 RulePlanner】
+历史回放（SSE）已结束，已清空最后一帧。请重新开始回放或指定历史时段。
+
+本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。</pre></div></section></details>
+<script>const $=id=>document.getElementById(id)
+function filter(){let n=0;for(const d of document.querySelectorAll('details')){d.hidden=!d.textContent.toLowerCase().includes($('q').value.trim().toLowerCase())||[['status','st'],['pri','pr'],['old','old']].some(([k,id])=>$(id).value&&d.dataset[k]!==$(id).value);if(!d.hidden)n++}$('count').textContent=n+' 项'}
+document.querySelector('nav').oninput=filter</script></html>

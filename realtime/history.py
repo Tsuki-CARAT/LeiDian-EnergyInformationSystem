@@ -32,6 +32,21 @@ class ReplayBinding(Selection):
             and align(parse_time(when)).isoformat() == self.frame_time
         )
 
+    def check_publication(self):
+        """Do not offer a previous replay frame whose publication has changed."""
+        forecast = {"product": self.product, "head": self.head}
+        try:
+            meta = local_forecasts.lookup(self.frame_time, forecast)[0]
+        except (DataError, ToolInputError):
+            raise DataError("原帧预测版本已不可用，请刷新回放后重新提问。") from None
+        self.check_meta(meta)
+
+    def check_meta(self, meta):
+        if self.sidecar_sha256 is None or any(
+            meta.get(k) != v for k, v in self.model_dump().items()
+        ):
+            raise DataError("原帧预测版本已变化，请刷新回放后重新提问。")
+
     def verify(self, item):
         args = item["args"]
         forecast = args.get("forecast") or {}
@@ -45,20 +60,16 @@ class ReplayBinding(Selection):
         else:
             # Distinguish a withdrawn/corrupt publication from an unrelated tool
             # error (for example an unknown line). Never substitute the new lookup.
-            try:
-                meta = local_forecasts.lookup(self.frame_time, forecast)[0]
-            except (DataError, ToolInputError):
-                raise DataError("原帧预测版本已不可用，请刷新回放后重新提问。") from None
-        if self.sidecar_sha256 is None or any(
-            meta.get(k) != v for k, v in self.model_dump().items()
-        ):
-            raise DataError("原帧预测版本已变化，请刷新回放后重新提问。")
+            return self.check_publication()
+        self.check_meta(meta)
 
 
 def bind_reply(result, binding):
     """Check actual calls even if the agent stopped without returning a context."""
     context = result["context"]
     when = context.get("time")
+    if binding and binding.sidecar_sha256 and context.get("suggested_time"):
+        binding.check_publication()
     retained = binding if binding and binding.matches(when, context) else None
     for item in result["trace"]:
         if item["tool"] not in PREDICTIONS:

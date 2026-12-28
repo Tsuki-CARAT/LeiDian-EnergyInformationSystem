@@ -15,7 +15,7 @@ if not exist "dashboard\dist\index.html" (
   call npm --prefix dashboard run build
   if errorlevel 1 goto failed
 )
-".venv\Scripts\python.exe" -m scripts.serve_dashboard --port 8876
+".venv\Scripts\python.exe" -m scripts.serve_dashboard --port 8876 --open
 if not errorlevel 1 exit /b 0
 :failed
 pause

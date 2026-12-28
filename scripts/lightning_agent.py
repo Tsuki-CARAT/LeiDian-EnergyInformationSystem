@@ -12,6 +12,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langsmith import tracing_context
 
+from agent import conversation
 from agent.data_provider import (
     ROOT,
     DataError,
@@ -19,18 +20,23 @@ from agent.data_provider import (
     data_source,
     usage_note,
 )
+from agent.deepseek_planner import DeepSeekPlanner
 from agent.evidence import PREDICTIONS, field_key
 from agent.openai_planner import OpenAIPlanner, PlannerError, configured_planner
 from agent.planner import Plan, RulePlanner, make_plan, offered_step
+from agent.progress import emit as report_event
+from agent.progress import reporting
 from scripts.agent_tools import execute_tool
 
-MODE = "RulePlanner · 离线规则验证，未调用大模型"
+MODE = "本地规则规划"
 ROLES = {
     "实况与历史": {"query_lightning"},
     "格点预测": {"query_grid_probability"},
     "线路研判": {"rank_risk_lines", "assess_line_risk"},
     "措施与报告": {"search_measures", "build_report"},
     "能力核查": {"get_data_capabilities"},
+    "预测校验": {"get_data_capabilities"},
+    "实时回放": {"query_lightning", "get_data_capabilities"},
 }
 
 
@@ -39,6 +45,7 @@ class AgentState(TypedDict):
     query: str
     previous: dict
     current_frame: str | None
+    screen: str | None
     iterations: int
     max_iterations: int
     plan: Plan
@@ -49,16 +56,30 @@ class AgentState(TypedDict):
     problem: str
     trace: list
     status: str
+    memory: conversation.Memory
 
 
 class Assignment(TypedDict):
     name: str
     args: dict
     expected_field: tuple | None
+    plan: Plan
+    current_frame: str | None
+    screen: str | None
     result: dict
 
 
-def role_for(name):
+def role_for(name, plan=None, state=None):
+    if plan and name == "get_data_capabilities":
+        if plan.action in ("verification", "threshold", "coverage", "labels"):
+            return "预测校验"
+        if plan.action == "playback":
+            return "实时回放"
+    if state and name == "query_lightning" and state.get("current_frame"):
+        from agent.planner import TIME, requests_current
+
+        if requests_current(state["query"]) and not TIME.search(state["query"]):
+            return "实时回放"
     return next((role for role, names in ROLES.items() if name in names), "拒绝")
 
 
@@ -75,11 +96,31 @@ def build_worker(role):
         }
 
     def execute(job):
-        return {"result": execute_tool(job["name"], job["args"])}
+        try:
+            result = execute_tool(job["name"], job["args"])
+            if (
+                job["name"] == "get_data_capabilities"
+                and result["ok"]
+                and job.get("plan")
+                and data_source() == "local"
+            ):
+                from agent.desk_intents import annotate
+
+                annotate(job["plan"], result, job.get("current_frame"), job.get("screen"))
+            return {"result": result}
+        except TimeoutError:
+            return {"result": dict(ok=False, tool=job["name"], error="工具响应超时，请稍后重试。")}
 
     def verify(job):
         result = job["result"]
         expected = job.get("expected_field")
+        report_event(
+            "verification",
+            tool=job["name"],
+            agent=role,
+            tool_ok=result["ok"],
+            check_field=expected is not None,
+        )
         if result["ok"] and expected is not None and field_key(result["data"]) != expected:
             return {
                 "result": dict(
@@ -100,7 +141,29 @@ def build_worker(role):
 
 
 def decompose(state):
-    plan = make_plan(state["query"], state["previous"], state["current_frame"])
+    args = (state["query"], state["previous"], state["current_frame"])
+    plan = (
+        conversation.plan_turn(*args, state["memory"])
+        if data_source() == "local"
+        else make_plan(*args)
+    )
+    if data_source() == "local" and state.get("screen") in (
+        "ended",
+        "stopped",
+        "disconnected",
+        "connecting",
+    ):
+        from agent.planner import TIME, requests_current
+
+        if requests_current(state["query"]) and not TIME.search(state["query"]) and not plan.refuse:
+            plan = Plan({}, [("get_data_capabilities", {})], action="playback")
+    report_event(
+        "plan",
+        intent=plan.context.get("intent"),
+        action=plan.action,
+        steps=[dict(tool=name, agent=role_for(name, plan, state)) for name, _ in plan.steps],
+        needs_input=bool(plan.prompt),
+    )
     return dict(
         plan=plan,
         remaining=plan.steps,
@@ -161,6 +224,15 @@ def review(state):
     reviewed = dict(
         row, decision=decision, reason=problem or ("继续取证" if remaining else "所需证据已齐")
     )
+    report_event(
+        "tool_finished",
+        step=row["step"],
+        tool=row["tool"],
+        agent=row["agent"],
+        ok=result["ok"],
+        duration_ms=row["elapsed_ms"],
+        decision=decision,
+    )
     return dict(
         remaining=remaining,
         completed=completed,
@@ -187,7 +259,7 @@ def build_graph(planner=None, emit=None):
             "plan",
             context=plan.context,
             steps=[
-                dict(step=i, agent=role_for(name), tool=name, args=args)
+                dict(step=i, agent=role_for(name, plan, state), tool=name, args=args)
                 for i, (name, args) in enumerate(plan.steps, 1)
             ],
         )
@@ -207,6 +279,7 @@ def build_graph(planner=None, emit=None):
             }
         publish("dispatch" if state["remaining"] or offered_step(state) else "answering")
         try:
+            report_event("planning", iteration=state["iterations"] + 1)
             reply = planner.chat(state)
         except PlannerError as exc:
             return dict(
@@ -227,6 +300,7 @@ def build_graph(planner=None, emit=None):
         update = {}
         if option := offered_step(state):
             plan = state["plan"]
+            report_event("optional_step", tool=option[0], selected=bool(reply.tool_calls))
             if reply.tool_calls:
                 update["plan"] = replace(plan, steps=[*plan.steps, option], optional_step=None)
                 update["remaining"] = [option]
@@ -246,7 +320,7 @@ def build_graph(planner=None, emit=None):
     def tools(state):
         (call,) = state["messages"][-1].tool_calls
         start = perf_counter()
-        role = role_for(call["name"])
+        role = role_for(call["name"], state["plan"], state)
         publish(
             "tool_start",
             step=len(state["trace"]) + 1,
@@ -254,15 +328,23 @@ def build_graph(planner=None, emit=None):
             tool=call["name"],
             args=call["args"],
         )
+        report_event("tool_started", step=len(state["trace"]) + 1, tool=call["name"], agent=role)
         # Compare with this turn's first verified forecast before recording a ToolMessage.
         expected = None
         if call["name"] in PREDICTIONS:
             expected = next(
                 (field_key(ev["data"]) for ev in state["evidence"] if ev["tool"] in PREDICTIONS),
-                None,
+                state["plan"].expected_field,
             )
         job = workers[role].invoke(
-            {"name": call["name"], "args": call["args"], "expected_field": expected}
+            {
+                "name": call["name"],
+                "args": call["args"],
+                "expected_field": expected,
+                "plan": state["plan"],
+                "current_frame": state["current_frame"],
+                "screen": state.get("screen"),
+            }
         )
         result = job["result"]
         row = dict(
@@ -271,6 +353,8 @@ def build_graph(planner=None, emit=None):
             agent=role,
             mode=getattr(planner, "mode", MODE),
             subgraph=role,
+            parent_agent="主智能体",
+            child_agent=role,
             tool=call["name"],
             tool_call_id=call["id"],
             args=call["args"],
@@ -313,9 +397,11 @@ def run_agent(
     *,
     context=None,
     current_frame=None,
+    screen=None,
     max_iterations=6,
     graph=None,
     planner=None,
+    progress=None,
     emit=None,
 ):
     if type(max_iterations) is not int or not 1 <= max_iterations <= 20:
@@ -325,11 +411,16 @@ def run_agent(
     mock = data_source() == "mock"
     note = usage_note()
     choice = configured_planner(planner)
-    if choice not in ("rule", "openai"):
-        raise ToolInputError("规划器配置无效，请选择 rule 或 openai。")
-    external = OpenAIPlanner() if choice == "openai" and graph is None else None
+    if choice not in ("rule", "openai", "deepseek"):
+        raise ToolInputError("规划器配置无效，请选择 rule、openai 或 deepseek。")
+    if choice == "deepseek" and mock:
+        raise ToolInputError("DeepSeek 真实教学问答需要 local 数据源。")
+    planners = {"openai": OpenAIPlanner, "deepseek": DeepSeekPlanner}
+    external = planners[choice]() if choice in planners and graph is None else None
     active = graph or (build_graph(external, emit) if external or emit else default_graph())
-    with tracing_context(enabled=False):
+    memory = conversation.recall(context or {}) if not mock else conversation.Memory()
+    with tracing_context(enabled=False), reporting(progress):
+        report_event("started", planner=choice, data_source=data_source())
         state = active.invoke(
             {
                 "messages": [
@@ -339,7 +430,9 @@ def run_agent(
                 "query": query,
                 "trace": [],
                 "previous": context or {},
+                "memory": memory,
                 "current_frame": current_frame,
+                "screen": screen,
                 "iterations": 0,
                 "max_iterations": max_iterations,
             },
@@ -367,9 +460,9 @@ def run_agent(
         for k in ("head", "valid_start", "valid_end"):
             context.pop(k, None)
     if outcome == "answered" and context.get("intent") == "lightning" and trace:
-        # Carry the actual window, including the tool's one-hour default, across turns.
+        # Carry only the verified observation window across turns.
         last = trace[-1]["result"]
-        if last["tool"] == "query_lightning":
+        if last["tool"] == "query_lightning" and not context.get("observation_windows"):
             context["end_time"] = last["data"]["end_time"]
             context["start_time"] = last["data"]["start_time"]
     mode = external.mode if external else MODE
@@ -380,9 +473,9 @@ def run_agent(
             if any(item["tool"] == "query_lightning" for item in state["evidence"])
             else "本地预测"
         )
-    return dict(
+    result = dict(
         ok=ok,
-        planner="openai" if external else "rule",
+        planner=choice if external else "rule",
         model_attempts=external.attempts if external else 0,
         model_responses=external.responses if external else 0,
         rendering=external.render if external else "local",
@@ -397,7 +490,7 @@ def run_agent(
         plan=[
             dict(
                 step=i,
-                subgraph=role_for(name),
+                subgraph=role_for(name, plan, state),
                 tool=name,
                 args=args,
                 status="completed"
@@ -424,6 +517,50 @@ def run_agent(
         sources=sorted({s for t in trace for s in t["result"].get("sources", [])}),
         answer=f"【{label} · {mode}】\n" + answer + ("\n" + note if note not in answer else ""),
     )
+    if not mock:
+        conversation.finish(result, state)
+        from agent.desk_intents import replay_note
+        from agent.planner import TIME, requests_current
+
+        if plan.action == "batch_report" and outcome == "limit":
+            done = [
+                t["args"]["line_id"]
+                for t in trace
+                if t["result"]["ok"] and t["tool"] == "query_lightning"
+            ]
+            todo = [line for line in plan.targets if line not in done]
+            result["answer"] += (
+                "\n已取实况："
+                + ("、".join(done) or "无")
+                + "。尚未取实况："
+                + ("、".join(todo) or "无")
+                + "。本轮未完成报告，请分批查询。"
+            )
+        if (
+            requests_current(query)
+            and not TIME.search(query)
+            and outcome == "answered"
+            and plan.action != "playback"
+            and current_frame
+        ):
+            note = replay_note(current_frame, screen)
+            result["replay_note"] = note
+            if not trace or trace[-1]["tool"] != "build_report":
+                answer = result["answer"]
+                if answer.startswith("【") and "RulePlanner" in answer.partition("\n")[0]:
+                    header, _, answer = answer.partition("\n")
+                    note = header + "\n" + note
+                result["answer"] = note + "\n\n" + answer
+        if (
+            plan.action == "verification"
+            and trace
+            and trace[-1]["result"].get("data", {}).get("verification", {}).get("unavailable")
+        ):
+            result.update(ok=False, outcome="error", context=context or {})
+
+    if trace:
+        trace[-1]["final_answer"] = result["answer"]
+    return result
 
 
 def save_results(result):
@@ -441,7 +578,9 @@ def save_results(result):
 def main():
     parser = argparse.ArgumentParser(description="雷电研判，默认离线规则规划")
     parser.add_argument(
-        "--planner", choices=("rule", "openai"), help="仅在授权模拟环境中选择 openai"
+        "--planner",
+        choices=("rule", "openai", "deepseek"),
+        help="openai 用于模拟，deepseek 用于本地教学数据",
     )
     parser.add_argument("question", nargs="?")
     parser.add_argument("--max-iterations", type=int, choices=range(1, 21), default=6)

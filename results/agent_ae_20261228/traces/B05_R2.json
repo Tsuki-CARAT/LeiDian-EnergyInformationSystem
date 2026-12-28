@@ -1,0 +1,160 @@
+{
+ "id": "B05",
+ "run": "R2",
+ "design": [
+  "P0",
+  "查询 2026-07-01 落雷",
+  "主→HA→QL",
+  "结构化中文错误“时间越界”；无堆栈"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "查询 2026-07-01 落雷"
+   },
+   "seconds": 0.0,
+   "start": 1798437850.021756,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "查询 2026-07-01 落雷",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {
+     "intent": "lightning",
+     "observation_windows": [
+      {
+       "line_id": null,
+       "calendar_day": "2026-07-01"
+      }
+     ],
+     "time": null
+    },
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n全域要统计 2026-07-01 哪个时段的落雷？\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": {
+     "kind": "choice",
+     "reason": "calendar_scope",
+     "prompt": "全域要统计 2026-07-01 哪个时段的落雷？",
+     "missing": [],
+     "requires_confirmation": true,
+     "timezone": "Asia/Shanghai",
+     "questions": [
+      {
+       "key": "window:0",
+       "label": "全域 2026-07-01 的时段",
+       "question": "全域要统计 2026-07-01 哪个时段的落雷？",
+       "detail": "",
+       "options": [
+        {
+         "label": "统计全天",
+         "detail": "00:00–次日 00:00 · 24 小时",
+         "value": "全天"
+        }
+       ],
+       "hint": "输入其他时段，例如 08:00 至 12:00"
+      }
+     ],
+     "question": "全域要统计 2026-07-01 哪个时段的落雷？",
+     "detail": "",
+     "hint": "输入其他时段，例如 08:00 至 12:00",
+     "options": [
+      {
+       "label": "统计全天",
+       "detail": "00:00–次日 00:00 · 24 小时",
+       "value": "全天"
+      }
+     ]
+    },
+    "resume_context": {},
+    "effective_scope": {}
+   }
+  },
+  {
+   "request": {
+    "context": {},
+    "message": "查询 2026-07-01 00:00 起一小时实况落雷"
+   },
+   "seconds": 0.022,
+   "start": 1798437850.021756,
+   "response": {
+    "ok": false,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "查询 2026-07-01 00:00 起一小时实况落雷",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "error",
+    "context": {},
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "args": {
+       "start_time": "2026-07-01 00:00",
+       "end_time": "2026-07-01T01:00:00+08:00",
+       "line_id": null
+      },
+      "status": "failed"
+     }
+    ],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "stop",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "实况与历史",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "tool_call_id": "7773774b766443159a8352f29f62565c",
+      "args": {
+       "start_time": "2026-07-01 00:00",
+       "end_time": "2026-07-01T01:00:00+08:00",
+       "line_id": null
+      },
+      "result": {
+       "ok": false,
+       "tool": "query_lightning",
+       "error": "开始时间越界，请核对可用历史时段。"
+      },
+      "elapsed_ms": 12.674,
+      "decision": "stop",
+      "reason": "开始时间越界，请核对可用历史时段。"
+     }
+    ],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n开始时间越界，请核对可用历史时段。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": null,
+    "effective_scope": {
+     "time": "2026-07-01 00:00",
+     "start_time": "2026-07-01 00:00",
+     "end_time": "2026-07-01T01:00:00+08:00"
+    }
+   }
+  }
+ ]
+}

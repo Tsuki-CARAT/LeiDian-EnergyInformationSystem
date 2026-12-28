@@ -1,0 +1,3985 @@
+{
+ "id": "D14",
+ "run": "R2",
+ "design": [
+  "P1",
+  "超长多轮后问关键线路",
+  "主→摘要/LA",
+  "上下文压缩后仍保留线路/时刻/产品线；不丢关键约束"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "2026-06-15 12:45 双头第2头 FDR-05 风险如何"
+   },
+   "seconds": 0.075,
+   "start": 1798439720.8930402,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "2026-06-15 12:45 双头第2头 FDR-05 风险如何",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "9e8fae6b6bf5487ebfeb9c60ec3049b7",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "9e8fae6b6bf5487ebfeb9c60ec3049b7",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 64.957,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.05,
+   "start": 1798439720.9684765,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "27b01f1ece66486380ce34cfca2bccc0",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "27b01f1ece66486380ce34cfca2bccc0",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 50.035,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.087,
+   "start": 1798439721.0187843,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "3b699d0ae4254eb7a9447b941a35e489",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "3b699d0ae4254eb7a9447b941a35e489",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 80.244,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.087,
+   "start": 1798439721.1060183,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "3385a974124d4fc8920684f2f9db6652",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "3385a974124d4fc8920684f2f9db6652",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 84.048,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.079,
+   "start": 1798439721.192684,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "5ecf28d45ff648989ab2c4ff2506a462",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "5ecf28d45ff648989ab2c4ff2506a462",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 73.853,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.101,
+   "start": 1798439721.271317,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "5860f686610741f282675ca3aaf7bf02",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "5860f686610741f282675ca3aaf7bf02",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 93.787,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.038,
+   "start": 1798439721.3722017,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "84c5799b58ef467cbd0e1cdc30cef2af",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "84c5799b58ef467cbd0e1cdc30cef2af",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 34.575,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.063,
+   "start": 1798439721.4098637,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "3d14ef7e4e274c3d9f80160e6f0e80d1",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "3d14ef7e4e274c3d9f80160e6f0e80d1",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 55.495,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.046,
+   "start": 1798439721.4723961,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "57a124954a434d0baaa4244836998d4e",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "57a124954a434d0baaa4244836998d4e",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 47.205,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.031,
+   "start": 1798439721.5184903,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "18d131883dbc4eae9592ab4d90b80bfd",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "18d131883dbc4eae9592ab4d90b80bfd",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 20.904,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.027,
+   "start": 1798439721.5495412,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "6261a3b0122348c4b809c3d69090d3dd",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "6261a3b0122348c4b809c3d69090d3dd",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 24.116,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.022,
+   "start": 1798439721.5762088,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "8ea37a02524d4d64b01a7d36ac62078e",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "8ea37a02524d4d64b01a7d36ac62078e",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 20.228,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.021,
+   "start": 1798439721.5979214,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "1c74c5d772ec4bd8b67f0968308c2a41",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "1c74c5d772ec4bd8b67f0968308c2a41",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 21.399,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.017,
+   "start": 1798439721.6185408,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "0a9f77823db34d25a8e82a6f2714b54f",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "0a9f77823db34d25a8e82a6f2714b54f",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 22.974,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.038,
+   "start": 1798439721.6351728,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "00c199802e804f9fa7de3c94fd6f7ff4",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "00c199802e804f9fa7de3c94fd6f7ff4",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 22.058,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.023,
+   "start": 1798439721.6736445,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "47ffaa82a53f464e8f1cecb2f55d9393",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "47ffaa82a53f464e8f1cecb2f55d9393",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 20.928,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.022,
+   "start": 1798439721.6967027,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "16e084d5bafb40c4b7fa5362916b6bea",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "16e084d5bafb40c4b7fa5362916b6bea",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 21.089,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.027,
+   "start": 1798439721.7184658,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "88b5dd26278746f0ae73f4d605dfe6b8",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "88b5dd26278746f0ae73f4d605dfe6b8",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 20.908,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.024,
+   "start": 1798439721.7452178,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "1111276e33e24e41a7f3ac062eed0f5e",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "1111276e33e24e41a7f3ac062eed0f5e",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 21.311,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "它的暴露杆塔呢"
+   },
+   "seconds": 0.018,
+   "start": 1798439721.7690387,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "它的暴露杆塔呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "2637a1eb51bb4197bf7483c992c07bf7",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "2637a1eb51bb4197bf7483c992c07bf7",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 20.856,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地数据 · 规则规划器 RulePlanner】\nFDR-05 暴露杆塔 0/295 基（所在格概率 ≥ 35%）。\n冻结预测 · 1h_3h 第 2 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 15:45)，模型阈值约 6.00%。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "exposure",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "还是这条线路，风险如何？"
+   },
+   "seconds": 0.025,
+   "start": 1798439721.7866323,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "还是这条线路，风险如何？",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "ad44a5a516b3465bb5e8c9fb9fb50538",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "ad44a5a516b3465bb5e8c9fb9fb50538",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-05",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-05",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-05",
+        "tower_count": 295,
+        "tower_prob_mean": 0.19300892009573467,
+        "exposed_towers": 0,
+        "risk_score": 0.20844963370339345,
+        "risk_level": "黄",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。"
+      },
+      "elapsed_ms": 21.322,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-05 走廊风险黄色，风险分 0.2084，暴露杆塔 0/295 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-05",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-05",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "0dd31b9cfa664822b4ded8c6d396db8b"
+    },
+    "message": "换成 FDR-01 呢"
+   },
+   "seconds": 0.024,
+   "start": 1798439721.8116174,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "换成 FDR-01 呢",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "line",
+     "line_id": "FDR-01",
+     "time": "2026-06-15 12:45",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "memory_id": "5ad7a4ee532649868d1016d79f821692"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "线路研判",
+      "tool": "assess_line_risk",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-01",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "600f493f9a8d46fba9743967830d5323",
+      "tool": "assess_line_risk",
+      "sources": [
+       "month.json",
+       "1h_3h.f32",
+       "1h_3h.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "线路研判",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "线路研判",
+      "parent_agent": "主智能体",
+      "child_agent": "线路研判",
+      "tool": "assess_line_risk",
+      "tool_call_id": "600f493f9a8d46fba9743967830d5323",
+      "args": {
+       "time": "2026-06-15 12:45",
+       "line_id": "FDR-01",
+       "forecast": {
+        "product": "1h_3h",
+        "head": 2
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "assess_line_risk",
+       "query": {
+        "line_id": "FDR-01",
+        "time": "2026-06-15 12:45",
+        "forecast": {
+         "product": "1h_3h",
+         "head": 2
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_3h",
+        "head": 2,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T15:45:00+08:00",
+        "model_version": "1h_3h-12d7e1b660fd3700",
+        "calibration_version": "isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05999999865889549,
+        "threshold_source": "maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "0aa6cd1fceda1913b25177468050685452d90b3573fea433e23b6fa9695a50af",
+        "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f",
+        "is_mock": false,
+        "requested_time": "2026-06-15 12:45",
+        "window_kind": "累计",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": "FDR-01",
+        "tower_count": 244,
+        "tower_prob_mean": 0.1565177465682147,
+        "exposed_towers": 0,
+        "risk_score": 0.1690391662936719,
+        "risk_level": "蓝",
+        "factors": {
+         "voltage_kv": 10.0,
+         "historical_fault_count": 2,
+         "voltage_factor": 1.0,
+         "history_factor": 1.08
+        },
+        "verdict": "FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。"
+       },
+       "sources": [
+        "month.json",
+        "1h_3h.f32",
+        "1h_3h.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。",
+        "冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。"
+      },
+      "elapsed_ms": 23.101,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_3h.f32",
+     "1h_3h.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "【本地预测 · RulePlanner · 离线规则验证，未调用大模型】\n2026-06-15T12:45:00+08:00 FDR-01 走廊风险蓝色，风险分 0.1690，暴露杆塔 0/244 基。\n按全部杆塔所在格的原始概率核验，暴露阈值 0.35。风险分不是跳闸概率。\n冻结版本 · 1h_3h 第 2 头（累计），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T15:45:00+08:00)。模型 1h_3h-12d7e1b660fd3700，校准 isotonic-aac9c4172ae83b715911b9c8795a3c1d7a4d5a02c348842e33d2055c7b4ebb35（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05999999865889549（maxCSI-a5054ba979773a211803c41c590cc26e80aaa48168e199a8bddfb66a199df5b0）。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "line",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-01",
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00"
+    }
+   }
+  }
+ ]
+}

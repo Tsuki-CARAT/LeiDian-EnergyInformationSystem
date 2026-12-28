@@ -8,7 +8,7 @@ from scripts.agent_tools import CORE_TOOLS
 from scripts.lightning_agent import build_graph, run_agent, save_results
 
 T = "2026-06-01 08:00"
-Q = f"{T} 结合实况落雷与格点概率研判 MOCK-LINE-001 风险"
+Q = f"{T} 结合前一小时实况落雷与格点概率研判 MOCK-LINE-001 风险"
 
 
 def names(reply):
@@ -19,7 +19,8 @@ def test_joint_real_graph(tmp_path, monkeypatch):
     result = run_agent(Q)
     assert names(result) == ["query_lightning", "assess_line_risk", "query_grid_probability"]
     assert result["iterations"] == 4 and result["status"] == "answered"
-    assert result["ok"] and "模拟" in result["answer"] and "未调用大模型" in result["answer"]
+    assert result["ok"] and "模拟" in result["answer"]
+    assert result["mode"] == "本地规则规划"
     assert len(set(t["tool_call_id"] for t in result["trace"])) == 3
     for i, row in enumerate(result["trace"], 1):
         assert row["iteration"] == i and row["elapsed_ms"] >= 0
@@ -27,7 +28,7 @@ def test_joint_real_graph(tmp_path, monkeypatch):
     monkeypatch.setattr("scripts.lightning_agent.ROOT", tmp_path)
     save_results(result)
     assert json.loads((tmp_path / "results/agent_trace.json").read_text(encoding="utf-8")) == result
-    report = run_agent(T + " 生成预警报告")
+    report = run_agent(T + " 生成预警报告 起报前一小时")
     assert names(report) == ["get_data_capabilities", "build_report"]
     save_results(report)
     assert (tmp_path / "results/risk_report.md").is_file()
@@ -104,7 +105,7 @@ def test_guardrails(q):
     [
         (T + " 格点 4615 概率", "格点"),
         (T + " FDR-999 风险", "未知线路"),
-        ("2026-02-30 18:00 落雷", "时间"),
+        ("2026-02-30 18:00 至 19:00 落雷", "时间"),
     ],
 )
 def test_errors_in_graph(q, error):

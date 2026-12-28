@@ -5,6 +5,8 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import Event
+from time import perf_counter
 from typing import Literal
 
 from fastapi import FastAPI, Query, Request, Response
@@ -16,6 +18,7 @@ from sse_starlette.sse import EventSourceResponse
 from agent import forecast_verification, local_forecasts
 from agent.data_provider import (
     COUNT,
+    HISTORY_MINUTES,
     DataError,
     ToolInputError,
     align,
@@ -26,6 +29,7 @@ from agent.data_provider import (
 from agent.forecast import HEAD_COUNTS, Product, Selection
 from agent.openai_planner import configured_planner
 from agent.planner import TIME, requests_current
+from realtime.clarifications import Confirmation, confirm, offer
 from realtime.dashboard import router as dashboard_router
 from realtime.history import ReplayBinding, assemble, bind_reply
 from realtime.observations import ObservationDataError, observation_provider
@@ -59,8 +63,10 @@ async def unavailable(request, exc):
 @app.get("/", include_in_schema=False)
 def page(live: str = "0"):
     if os.getenv("LIGHTNING_DASHBOARD") == "1":
-        return FileResponse(Path(__file__).resolve().parents[1] / "dashboard/dist/index.html",
-                            headers={"Cache-Control": "no-store"})
+        return FileResponse(
+            Path(__file__).resolve().parents[1] / "dashboard/dist/index.html",
+            headers={"Cache-Control": "no-store"},
+        )
     if live == "1" and data_source() == "local":
         return history_page()
     return FileResponse(Path(__file__).with_name("demo.html"))
@@ -76,12 +82,24 @@ def history_script():
     return FileResponse(Path(__file__).with_name("history.js"), media_type="text/javascript")
 
 
+@app.get("/api/knowledge/{code}")
+def knowledge_document(code: str):
+    from agent.decision import pdf_path
+
+    path = pdf_path(code)
+    if not path:
+        return Response(status_code=404)
+    return FileResponse(
+        path, media_type="application/pdf", headers={"X-Content-Type-Options": "nosniff"}
+    )
+
+
 @app.get("/api/tools")
 def schemas():
     planner = configured_planner()
     return {
         "data_source": data_source(),
-        "planner": planner if planner in ("rule", "openai") else "invalid",
+        "planner": planner if planner in ("rule", "openai", "deepseek") else "invalid",
         "tools": TOOL_SCHEMAS,
         "output_scope": "工具成功返回的 data 字段",
         "success_fields": ["ok", "tool", "query", "data", "sources", "caveats", "summary"],
@@ -126,16 +144,82 @@ def observation_capabilities():
         return {"ok": False, "status": "not_configured", "error": str(exc)}
 
 
+class ObservationWindow(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    time: str | None = Field(None, max_length=100)
+    line_id: str | None = Field(None, pattern=r"^(?:FDR-|MOCK-LINE-)[A-Z0-9_-]{1,90}$")
+    needs_line: bool = False
+    calendar_day: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    minutes: int | None = Field(None, ge=-HISTORY_MINUTES, le=HISTORY_MINUTES)
+    end_time: str | None = Field(None, max_length=100)
+    end_day: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class PendingEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    field: Literal["start", "end"]
+    value: str = Field(min_length=1, max_length=100)
+    only: bool = False
+    index: int | None = Field(None, ge=0, le=4)
+
+
+class CompositeRequest(BaseModel):
+    """Only user selections cross turns. Rebuild all tool calls on the server."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    history_line: str = Field(pattern=r"^(?:全域|FDR-[A-Z0-9_-]{1,90})$")
+    forecast_line: str | None = Field(None, pattern=r"^FDR-[A-Z0-9_-]{1,90}$")
+    kind: Literal["line", "report", "rank", "grid", "measures"] | None = None
+    cell_id: int | None = Field(None, ge=0, le=4614)
+    limit: int | None = Field(None, ge=1, le=20)
+    measure_query: str | None = Field(None, min_length=1, max_length=600)
+    stage: Literal["forecast", "history"]
+    measures: bool
+    report: bool
+    history_query: str | None = Field(None, min_length=1, max_length=600)
+    forecast_time: str | None = Field(None, max_length=100)
+    product: Product | None = None
+    head: int | None = Field(None, ge=1, le=24)
+    lookback: int | None = Field(None, ge=1, le=HISTORY_MINUTES)
+
+
 class Context(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+    memory_id: str | None = Field(None, pattern="^[a-f0-9]{32}$")
     intent: Literal[
         "", "line", "adaptive_line", "grid", "joint", "measures", "rank", "report", "lightning"
     ] = ""
     time: str | None = Field(None, max_length=100)
     start_time: str | None = Field(None, max_length=100)
     end_time: str | None = Field(None, max_length=100)
+    end_day: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     pending_scope: Literal["area", "line", "both"] | None = None
     pending_previous_hour: bool = False
+    pending_lookback: bool = False
+    result_limit: int | None = Field(None, ge=1, le=20)
+    observation_minutes: int | None = Field(None, ge=-HISTORY_MINUTES, le=HISTORY_MINUTES)
+    suggested_time: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
+    issue_day: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    both_scopes: bool = False
+    observation_windows: list[ObservationWindow] | None = Field(None, min_length=1, max_length=5)
+    pending_edit: PendingEdit | None = None
+    pending_compare: bool = False
+    detail_order: Literal["time", "peak", "latest"] | None = None
+    detail_sign: Literal["正闪", "负闪"] | None = None
+    detail_limited: bool | None = None
+    detail_size: int | None = Field(None, ge=1, le=20)
+    detail_page: int | None = Field(None, ge=1, le=100000)
+    pending_check: bool = False
+    checked_window: bool = False
+    requested_time: str | None = Field(None, max_length=100)
+    clock_end: str | None = Field(None, pattern=r"^\d{2}:\d{2}$")
+    issue_clock: str | None = Field(None, pattern=r"^\d{1,2}:\d{2}$")
+    batch_lines: list[str] | None = Field(None, min_length=2, max_length=20)
+    batch_measures: bool = False
+    decision_tasks: list[Literal["history", "forecast", "measures", "report"]] | None = Field(
+        None, min_length=1, max_length=4
+    )
+    composite_request: CompositeRequest | None = None
     line_id: str | None = Field(None, max_length=100)
     cell_id: int | None = Field(None, ge=0, le=4614)
     product: Product | None = None
@@ -156,6 +240,19 @@ class Question(BaseModel):
     context: Context = Field(default_factory=Context)
     current_frame: str | None = Field(None, max_length=100)
     replay: ReplaySelection | None = None
+    screen: (
+        Literal[
+            "snapshot",
+            "following",
+            "connecting",
+            "history",
+            "forecast",
+            "ended",
+            "disconnected",
+            "stopped",
+        ]
+        | None
+    ) = None
     max_iterations: int = Field(6, ge=1, le=20)
 
     def asks_current(self):
@@ -173,8 +270,66 @@ class Question(BaseModel):
             return False
 
 
-def answer(body: Question, emit=None):
-    context = body.context.model_dump(exclude={"replay_binding"})
+class ReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    time: str = Field(min_length=16, max_length=100)
+    line_id: str | None = Field(None, min_length=1, max_length=100)
+    forecast: Selection | None = None
+    top_n: int = Field(3, ge=1, le=20)
+    lookback_minutes: int = Field(ge=1, le=HISTORY_MINUTES)
+    is_mock: bool
+    report_id: str | None = Field(None, pattern="^[a-f0-9]{64}$")
+    sidecar_sha256: str | None = Field(None, max_length=100)
+
+
+@app.post("/api/report/docx", response_class=Response)
+def download_report(body: ReportRequest):
+    """Rebuild from local verified inputs only. Never trust client-supplied prose."""
+    from agent.report_docx import render_docx
+    from agent.warning_report import make_report
+
+    if body.is_mock != (data_source() == "mock"):
+        return JSONResponse({"error": "数据模式已变化，请重新生成报告。"}, status_code=409)
+    result = execute_tool(
+        "build_report",
+        body.model_dump(include={"time", "line_id", "forecast", "top_n", "lookback_minutes"}),
+    )
+    if not result["ok"]:
+        return JSONResponse({"error": result["error"]}, status_code=422)
+    d = result["data"]
+    if (body.report_id and d["report_id"] != body.report_id) or (
+        body.sidecar_sha256 and d.get("sidecar_sha256") != body.sidecar_sha256
+    ):
+        return JSONResponse(
+            {"error": "本地数据或报告内容已变更，请重新生成报告后再下载。"}, status_code=409
+        )
+    return Response(
+        render_docx(make_report(d, d["evidence"])),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="lightning-report.docx"',
+        },
+    )
+
+
+@app.post("/api/chat")
+def chat(body: Question | Confirmation, request: Request):
+    if "application/x-ndjson" in request.headers.get("accept", ""):
+        return StreamingResponse(
+            chat_events(body, ndjson=True),
+            media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+    return respond(body)
+
+
+def respond(body, progress=None, emit=None):
+    if isinstance(body, Confirmation):
+        message, previous = confirm(body)
+        body = Question(message=message, context=previous)
+    original = body.context.model_dump(exclude_none=True, exclude_defaults=True)
+    context = {key: value for key, value in original.items() if key != "replay_binding"}
     binding = body.context.replay_binding
     view = body.replay
     # Freeze UI defaults at send time only on a fresh request for the playing frame.
@@ -182,8 +337,12 @@ def answer(body: Question, emit=None):
     current = body.asks_current()
     if current:
         binding = None
-    elif binding and (data_source() != "local" or not binding.matches(context["time"], context)):
+    elif binding and (
+        data_source() != "local" or not binding.matches(context.get("time"), context)
+    ):
         raise ToolInputError("回放版本与上次查询的起报、产品或预测头不一致，请重新选择当前帧。")
+    if body.screen in ("ended", "disconnected", "stopped", "connecting") and body.current_frame:
+        raise ToolInputError("回放已停止，请清除旧帧并重新选择。")
     if current and view:
         if data_source() != "local" or view.head > HEAD_COUNTS[view.product]:
             raise ToolInputError("请核对本地历史回放模式、产品和预测头。")
@@ -203,53 +362,117 @@ def answer(body: Question, emit=None):
         body.message,
         context=context,
         current_frame=body.current_frame,
+        screen=body.screen,
         max_iterations=body.max_iterations,
+        progress=progress,
         emit=emit,
     )
+    if binding and result.get("action") == "verification":
+        for row in result["trace"]:
+            meta = row["result"].get("data", {}).get("verification", {}).get("meta")
+            if (
+                meta
+                and binding.matches(meta.get("frame_time"), meta)
+                and meta.get("sidecar_sha256") != binding.sidecar_sha256
+            ):
+                raise DataError("大屏预测版本已变化，请重新载入后校验。")
     if binding or (current and view):
         bind_reply(result, binding)
+    if current and result["outcome"] in ("error", "limit", "refused"):
+        result["context"] = original
+    if result.get("clarification"):
+        result["resume_context"] = original
+        if (
+            current
+            and not result["effective_scope"]
+            and result["clarification"]["kind"] == "rephrase"
+        ):
+            result["context"] = original
+        offer(result)
     return result
 
 
-async def chat_events(body):
+@app.post("/api/chat/stream")
+async def chat_stream(body: Question | Confirmation):
+    """Run the same graph once, relaying live lifecycle events, then one verified answer."""
+
+    return EventSourceResponse(
+        chat_events(body), headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+    )
+
+
+async def chat_events(body, *, ndjson=False):
+    """Run one turn for either the dashboard NDJSON or the public SSE protocol."""
     loop = asyncio.get_running_loop()
     queue = asyncio.Queue()
-    start = loop.time()
+    stopped = Event()
+    start = perf_counter()
+    sequence = 0
 
-    def publish(event):
-        loop.call_soon_threadsafe(queue.put_nowait, event)
+    class Disconnected(asyncio.CancelledError):
+        pass
+
+    def push(kind, payload):
+        nonlocal sequence
+        if stopped.is_set():
+            raise Disconnected
+        sequence += 1
+        packet = dict(payload, seq=sequence, elapsed_ms=round((perf_counter() - start) * 1000, 2))
+        loop.call_soon_threadsafe(queue.put_nowait, (kind, packet))
+
+    # Keep the terminal review until the answer and its trace are finalized.
+    # Otherwise serialization races final_answer and the last row can differ
+    # between the NDJSON review event and the completed response.
+    pending_review = []
+
+    def flush_review(final=None):
+        for packet in pending_review:
+            kind = packet.pop("type")
+            if final is not None and kind == "review":
+                packet["row"] = final["trace"][-1]
+            push(kind, packet)
+        pending_review.clear()
+
+    def dashboard_event(packet):
+        if packet["type"] == "review" or (pending_review and packet["type"] == "answering"):
+            pending_review.append(packet)
+            return
+        flush_review()
+        kind = packet.pop("type")
+        push(kind, packet)
 
     def run():
         try:
-            result = answer(body, publish)
-            publish(
-                dict(type="final", result=result, elapsed_ms=round((loop.time() - start) * 1000))
-            )
-        except (DataError, ToolInputError) as exc:
-            publish(dict(type="error", error=str(exc)))
-        except Exception:
-            publish(dict(type="error", error="研判服务异常，本轮已中止。"))
+            try:
+                result = (
+                    respond(body, emit=dashboard_event) if ndjson else respond(body, progress=push)
+                )
+            except (DataError, ToolInputError) as exc:
+                push("error", {"error": str(exc)})
+            except Exception:
+                push("error", {"error": "问答处理失败，请检查本地服务和数据配置。"})
+            else:
+                flush_review(result)
+                push("final", {"result": result})
+        except Disconnected:
+            return
 
-    task = asyncio.create_task(asyncio.to_thread(run))
+    worker = asyncio.create_task(asyncio.to_thread(run))
     try:
         while True:
-            event = await queue.get()
-            yield json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
-            if event["type"] in ("final", "error"):
+            kind, payload = await queue.get()
+            if ndjson:
+                yield (
+                    json.dumps(dict(type=kind, **payload), ensure_ascii=False, allow_nan=False)
+                    + "\n"
+                )
+            else:
+                yield event(kind, payload)
+            if kind in ("final", "error"):
                 break
     finally:
-        task.cancel()
-
-
-@app.post("/api/chat")
-def chat(body: Question, request: Request):
-    if "application/x-ndjson" in request.headers.get("accept", ""):
-        return StreamingResponse(
-            chat_events(body),
-            media_type="application/x-ndjson",
-            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
-        )
-    return answer(body)
+        stopped.set()
+        worker.cancel()
 
 
 @app.get("/api/tools/{name}")

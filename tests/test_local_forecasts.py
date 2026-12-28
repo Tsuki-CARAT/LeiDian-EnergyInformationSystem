@@ -170,7 +170,7 @@ def test_coverage_and_chat(bundle):
         q = ask("2026-06-15 12:45 哪些线路需要重点值守？")
         assert q["outcome"] == "clarify"
         assert ask("3h_8 第2头", q["context"])["trace"][0]["tool"] == RANK
-        joint = ask("2026-06-15 12:45 双头第2头 联合研判 FDR-91 风险")
+        joint = ask("2026-06-15 12:45 双头第2头 联合研判 起报前一小时 FDR-91 风险")
         assert joint["outcome"] == "answered"
         assert [s["tool"] for s in joint["trace"]] == ["query_lightning", LINE_RISK, GRID]
         assert "模拟" not in joint["answer"] and "999" not in joint["answer"]
@@ -181,14 +181,14 @@ def test_coverage_and_chat(bundle):
             and change["trace"][1]["result"]["data"]["risk_score"] == 0.5
         )
         assert ask("2026-06-15 12:45 双头第2头 预测落雷次数和强度")["trace"][0]["tool"] == GRID
-        report = ask("2026-06-15 12:45 双头第2头 生成雷电预警报告")
+        report = ask("2026-06-15 12:45 双头第2头 起报前一小时 生成雷电预警报告")
         assert report["outcome"] == "answered"
         assert [step["tool"] for step in report["trace"]] == [
             "get_data_capabilities",
             "build_report",
         ]
         assert all(
-            section in report["answer"]
+            section in report["trace"][-1]["result"]["data"]["markdown"]
             for section in (
                 "## 一、概况",
                 "## 二、风险研判",
@@ -196,6 +196,10 @@ def test_coverage_and_chat(bundle):
                 "## 四、措施建议",
                 "## 五、说明",
             )
+        )
+        assert all(
+            t in report["answer"]
+            for t in ("全网 雷电预警报告", "实况与预测", "复核建议", "研判依据")
         )
         evidence = report["trace"][-1]["result"]["data"]["evidence"]
         assert len(evidence) >= 3 and all(item["sources"] for item in evidence)
@@ -354,7 +358,9 @@ def test_changed_threshold_splits_coverage_and_cannot_mix_versions(bundle, monke
 
     monkeypatch.setitem(CORE_TOOLS, GRID, switched)
     with TestClient(app) as c:
-        r = c.post("/api/chat", json=dict(message=TIME + " FDR-91 双头第2头 联合研判")).json()
+        r = c.post(
+            "/api/chat", json=dict(message=TIME + " FDR-91 双头第2头 联合研判 起报前一小时")
+        ).json()
         assert r["outcome"] == "partial" and r["completed_steps"] == [1, 2]
         assert "不一致" in r["answer"] and "0.82" not in r["answer"]
         ranges = c.get("/api/capabilities").json()["data"]["forecast_ranges"]
@@ -371,7 +377,7 @@ def test_missing_or_ambiguous_pair_fails_closed(bundle):
     assert not execute_tool("get_data_capabilities", {})["data"]["registered_products"]
     path.unlink()
     assert not call()["ok"]
-    assert execute_tool("query_lightning", dict(start_time=TIME))["ok"]
+    assert execute_tool("query_lightning", dict(start_time=TIME, end_time="2026-06-15 13:45"))["ok"]
 
 
 def test_frame_floor_mock_isolation_and_explicit_forecast(bundle, monkeypatch):
@@ -410,7 +416,7 @@ def test_future_quantities_do_not_run_history(bundle, scope, line, quantity):
         ).json()
         assert [row["tool"] for row in follow["trace"]] == [GRID]
         actual = client.post(
-            "/api/chat", json=dict(message=TIME + " 实况落雷次数", context=r["context"])
+            "/api/chat", json=dict(message=TIME + " 起一小时实况落雷次数", context=r["context"])
         ).json()
         assert [row["tool"] for row in actual["trace"]] == ["query_lightning"]
         prior = client.post(
@@ -484,7 +490,7 @@ def test_change_forecast_origin_never_substitutes_observations(chat, scope, line
     "anchor", ["2026-06-15 13:00 前一小时", "2026-06-15T05:00:00Z 过去1小时", "当前帧前一个小时"]
 )
 def test_joint_to_previous_hour_uses_new_anchor(chat, anchor):
-    first = chat("2026-06-15 12:45 双头第2头 联合研判 FDR-91 风险")
+    first = chat("2026-06-15 12:45 双头第2头 联合研判 起报前一小时 FDR-91 风险")
     assert first["outcome"] == "answered"
     end = "2026-06-15T13:00:00+08:00"
     reply = chat(f"{anchor} FDR-91 走廊实况落雷次数", first, current_frame=end)
@@ -769,18 +775,20 @@ def test_partial_corruption_blocks_reports_even_for_an_intact_head(bundle, chat)
     assert not {GRID, LINE_RISK, RANK, "build_report"}.intersection(data["available_tools"])
     assert "query_lightning" in data["available_tools"]
     assert "本地预警报告" not in result["summary"] and "已停用" in str(result["caveats"])
-    reply = chat(f"{TIME} 双头第2头 生成报告")
+    reply = chat(f"{TIME} 双头第2头 起报前一小时 生成报告")
     assert reply["outcome"] == "error" and "不可用" in reply["answer"]
     assert [t["tool"] for t in reply["trace"]] == ["get_data_capabilities"]
-    assert not call("build_report")["ok"]
-    assert chat(f"{TIME} 全域实况落雷")["outcome"] == "answered"
+    assert not call("build_report", lookback_minutes=60)["ok"]
+    assert chat(f"{TIME} 起一小时全域实况落雷")["outcome"] == "answered"
 
 
-def test_report_collects_product_after_capability_check(chat):
+def test_report_collects_product_and_lookback_before_capability_check(chat):
     pending = chat("生成 2026-06-15 12:45 起的雷电预警报告")
     assert pending["outcome"] == "clarify" and "预测头" in pending["answer"]
-    assert [t["tool"] for t in pending["trace"]] == ["get_data_capabilities"]
-    answer = chat("双头第2头", pending)
+    assert not pending["trace"]
+    lookback = chat("双头第2头", pending)
+    assert lookback["outcome"] == "clarify" and not lookback["trace"]
+    answer = chat("2小时", lookback)
     assert answer["outcome"] == "answered"
     assert [t["tool"] for t in answer["trace"]] == ["get_data_capabilities", "build_report"]
     assert answer["trace"][-1]["result"]["data"]["frame_time"] == TIME
@@ -841,7 +849,7 @@ def test_issue22_verbatim_questions_and_separate_substitutes(bundle, monkeypatch
         (GRID, "全域格点概率", {}),
         (LINE_RISK, "FDR-91 风险", {"line_id": LINE}),
         (RANK, "哪些线路需要重点值守？", {}),
-        ("build_report", "生成报告", {}),
+        ("build_report", "生成报告 起报前一小时", {"lookback_minutes": 60}),
     ],
 )
 @pytest.mark.parametrize("suffix", ["frame", "sidecar"])
@@ -905,7 +913,7 @@ def test_report_rechecks_observations_even_when_text_and_mapping_agree(chat, mon
         return result
 
     monkeypatch.setitem(CORE_TOOLS, "build_report", corrupt)
-    reply = chat(f"{TIME} 双头第2头 生成报告")
+    reply = chat(f"{TIME} 双头第2头 起报前一小时 生成报告")
     assert reply["outcome"] == "error"
     assert [t["tool"] for t in reply["evidence"]] == ["get_data_capabilities"]
     assert set(reply["trace"][-1]["result"]) == {"ok", "tool", "error"}

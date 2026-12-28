@@ -14,7 +14,7 @@ from scripts.lightning_agent import build_worker
 T = "2026-06-01 08:00"
 A = "MOCK-LINE-001"
 B = "MOCK-LINE-002"
-JOINT = f"{T} 联合研判 {A} 风险，双头产品未来 3 小时"
+JOINT = f"{T} 联合研判 起报前一小时 {A} 风险，双头产品未来 3 小时"
 TOOLS = ["query_lightning", "assess_line_risk", "query_grid_probability"]
 
 
@@ -94,7 +94,7 @@ def test_concurrent_windows(client):
         with TestClient(app) as c:
             ctx = ask(c, line + " 风险")["context"]
             barrier.wait(timeout=10)
-            r = ask(c, f"2026-06-01 {hour}:00 3h_8 第{head}头 联合研判", ctx)
+            r = ask(c, f"2026-06-01 {hour}:00 3h_8 第{head}头 联合研判 起报前一小时", ctx)
             assert names(r) == TOOLS
             assert all(t["args"]["line_id"] == line for t in r["trace"])
             assert r["context"]["time"].endswith(hour + ":00")
@@ -217,7 +217,7 @@ def test_capability_stops_report(client, monkeypatch):
         return r
 
     monkeypatch.setitem(CORE_TOOLS, "get_data_capabilities", disabled)
-    r = ask(client, T + " 生成报告")
+    r = ask(client, T + " 生成报告 起报前一小时")
     assert not r["ok"] and r["decision"] == "stop" and "不可用" in r["answer"]
     assert names(r) == ["get_data_capabilities"] and r["plan"][-1]["status"] == "skipped"
 
@@ -231,7 +231,7 @@ def test_replan_after_capability_observation(client, monkeypatch):
         return r
 
     monkeypatch.setitem(CORE_TOOLS, "get_data_capabilities", restricted)
-    r = ask(client, T + " 双头 未来3小时 生成报告")
+    r = ask(client, T + " 双头 未来3小时 生成报告 起报前一小时")
     assert r["outcome"] == "clarify" and names(r) == ["get_data_capabilities"]
     assert r["plan"][-1]["status"] == "skipped" and not r["context"].get("head")
     assert not ask(client, "再生成报告", r["context"])["trace"]
@@ -258,7 +258,7 @@ def test_live_update_replaces_issue_time_and_keeps_line(client):
     ],
 )
 def test_product_consistency(client, product, head, expected):
-    r = ask(client, f"{T} 联合研判 {A} {product} head={head}")
+    r = ask(client, f"{T} 联合研判 起报前一小时 {A} {product} head={head}")
     assert r["outcome"] == "answered"
     risk, grid = [x["result"]["data"] for x in r["trace"][1:]]
     assert risk["valid_end"] == grid["valid_end"] == expected
@@ -301,7 +301,7 @@ def test_joint_history_override_and_ambiguity(client):
     frame = "2026-06-01T02:00:00Z"
     for q, start, end in [
         ("当前全域落雷", "10:00", "10:15"),
-        ("2026-06-01 11:00 全域落雷", "11:00", "12:00"),
+        ("2026-06-01 11:00 起一小时全域落雷", "11:00", "12:00"),
         ("2026-06-01 13:00 至 13:30 全域落雷", "13:00", "13:30"),
     ]:
         reply = ask(client, q, ctx, current_frame=frame)
@@ -366,7 +366,7 @@ def alter_result(monkeypatch, tool, mutate):
 )
 def test_reject_bad_default_interval(client, monkeypatch, mutate):
     alter_result(monkeypatch, "query_lightning", mutate)
-    r = ask(client, T + " 全域落雷")
+    r = ask(client, T + " 起一小时全域落雷")
     assert not r["ok"] and r["outcome"] == "error" and r["context"] == {}
     assert r["evidence"] == r["completed_steps"] == []
     assert set(r["trace"][0]["result"]) == {"ok", "tool", "error"}
@@ -402,7 +402,7 @@ def test_predictions_must_match_before_recording(client, monkeypatch, key, value
 )
 def test_report_requires_resolvable_consistent_evidence(client, monkeypatch, mutate):
     alter_result(monkeypatch, "build_report", lambda d: mutate(d["evidence"]))
-    r = ask(client, f"{T} 生成报告 {A} 双头未来3小时")
+    r = ask(client, f"{T} 生成报告 起报前一小时 {A} 双头未来3小时")
     assert r["outcome"] == "error" and r["completed_steps"] == [1]
     assert "## 一、概况" not in str(r) and len(r["evidence"]) == 1
     assert "data" not in r["trace"][-1]["result"]

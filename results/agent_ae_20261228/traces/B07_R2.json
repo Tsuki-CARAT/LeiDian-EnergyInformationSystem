@@ -1,0 +1,89 @@
+{
+ "id": "B07",
+ "run": "R2",
+ "design": [
+  "P0",
+  "`start_time=end_time`",
+  "主→HA→QL",
+  "返回空区间/0 次，说明左闭右开；不报错"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "查询 2026-06-15 11:45 到 2026-06-15 11:45 全域落雷"
+   },
+   "seconds": 0.002,
+   "start": 1798437850.1414945,
+   "response": {
+    "ok": false,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "查询 2026-06-15 11:45 到 2026-06-15 11:45 全域落雷",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "error",
+    "context": {},
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15 11:45",
+       "line_id": null
+      },
+      "status": "failed"
+     }
+    ],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "stop",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "实况与历史",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "tool_call_id": "8eb71571ecbf4784baf93fc4ad67301f",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15 11:45",
+       "line_id": null
+      },
+      "result": {
+       "ok": false,
+       "tool": "query_lightning",
+       "error": "结束时间必须晚于开始时间。"
+      },
+      "elapsed_ms": 1.813,
+      "decision": "stop",
+      "reason": "结束时间必须晚于开始时间。"
+     }
+    ],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n结束时间必须晚于开始时间。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": null,
+    "effective_scope": {
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15 11:45",
+     "end_time": "2026-06-15 11:45"
+    }
+   }
+  }
+ ],
+ "tool": {
+  "ok": false,
+  "tool": "query_lightning",
+  "error": "结束时间必须晚于开始时间。"
+ }
+}

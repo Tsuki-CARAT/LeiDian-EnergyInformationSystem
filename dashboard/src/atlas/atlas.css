@@ -169,7 +169,7 @@
 .bins{margin-top:10px;display:grid;grid-template-columns:48px repeat(4,1fr);font:17px var(--num);color:var(--sub)}
 .bins b{text-align:right}
 #atlas .more{color:var(--ice);padding:8px 12px;border-radius:6px;background:#143038;font-size:17px}
-#atlas .assistant{grid-row:2/5;padding-top:22px}
+#atlas .assistant{grid-row:2/-1;padding:22px 0}
 #atlas .assistant button{padding:10px 12px}
 .blank{grid-row:3;display:grid;place-content:center;text-align:center;gap:35px}
 .blank button{color:var(--ice)}

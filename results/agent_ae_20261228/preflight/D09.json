@@ -1,0 +1,10 @@
+{
+  "id": "D09",
+  "priority": "P1",
+  "input": "模拟预测子 Agent 超时",
+  "expected_route": "主→PA 失败→部分汇总",
+  "assertion": "说明预测部分不可用；不编造；其他子结果保留",
+  "environment": "E2 RulePlanner + local data",
+  "result": "阻塞",
+  "blocker": "设计报告仅提供场景摘要，没有给出可逐字复现的完整多轮输入或 UI/网络操作"
+}

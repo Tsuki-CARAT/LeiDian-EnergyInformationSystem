@@ -1,7 +1,7 @@
 """Render claims from structured tool fields. The verifier repeats this at the trust boundary."""
 
 from agent.data_provider import data_source, observations, parse_time, provider, usage_note
-from agent.measures import REPORT_PRIORITIES
+from agent.durations import duration_label
 
 RISK_NOTE = "按额外合成杆塔表逐塔聚合，风险分不是跳闸概率。"
 LOCAL_RISK_NOTE = "按全部杆塔所在格的原始概率聚合，风险分不是跳闸概率。"
@@ -32,7 +32,11 @@ def report_risk_note(meta):
 def caveats(name, data):
     notes = [usage_note()]
     if name == "query_lightning":
-        notes.append("按事件时间左闭右开统计，走廊按杆塔所在格去重。")
+        notes.append("统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。")
+        if data.get("detail"):
+            notes.append("格点行列从 0 开始。")
+        elif data["active_cells"] > len(data["hotspots"]):
+            notes.append("格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。")
         if data["is_mock"]:
             notes.append("样例没有雷电流，强度及极性不可用。")
     elif name == "query_grid_probability":
@@ -56,7 +60,7 @@ def caveats(name, data):
     elif name == "build_report":
         notes.extend([forecast_note(data), report_risk_note(data)])
     elif name == "search_measures":
-        notes.append("本地教学措施，按优先级筛选，须专业复核。")
+        notes.append("历史记录不代表当前缺陷。库内优先级不等于施工顺序，具体方案须专业复核。")
     elif name == "get_data_capabilities":
         if data["is_mock"]:
             notes.extend([PRODUCT_NOTE, "显式选择产品和预测头时仅使用独立合成测试场。"])
@@ -77,22 +81,105 @@ def verdict(row):
     )
 
 
+def hotspot_summary(data):
+    """Distinguish a ranked sample from the complete set of cells with observations."""
+    cells = data["hotspots"]
+    if not cells:
+        return ""
+    shown = len(cells)
+    active = data["active_cells"]
+    total = data["total_strokes"]
+    listing = "、".join(f"{c['cell_id']}（{c['count']} 次）" for c in cells)
+    if active == shown:
+        return f"全部 {active} 个活跃格点为 {listing}，合计 {total} 次。"
+    if cells[0]["count"] * active == total:
+        ids = "、".join(str(c["cell_id"]) for c in cells)
+        return (
+            f"{active} 个活跃格点各有 {cells[0]['count']} 次落雷，合计 {total} 次。"
+            f"按编号列出前 {shown} 个格点 {ids}。"
+        )
+    subtotal = sum(c["count"] for c in cells)
+    return (
+        f"热点格点（按落雷次数取前 {shown} 个）为 {listing}。\n"
+        f"前 {shown} 个格点共 {subtotal} 次（占 {subtotal / total:.1%}），"
+        f"其余 {active - shown} 个格点共 {total - subtotal} 次，合计 {total} 次。"
+    )
+
+
 def lightning(data):
     start, end = (parse_time(data[key]) for key in ("start_time", "end_time"))
+    if detail := data.get("detail"):
+        order = {
+            "peak": "按绝对电流从大到小",
+            "latest": "按时间从晚到早",
+            "time": "按时间从早到晚",
+        }[detail["order"]]
+        scope = f"{data['line_id']} 走廊" if data["line_id"] else "全域"
+        title = f"{scope} · {detail['sign'] or '落雷'}明细 · {order}"
+        period = f"北京时间 {start:%Y-%m-%d %H:%M:%S} 至 {end:%Y-%m-%d %H:%M:%S}"
+        if not detail["items"]:
+            return f"{title}\n\n{period}，没有符合条件的记录。"
+        total, size, page = detail["total"], detail["size"], detail["page"]
+        if detail.get("limited"):
+            title += f" · 前 {size} 条" if total >= size else f" · 仅有 {total} 条"
+        else:
+            title += f" · 共 {total} 条"
+            if total > size:
+                title += f" · 第 {page}/{(total + size - 1) // size} 页"
+        rows = [
+            title,
+            "",
+            period,
+            "",
+            "|序号|北京时间|格点|行|列|极性|电流（kA）|",
+            "|---:|---|---:|---:|---:|---|---:|",
+        ]
+        for i, row in enumerate(detail["items"], (page - 1) * size + 1):
+            rows.append(
+                f"|{i}|{row['event_time'][11:23]}|{row['cell_id']}|{row['row']}|"
+                f"{row['col']}|{row['polarity']}|{row['current_ka']:+g}|"
+            )
+        return "\n".join(rows)
+    seconds = (end - start).total_seconds()
+    duration = (
+        "0分钟"
+        if seconds == 0
+        else duration_label(int(seconds // 60))
+        if seconds % 60 == 0
+        else f"{seconds:g}秒"
+    )
     summary = (
-        f"{data['line_id'] or '全域'} 北京时间 [{start.isoformat(' ')}, {end.isoformat(' ')}) "
+        f"{data['line_id'] or '全域'} 北京时间 [{start.isoformat(' ')}, {end.isoformat(' ')})，共{duration}，"
         f"{'模拟' if data['is_mock'] else '入格'}落雷 {data['total_strokes']} 次，活跃格 {data['active_cells']} 个。"
     )
     if not data["is_mock"]:
+        if data.get("only_sign"):
+            summary = "仅统计" + data["only_sign"] + "。" + summary
+        if data.get("mean_abs_ka") is not None:
+            summary += f"平均绝对电流 {data['mean_abs_ka']:.1f} kA。"
+        if not seconds:
+            summary += "起止相同，左闭右开区间为空。"
+        elif start != parse_time(data["frame_time"]):
+            summary += (
+                f"首帧按 {parse_time(data['frame_time']):%H:%M} 对齐，仅计入实际区间内的事件。"
+            )
         peak = data["max_current_ka"]
         summary += f"正闪 {data['positive']} 次，负闪 {data['negative']} 次。"
         summary += f"最大绝对电流 {peak:g} kA。" if peak is not None else "无落雷，无电流峰值。"
-        if data["hotspots"]:
+        if peak is not None and "positive_peak_ka" in data:
             summary += (
-                "热点格点（编号与次数）"
-                + "、".join(f"{c['cell_id']}（{c['count']} 次）" for c in data["hotspots"])
+                "分极性绝对峰值为"
+                + "、".join(
+                    label + ("无记录" if value is None else f" {value:g} kA")
+                    for label, value in (
+                        ("正闪", data["positive_peak_ka"]),
+                        ("负闪", data["negative_peak_ka"]),
+                    )
+                )
                 + "。"
             )
+        if data["hotspots"]:
+            summary += "\n" + hotspot_summary(data)
     return summary
 
 
@@ -108,10 +195,16 @@ def grid(data):
                 if value is None
                 else f"有落雷条件下的{label}预测，格均 {value['mean']:.4g} {value['unit']}，最大 {value['maximum']:.4g} {value['unit']}。"
             )
+        if cell is not None:
+            row, col = divmod(cell, 71)
+            return (
+                f"{data['frame_time']} 格点 {cell} 的未平滑落雷概率为 {data['prob_mean'] * 100:.5g}%。"
+                f"行列从 0 开始，cell_id = 行 × 71 + 列 = {row} × 71 + {col}。" + "".join(parts)
+            )
         return (
             f"{data['frame_time']} {scope}未平滑概率均值 {data['prob_mean']:.4%}，"
             f"最大 {data['prob_max']:.2%}（格点 {data['top_cells'][0]['cell_id']}），"
-            f"概率 ≥ {data['query_threshold']} 的格点 {data['cells_ge_threshold']} 个，"
+            f"概率 ≥ {data['query_threshold']:.7g} 的格点 {data['cells_ge_threshold']} 个，"
             f"≥ 0.35 的格点 {data['cells_ge_expose']} 个。" + "".join(parts)
         )
     return (
@@ -126,7 +219,12 @@ def line(data):
 
 def ranking(data):
     dist = "、".join(f"{k} {data['level_distribution'][k]} 条" for k in "红橙黄蓝")
-    return data["frame_time"] + " " + dist + "。" + " ".join(verdict(row) for row in data["rank"])
+    count = len(data["rank"])
+    total = sum(data["level_distribution"].values())
+    label = f"按风险分列出前 {count} 条线路。" if count < total else ""
+    return f"{data['frame_time']} 全网 {total} 条线路，{dist}。{label}" + " ".join(
+        verdict(row) for row in data["rank"]
+    )
 
 
 def capabilities(data):
@@ -155,7 +253,7 @@ RENDERERS = {
 def report_markdown(meta, evidence):
     """Render the entire document, including every table row, from cited evidence."""
     source = provider() if data_source() == "mock" else observations()
-    by_tool = {ev["tool"]: ev for ev in evidence}
+    by_tool = {ev["tool"]: ev for ev in reversed(evidence)}
     grid = by_tool["query_grid_probability"]
     rank = by_tool["rank_risk_lines"]
     strikes = by_tool["query_lightning"]
@@ -163,6 +261,12 @@ def report_markdown(meta, evidence):
     focus = ""
     if risk := by_tool.get("assess_line_risk"):
         focus = f"关注线路 {risk['data']['verdict']} [{risk['id']}]\n\n"
+        focus += "".join(
+            f"{ev['summary']} [{ev['id']}]\n\n"
+            for ev in evidence
+            if ev["tool"] in ("query_grid_probability", "query_lightning")
+            and ev["data"].get("line_id")
+        )
     rows = rank["data"]["rank"]
     table = ["|线路|风险分|等级|暴露/总基数|", "|---|---:|---|---:|"]
     table.extend(
@@ -171,11 +275,20 @@ def report_markdown(meta, evidence):
     )
     measures = [ev for ev in evidence if ev["tool"] == "search_measures"]
     recommendations = [
-        f"- {level}色（本次 {rank['data']['level_distribution'][level]} 条 {r}，优先级 {priority}）"
-        f" [{ev['id']}] {ev['summary']}"
-        for (level, priority), ev in zip(REPORT_PRIORITIES.items(), measures)
+        f"- {ev['query']['line_id']} · {ev['query']['risk_level']}色 [{ev['id']}] {ev['summary']}"
+        for ev in measures
     ]
-    if len(measures) < len(REPORT_PRIORITIES):
+    if meta["is_mock"]:
+        recommendations = [
+            f"- {ev['query']['risk_level']}色 [{ev['id']}] {ev['summary']}" for ev in measures
+        ]
+    else:
+        # Machine-readable provenance for the standalone audit export.
+        for ev in measures:
+            recommendations.extend(
+                f"- {r['measure_id']} priority={r['priority']}" for r in ev["data"]["items"]
+            )
+    if not measures:
         recommendations.append("本地措施库不可用，暂不提供建议。")
     mapping = "\n".join(
         f"- [{ev['id']}] {ev['tool']} → {', '.join(ev['sources'])}" for ev in evidence
@@ -186,12 +299,12 @@ def report_markdown(meta, evidence):
             f"{'教学模拟' if meta.get('is_mock') else '本地历史预测'} · {meta['frame_time']} · {meta['product']} · 接口 {source.version} · 65×71 格。{forecast_note(meta)} {g}",
             f"线路红、橙、黄下限分别为 0.50、0.35、0.20，其余蓝。暴露阈值 0.35。{r}",
             "## 二、风险研判",
-            f"{grid['summary']} {g}\n\n{rank['summary']} {r}\n\n起报前一小时 {strikes['summary']} {s}",
+            f"{grid['summary']} {g}\n\n{rank['summary']} {r}\n\n起报前{duration_label(meta['lookback_minutes'])} {strikes['summary']} {s}",
             "## 三、重点线路",
             f"逐塔取格点概率后求均值，乘以电压与历史故障系数。{r}",
             focus + "\n".join(table),
             "## 四、措施建议",
-            "按项目分级策略选取适用 10 kV 的同优先级条目，同级按措施编号排序。零条线路的等级仅作预案参考，分级对应关系不代表规程要求。",
+            "按目标线路的风险等级、历史档案和作业阶段筛选，具体执行条件须专业复核。",
             "\n".join(recommendations),
             "## 五、说明",
             usage_note() + report_risk_note(meta),

@@ -183,7 +183,7 @@ def republish_risk(root):
         ("当前帧线路风险", "FDR-92", "risk"),
         ("当前帧 FDR-91 风险", "那 FDR-92 呢？", "risk"),
         ("当前帧 FDR-91 风险", "那 FDR-92 呢？", "threshold"),
-        ("当前帧 FDR-91 联合研判", "那 FDR-92 呢？", "withdraw"),
+        ("当前帧 FDR-91 联合研判 起报前一小时", "那 FDR-92 呢？", "withdraw"),
         ("当前帧全域格点概率", "哪些线路需要重点值守？", "threshold"),
     ],
 )
@@ -224,7 +224,7 @@ def test_binding_survives_multiple_turns_and_explicit_changes(client, history, p
     # A different spelling of the same issue cannot drop the digest, even on budget exhaustion.
     limited = post_chat(client, "2026-06-15 12:45 FDR-92 风险", second, context, max_iterations=1)
     assert limited.status_code == 503
-    observed = post_chat(client, "单独查该线路实况落雷", second, context).json()
+    observed = post_chat(client, "单独查该线路前一小时实况落雷", second, context).json()
     assert [row["tool"] for row in observed["trace"]] == ["query_lightning"]
     for q in ("那当前帧呢？", "2026-06-15 13:00 FDR-92 风险"):
         next_turn = post_chat(client, q, second, context).json()
@@ -234,7 +234,7 @@ def test_binding_survives_multiple_turns_and_explicit_changes(client, history, p
         )
     changed = post_chat(client, "3h_8 第2头", second, context).json()
     assert changed["context"]["replay_binding"]["product"] == "3h_8"
-    missing = post_chat(client, "当前帧联合研判", gap, context).json()
+    missing = post_chat(client, "当前帧联合研判 起报前一小时", gap, context).json()
     assert missing["outcome"] == "partial"
     assert missing["context"]["replay_binding"]["sidecar_sha256"] is None
 

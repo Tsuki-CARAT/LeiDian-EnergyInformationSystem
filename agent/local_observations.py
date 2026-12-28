@@ -7,7 +7,7 @@ from pathlib import Path
 
 import polars as pl
 
-from agent.data_provider import DAY, LOCAL, ROOT, DataError, ToolInputError, read_json
+from agent.data_provider import DAY, HISTORY_END, LOCAL, ROOT, DataError, ToolInputError, read_json
 
 POINTS = "lightning_points_202606.csv"
 LINES = "lines.csv"
@@ -43,7 +43,7 @@ class LocalObservations:
     """Verified June observations. Calendar bounds include windows without events."""
 
     start = DAY
-    end = datetime(2026, 7, 1, tzinfo=LOCAL)
+    end = HISTORY_END
     is_mock = False
     sources = FILES
     product = None
@@ -112,6 +112,22 @@ class LocalObservations:
         if line_id not in self.lines:
             raise ToolInputError("未知线路，请使用本地台账中的线路编号。")
         return self.lines[line_id]
+
+    def corridor_history(self, line_id, end, start=None):
+        """Summarise only the available June archive preceding this decision."""
+        cells = set(self.line(line_id)["cells"])
+        scope = self._events.filter(
+            (pl.col("time") < end.replace(tzinfo=None)) & pl.col("cell_id").is_in(list(cells))
+        )
+        if start is not None:
+            scope = scope.filter(pl.col("time") >= start.replace(tzinfo=None))
+        counts = scope.group_by("cell_id").len().sort(["len", "cell_id"], descending=[True, False])
+        return dict(
+            total=scope.height,
+            active=counts.height,
+            peak=counts["cell_id"][0] if counts.height else None,
+            peak_count=counts["len"][0] if counts.height else 0,
+        )
 
     def events(self, start: datetime, end: datetime):
         """Yield only the requested slice, preserving duplicate strokes and milliseconds."""

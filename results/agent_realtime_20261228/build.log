@@ -1,0 +1,14 @@
+
+> build
+> node node_modules/vite/bin/vite.js build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 70 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       0.37 kB │ gzip:   0.30 kB
+dist/assets/shanghai-DwVjOzDU.js  1,850.95 kB
+dist/assets/index-CyvPIA3V.css       46.28 kB │ gzip:  11.28 kB
+dist/assets/index-B3XsPmhZ.js       334.62 kB │ gzip: 132.85 kB
+✓ built in 3.05s

@@ -36,9 +36,9 @@ $payload = @{start_time="2026-06-15 11:45"; end_time="2026-06-15 12:45"; line_id
 Invoke-RestMethod "$api/tools/query_lightning" -Method Post -ContentType "application/json" -Body $payload
 ```
 
-- 数据源为 `lightning_points_202606.csv`，走廊查询还使用 `lines.csv` 和 `towers.csv`。使用教学包约定的 2026 年 6 月北京时间，带偏移的时间先换算。仅计 `in_grid=1`。落雷按精确事件时间落入左闭右开区间，缺省一小时，最长 24 小时。起止不能越界。帧起点向下对齐至 15 分钟，首尾帧只计指定区间内事件。
+- 数据源为 `lightning_points_202606.csv`，走廊查询还使用 `lines.csv` 和 `towers.csv`。使用教学包约定的 2026 年 6 月北京时间，带偏移的时间先换算。仅计 `in_grid=1`。落雷按精确事件时间落入左闭右开区间，须明确起止时间或可计算的时长，可跨多天，起止不能越界。帧起点向下对齐至 15 分钟，首尾帧只计指定区间内事件。
 - 线路走廊使用杆塔格点集合，同格多塔只筛选一次，同一时刻的多条回击仍分别计数。热点按次数降序、格点编号升序排列。正负闪按电流正负统计，零电流只计总数。全窗 `max_current_ka` 和逐帧 `max_abs_ka` 取绝对值峰值，单位 kA。无落雷时保留零帧，峰值为 null。2 km 格点不能用于单塔定位。
-- 回放与报告可共用 `execute_tool("query_lightning", args)`。传入当前帧时按该历史帧查询，追问只换线路时原样回传 `context`。报告需要的前一小时以起报帧为右端点。历史观测不等于在线监测。
+- 回放与报告可共用 `execute_tool("query_lightning", args)`。传入当前帧时按该历史帧查询，追问只换线路时原样回传 `context`。报告按用户确认的分钟数回看，以起报帧为右端点。历史观测不等于在线监测。
 
 ## 独立复算与回归
 

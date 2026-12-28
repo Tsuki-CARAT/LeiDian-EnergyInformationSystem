@@ -1,0 +1,41 @@
+{
+  "id": "B08",
+  "priority": "P0",
+  "input": "查询未来时刻实况落雷",
+  "expected_route": "主→CA→GDC",
+  "assertion": "说明实况不可用，不伪造未来落雷；给可回答替代",
+  "environment": "E2 RulePlanner + local data",
+  "actual": {
+    "ok": true,
+    "outcome": "clarify",
+    "planner": "rule",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n请说明完整的预测窗口，例如双头产品未来 3 小时。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "plan": [],
+    "trace": [],
+    "clarification": {
+      "kind": "rephrase",
+      "prompt": "请说明完整的预测窗口，例如双头产品未来 3 小时。",
+      "reason": "rephrase",
+      "missing": [],
+      "known": {},
+      "requires_confirmation": false,
+      "timezone": "Asia/Shanghai",
+      "question": "请说明完整的预测窗口，例如双头产品未来 3 小时。"
+    },
+    "effective_scope": {},
+    "sources": []
+  },
+  "tool_names": [],
+  "result": "通过",
+  "checks": {
+    "returned_structured_result": true,
+    "tool_names": [],
+    "declared_tools_found": null,
+    "trace_has_parent_child_fields": false
+  }
+}

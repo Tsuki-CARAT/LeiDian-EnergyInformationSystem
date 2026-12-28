@@ -8,11 +8,12 @@ from urllib.parse import urlsplit
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from langchain_openai import ChatOpenAI
-from openai import APITimeoutError
+from openai import APIStatusError, APITimeoutError
 from pydantic import ValidationError
 
 from agent.data_provider import DAY, END, MAX_CELL_ID, DataError, data_source, parse_time, provider
 from agent.planner import TIME, RulePlanner, offered_step, render_evidence
+from agent.progress import emit
 from scripts.agent_tools import TOOL_INPUTS, TOOL_SCHEMAS
 
 
@@ -153,35 +154,62 @@ class OpenAIPlanner:
             return "OpenAIPlanner · 模型请求失败"
         return "OpenAIPlanner · 兼容接口已响应，本地核验"
 
+    def bind(self):
+        return ChatOpenAI(**settings(), temperature=0, timeout=20, max_retries=0).bind_tools(
+            LC_TOOLS
+        )
+
     def invoke(self, messages):
         try:
             if self.bound is None:
-                self.bound = ChatOpenAI(
-                    **settings(), temperature=0, timeout=20, max_retries=0
-                ).bind_tools(LC_TOOLS)
+                self.bound = self.bind()
             self.attempts += 1
-            reply = self.bound.invoke(messages)
+            emit("model_started", attempt=self.attempts)
+            try:
+                reply = self.bound.invoke(messages)
+            except Exception:
+                emit("model_finished", attempt=self.attempts, ok=False)
+                raise
             self.responses += 1
+            emit("model_finished", attempt=self.attempts, ok=True)
             return reply
         except PlannerError:
             raise
         except (TimeoutError, APITimeoutError):
             raise PlannerError("数据不可用，模型请求超时，请稍后再试。") from None
+        except APIStatusError as exc:
+            reason = {
+                401: "模型认证失败，请核对本机密钥。",
+                402: "模型账户余额不足，请检查余额。",
+                429: "模型请求过于频繁，请稍后再试。",
+            }.get(exc.status_code, "模型服务请求失败，请核对服务地址与模型设置。")
+            raise PlannerError(reason) from None
         except Exception:
             raise PlannerError("数据不可用，模型接口调用失败，请检查服务和配置。") from None
+
+    def messages(self, state, option):
+        if data_source() != "mock":
+            raise PlannerError("数据不可用，外部规划仅开放模拟模式。本地历史请使用 RulePlanner。")
+        tasks = safe_tasks(state["plan"].steps)
+        if option:
+            (extra,) = safe_tasks([option])
+            tasks.append(dict(extra, optional=True))
+        return model_messages(state, tasks)
+
+    def check_args(self, call, expected, state):
+        name = call["name"]
+        try:
+            if normalized(name, call["args"]) != normalized(name, expected):
+                raise PlannerError("模型更改了查询参数或范围，拒绝执行。")
+        except ValidationError:
+            raise PlannerError("模型工具参数不符合接口规范，拒绝执行。") from None
 
     def chat(self, state):
         plan = state["plan"]
         if plan.prompt or plan.refuse or state["problem"]:
             return RulePlanner().chat(state)
-        if data_source() != "mock":
-            raise PlannerError("数据不可用，外部规划仅开放模拟模式。本地历史请使用 RulePlanner。")
-        tasks = safe_tasks(plan.steps)
         option = offered_step(state)
-        if option:
-            (extra,) = safe_tasks([option])
-            tasks.append(dict(extra, optional=True))
-        reply = self.invoke(model_messages(state, tasks))
+        reply = self.invoke(self.messages(state, option))
         if (
             not isinstance(reply, AIMessage)
             or reply.invalid_tool_calls
@@ -235,9 +263,5 @@ class OpenAIPlanner:
             or any(row["tool_call_id"] == identifier for row in state["trace"])
         ):
             raise PlannerError("模型工具调用编号无效或重复，拒绝执行。")
-        try:
-            if normalized(name, call["args"]) != normalized(name, expected):
-                raise PlannerError("模型更改了查询参数或范围，拒绝执行。")
-        except ValidationError:
-            raise PlannerError("模型工具参数不符合接口规范，拒绝执行。") from None
+        self.check_args(call, expected, state)
         return AIMessage(content="", tool_calls=[dict(id=identifier, name=name, args=expected)])

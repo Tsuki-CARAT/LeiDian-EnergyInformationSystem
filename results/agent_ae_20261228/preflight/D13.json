@@ -1,0 +1,10 @@
+{
+  "id": "D13",
+  "priority": "P1",
+  "input": "两个独立会话并发问 FDR-05/FDR-01",
+  "expected_route": "主→LA",
+  "assertion": "不串话；各自 trace 与上下文隔离",
+  "environment": "E2 RulePlanner + local data",
+  "result": "阻塞",
+  "blocker": "设计报告仅提供场景摘要，没有给出可逐字复现的完整多轮输入或 UI/网络操作"
+}

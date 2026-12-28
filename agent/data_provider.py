@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import re
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -22,6 +23,9 @@ COUNT = 96
 MAX_CELL_ID = 4614
 DAY = datetime(2026, 6, 1, tzinfo=LOCAL)
 END = DAY + timedelta(days=1)
+# The longest supported observation source is the complete June publication.
+HISTORY_END = datetime(2026, 7, 1, tzinfo=LOCAL)
+HISTORY_MINUTES = (HISTORY_END - DAY) // timedelta(minutes=1)
 LIMIT = "纯模拟历史回放，落雷事件复用共享样例。2 km 格点仅供教学，不能定位单塔或用于生产。"
 LOCAL_LIMIT = "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
 
@@ -55,14 +59,40 @@ def usage_note():
     return LIMIT if data_source() == "mock" else LOCAL_LIMIT
 
 
+class InvalidEndOfDay(ToolInputError):
+    def __init__(self, day: str):
+        self.day = day
+        super().__init__(
+            f"你想统计到 {day} 当天结束，还是再往后？"
+            f"当天结束可写“{day} 24:00”。超过 24 点请写出次日的日期和时刻。"
+        )
+
+
+def normalize_midnight(value: str) -> str:
+    """Roll 24:00 forward in the stated zone, before converting to Beijing time."""
+    if value[11:14] != "24:" or not re.match(r"^\d{4}-\d{2}-\d{2}[ T]", value):
+        return value
+    day = value[:10]
+    try:
+        tomorrow = datetime.fromisoformat(day).date() + timedelta(days=1)
+    except (ValueError, OverflowError):
+        raise ToolInputError(f"{day} 不是有效的日末日期，请核对年月日。") from None
+    # Validate before parsing, including fractional seconds beyond Python's precision.
+    if not re.fullmatch(r"24:00(?::00(?:\.0+)?)?(?:Z|[+-]\d\d:\d\d)?", value[11:]):
+        raise InvalidEndOfDay(day)
+    return tomorrow.isoformat() + value[10] + "00" + value[13:]
+
+
 def parse_time(value: str) -> datetime:
     try:
         if not isinstance(value, str) or ":" not in value or len(value.strip()) < 16:
             raise ValueError()
-        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(normalize_midnight(value.strip()).replace("Z", "+00:00"))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=LOCAL)
         return dt.astimezone(LOCAL)
+    except ToolInputError:
+        raise
     except (ValueError, OverflowError):
         raise ToolInputError("时间格式无效，请提供日期和时分，例如 2026-06-01 08:00。") from None
 

@@ -16,7 +16,7 @@ run_agent = partial(run, planner="rule")
 
 T = "2026-06-01 08:00"
 LINE = "MOCK-LINE-001"
-JOINT = f"{T} 联合研判 {LINE} 风险"
+JOINT = f"{T} 联合研判 起报前一小时 {LINE} 风险"
 CASES = [
     ("AQ1 单线", f"{T} {LINE} 线路风险", "assess_line_risk", "answered"),
     ("AQ2 排行", f"{T} 哪些线路需要重点值守", "rank_risk_lines", "answered"),
@@ -28,7 +28,12 @@ CASES = [
     ),
     ("AQ4 联合研判", JOINT, "query_lightning assess_line_risk query_grid_probability", "answered"),
     ("AQ5 措施", f"{LINE} 有哪些防雷措施", "search_measures", "answered"),
-    ("AQ6 报告", f"{T} 生成预警报告", "get_data_capabilities build_report", "answered"),
+    (
+        "AQ6 报告",
+        f"{T} 生成预警报告 起报前一小时",
+        "get_data_capabilities build_report",
+        "answered",
+    ),
     ("AQ7 带电作业", "明天带电作业安全吗", "get_data_capabilities", "refused"),
     ("AQ8 巡检", "未来 24 小时可以安排巡检吗", "get_data_capabilities", "refused"),
     ("AQ9 缺时间", f"{LINE} 风险如何", "", "clarify"),

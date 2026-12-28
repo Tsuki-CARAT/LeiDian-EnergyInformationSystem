@@ -1,0 +1,608 @@
+{
+ "id": "C12",
+ "run": "M2",
+ "design": [
+  "P1",
+  "多轮中切换“实时/历史/预测”大屏问句",
+  "主→RA/HA/PA",
+  "上下文切换正确；回放模式标注；不混用实时与历史"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "现在实时落雷怎么样？",
+    "current_frame": "2026-06-15T04:45:00Z",
+    "replay": {
+     "product": "1h_3h",
+     "head": 2,
+     "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f"
+    }
+   },
+   "seconds": 0.882,
+   "start": 1798439771.4109368,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 2,
+    "model_responses": 2,
+    "rendering": "verified_refs",
+    "query": "现在实时落雷怎么样？",
+    "mode": "DeepSeek · 本地核验",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "start_time": "2026-06-15T12:45:00+08:00",
+     "end_time": "2026-06-15T13:00:00+08:00",
+     "replay_binding": {
+      "product": "1h_3h",
+      "head": 2,
+      "frame_time": "2026-06-15T12:45:00+08:00",
+      "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f"
+     }
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "args": {
+       "start_time": "2026-06-15T12:45:00+08:00",
+       "end_time": "2026-06-15T13:00:00+08:00",
+       "line_id": null
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "call_00_bZRUBQmuxAAIQAeoWuOa9889",
+      "tool": "query_lightning",
+      "sources": [
+       "lightning_points_202606.csv"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "实况与历史",
+      "mode": "DeepSeek · 本地核验",
+      "subgraph": "实况与历史",
+      "parent_agent": "主智能体",
+      "child_agent": "实况与历史",
+      "tool": "query_lightning",
+      "tool_call_id": "call_00_bZRUBQmuxAAIQAeoWuOa9889",
+      "args": {
+       "start_time": "2026-06-15T12:45:00+08:00",
+       "end_time": "2026-06-15T13:00:00+08:00",
+       "line_id": null
+      },
+      "result": {
+       "ok": true,
+       "tool": "query_lightning",
+       "query": {
+        "start_time": "2026-06-15T12:45:00+08:00",
+        "end_time": "2026-06-15T13:00:00+08:00",
+        "line_id": null,
+        "top_n": 5,
+        "allow_empty": false
+       },
+       "data": {
+        "requested_time": "2026-06-15T12:45:00+08:00",
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": null,
+        "is_mock": false,
+        "data_version": "csv-v2-202606",
+        "line_id": null,
+        "start_time": "2026-06-15T12:45:00+08:00",
+        "end_time": "2026-06-15T13:00:00+08:00",
+        "total_strokes": 2319,
+        "active_cells": 571,
+        "max_current_ka": 148.2,
+        "current_unit": "kA",
+        "positive": 1045,
+        "negative": 1274,
+        "frames": [
+         {
+          "frame_time": "2026-06-15T12:45:00+08:00",
+          "count": 2319,
+          "max_abs_ka": 148.2,
+          "positive": 1045,
+          "negative": 1274
+         }
+        ],
+        "hotspots": [
+         {
+          "cell_id": 2806,
+          "count": 92
+         },
+         {
+          "cell_id": 2878,
+          "count": 88
+         },
+         {
+          "cell_id": 2807,
+          "count": 72
+         },
+         {
+          "cell_id": 2877,
+          "count": 70
+         },
+         {
+          "cell_id": 2805,
+          "count": 61
+         }
+        ],
+        "positive_peak_ka": 148.2,
+        "negative_peak_ka": 109.0
+       },
+       "sources": [
+        "lightning_points_202606.csv"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+        "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+       ],
+       "summary": "全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。\n热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。\n前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。"
+      },
+      "elapsed_ms": 37.142,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。\n\n全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。\n热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。\n前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "lightning_points_202606.csv"
+    ],
+    "answer": "历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。\n\n全域 北京时间 [2026-06-15 12:45:00+08:00, 2026-06-15 13:00:00+08:00)，共15分钟，入格落雷 2319 次，活跃格 571 个。正闪 1045 次，负闪 1274 次。最大绝对电流 148.2 kA。分极性绝对峰值为正闪 148.2 kA、负闪 109 kA。\n热点格点（按落雷次数取前 5 个）为 2806（92 次）、2878（88 次）、2807（72 次）、2877（70 次）、2805（61 次）。\n前 5 个格点共 383 次（占 16.5%），其余 566 个格点共 1936 次，合计 2319 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": null,
+    "effective_scope": {
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "start_time": "2026-06-15T12:45:00+08:00",
+     "end_time": "2026-06-15T13:00:00+08:00"
+    },
+    "replay_note": "历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。"
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_3h",
+     "head": 2,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T15:45:00+08:00",
+     "start_time": "2026-06-15T12:45:00+08:00",
+     "end_time": "2026-06-15T13:00:00+08:00",
+     "replay_binding": {
+      "product": "1h_3h",
+      "head": 2,
+      "frame_time": "2026-06-15T12:45:00+08:00",
+      "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f"
+     }
+    },
+    "message": "查询 2026-06-15 11:45–12:45 全域实况落雷"
+   },
+   "seconds": 0.942,
+   "start": 1798439772.2930381,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 2,
+    "model_responses": 2,
+    "rendering": "verified_refs",
+    "query": "查询 2026-06-15 11:45–12:45 全域实况落雷",
+    "mode": "DeepSeek · 本地核验",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "实况与历史",
+      "tool": "query_lightning",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15 12:45",
+       "line_id": null
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "call_00_uJ2b2GvyQspxPxx3Dah03873",
+      "tool": "query_lightning",
+      "sources": [
+       "lightning_points_202606.csv"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "实况与历史",
+      "mode": "DeepSeek · 本地核验",
+      "subgraph": "实况与历史",
+      "parent_agent": "主智能体",
+      "child_agent": "实况与历史",
+      "tool": "query_lightning",
+      "tool_call_id": "call_00_uJ2b2GvyQspxPxx3Dah03873",
+      "args": {
+       "start_time": "2026-06-15 11:45",
+       "end_time": "2026-06-15 12:45",
+       "line_id": null
+      },
+      "result": {
+       "ok": true,
+       "tool": "query_lightning",
+       "query": {
+        "start_time": "2026-06-15 11:45",
+        "end_time": "2026-06-15 12:45",
+        "line_id": null,
+        "top_n": 5,
+        "allow_empty": false
+       },
+       "data": {
+        "requested_time": "2026-06-15 11:45",
+        "frame_time": "2026-06-15T11:45:00+08:00",
+        "product": null,
+        "is_mock": false,
+        "data_version": "csv-v2-202606",
+        "line_id": null,
+        "start_time": "2026-06-15T11:45:00+08:00",
+        "end_time": "2026-06-15T12:45:00+08:00",
+        "total_strokes": 3101,
+        "active_cells": 815,
+        "max_current_ka": 91.1,
+        "current_unit": "kA",
+        "positive": 1615,
+        "negative": 1486,
+        "frames": [
+         {
+          "frame_time": "2026-06-15T11:45:00+08:00",
+          "count": 626,
+          "max_abs_ka": 37.1,
+          "positive": 412,
+          "negative": 214
+         },
+         {
+          "frame_time": "2026-06-15T12:00:00+08:00",
+          "count": 584,
+          "max_abs_ka": 57.2,
+          "positive": 343,
+          "negative": 241
+         },
+         {
+          "frame_time": "2026-06-15T12:15:00+08:00",
+          "count": 630,
+          "max_abs_ka": 91.1,
+          "positive": 332,
+          "negative": 298
+         },
+         {
+          "frame_time": "2026-06-15T12:30:00+08:00",
+          "count": 1261,
+          "max_abs_ka": 71.8,
+          "positive": 528,
+          "negative": 733
+         }
+        ],
+        "hotspots": [
+         {
+          "cell_id": 2877,
+          "count": 57
+         },
+         {
+          "cell_id": 2172,
+          "count": 53
+         },
+         {
+          "cell_id": 2243,
+          "count": 52
+         },
+         {
+          "cell_id": 2313,
+          "count": 49
+         },
+         {
+          "cell_id": 2242,
+          "count": 43
+         }
+        ],
+        "positive_peak_ka": 61.8,
+        "negative_peak_ka": 91.1
+       },
+       "sources": [
+        "lightning_points_202606.csv"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+        "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+       ],
+       "summary": "全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。\n热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。\n前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。"
+      },
+      "elapsed_ms": 30.728,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。\n热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。\n前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "lightning_points_202606.csv"
+    ],
+    "answer": "全域 北京时间 [2026-06-15 11:45:00+08:00, 2026-06-15 12:45:00+08:00)，共1小时，入格落雷 3101 次，活跃格 815 个。正闪 1615 次，负闪 1486 次。最大绝对电流 91.1 kA。分极性绝对峰值为正闪 61.8 kA、负闪 91.1 kA。\n热点格点（按落雷次数取前 5 个）为 2877（57 次）、2172（53 次）、2243（52 次）、2313（49 次）、2242（43 次）。\n前 5 个格点共 254 次（占 8.2%），其余 810 个格点共 2847 次，合计 3101 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": null,
+    "effective_scope": {
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    }
+   }
+  },
+  {
+   "request": {
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15T11:45:00+08:00",
+     "end_time": "2026-06-15T12:45:00+08:00"
+    },
+    "message": "当前帧全域格点概率",
+    "current_frame": "2026-06-15T04:45:00Z",
+    "replay": {
+     "product": "1h_24",
+     "head": 1,
+     "sidecar_sha256": "b5162102bc104cd4da4e438fd0610f1e0537b1b38aa41f234632adda6b771beb"
+    }
+   },
+   "seconds": 1.106,
+   "start": 1798439773.234623,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 2,
+    "model_responses": 2,
+    "rendering": "verified_refs",
+    "query": "当前帧全域格点概率",
+    "mode": "DeepSeek · 本地核验",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "grid",
+     "line_id": null,
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_24",
+     "head": 1,
+     "cell_id": null,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T13:45:00+08:00",
+     "memory_id": "70436714efc34e4fa0d6012b7711de79",
+     "replay_binding": {
+      "product": "1h_24",
+      "head": 1,
+      "frame_time": "2026-06-15T12:45:00+08:00",
+      "sidecar_sha256": "b5162102bc104cd4da4e438fd0610f1e0537b1b38aa41f234632adda6b771beb"
+     }
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "格点预测",
+      "tool": "query_grid_probability",
+      "args": {
+       "time": "2026-06-15T12:45:00+08:00",
+       "cell_id": null,
+       "line_id": null,
+       "forecast": {
+        "product": "1h_24",
+        "head": 1
+       }
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "call_00_YQrK56NihCnZtBvnOcFr2127",
+      "tool": "query_grid_probability",
+      "sources": [
+       "month.json",
+       "1h_24.f32",
+       "1h_24.sha256",
+       "lines.csv",
+       "towers.csv",
+       "model_training/experiments/issue10/frozen/manifest.json"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "格点预测",
+      "mode": "DeepSeek · 本地核验",
+      "subgraph": "格点预测",
+      "parent_agent": "主智能体",
+      "child_agent": "格点预测",
+      "tool": "query_grid_probability",
+      "tool_call_id": "call_00_YQrK56NihCnZtBvnOcFr2127",
+      "args": {
+       "time": "2026-06-15T12:45:00+08:00",
+       "cell_id": null,
+       "line_id": null,
+       "forecast": {
+        "product": "1h_24",
+        "head": 1
+       }
+      },
+      "result": {
+       "ok": true,
+       "tool": "query_grid_probability",
+       "query": {
+        "time": "2026-06-15T12:45:00+08:00",
+        "line_id": null,
+        "cell_id": null,
+        "top_n": 5,
+        "threshold": null,
+        "forecast": {
+         "product": "1h_24",
+         "head": 1
+        }
+       },
+       "data": {
+        "frame_time": "2026-06-15T12:45:00+08:00",
+        "product": "1h_24",
+        "head": 1,
+        "valid_start": "2026-06-15T12:45:00+08:00",
+        "valid_end": "2026-06-15T13:45:00+08:00",
+        "model_version": "1h_24-bcc835f6767da979",
+        "calibration_version": "platt-ebdfbb298f8493b59c2f48f16565803225d85495275136d256bf664607546673",
+        "calibration_source": "val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc",
+        "threshold": 0.05000000074505806,
+        "threshold_source": "maxCSI-7d9f5ae1cfe9a296c4fc73593c803ba1c25c44b0d2f4efe89a2c41cf532ff334",
+        "stage": "frozen",
+        "data_version": "csv-v2-202606",
+        "frame_sha256": "2ec67c83df74cd274362444f54c63816be8af66864d4254becbbab5f61eefef2",
+        "sidecar_sha256": "b5162102bc104cd4da4e438fd0610f1e0537b1b38aa41f234632adda6b771beb",
+        "is_mock": false,
+        "requested_time": "2026-06-15T12:45:00+08:00",
+        "window_kind": "逐段",
+        "hindcast": true,
+        "origin_split": "train",
+        "verification_available": true,
+        "line_id": null,
+        "cell_id": null,
+        "prob_mean": 0.08223137662342248,
+        "prob_max": 0.8879189491271973,
+        "query_threshold": 0.05000000074505806,
+        "cells_ge_threshold": 1772,
+        "cells_ge_expose": 195,
+        "top_cells": [
+         {
+          "cell_id": 2314,
+          "probability": 0.8879189491271973
+         },
+         {
+          "cell_id": 2876,
+          "probability": 0.8756435513496399
+         },
+         {
+          "cell_id": 2313,
+          "probability": 0.8724855780601501
+         },
+         {
+          "cell_id": 2315,
+          "probability": 0.8666145205497742
+         },
+         {
+          "cell_id": 2947,
+          "probability": 0.8653073310852051
+         }
+        ],
+        "count": {
+         "unit": "次",
+         "mean": 1.475359455648636,
+         "maximum": 14.650651931762695
+        },
+        "intensity": {
+         "unit": "kA",
+         "mean": 319.0611677180649,
+         "maximum": 24433.40234375
+        }
+       },
+       "sources": [
+        "month.json",
+        "1h_24.f32",
+        "1h_24.sha256",
+        "lines.csv",
+        "towers.csv",
+        "model_training/experiments/issue10/frozen/manifest.json"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "冻结版本 · 1h_24 第 1 头（逐段），北京时间有效窗口 [2026-06-15T12:45:00+08:00, 2026-06-15T13:45:00+08:00)。模型 1h_24-bcc835f6767da979，校准 platt-ebdfbb298f8493b59c2f48f16565803225d85495275136d256bf664607546673（val-00ba739b0e51ef756f8010eb85082fa6dfe7f3f9105c09941d524d2a80212acc），模型阈值 0.05000000074505806（maxCSI-7d9f5ae1cfe9a296c4fc73593c803ba1c25c44b0d2f4efe89a2c41cf532ff334）。",
+        "走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。"
+       ],
+       "summary": "2026-06-15T12:45:00+08:00 全域未平滑概率均值 8.2231%，最大 88.79%（格点 2314），概率 ≥ 0.05 的格点 1772 个，≥ 0.35 的格点 195 个。有落雷条件下的次数预测，格均 1.475 次，最大 14.65 次。有落雷条件下的最大绝对电流强度预测，格均 319.1 kA，最大 2.443e+04 kA。"
+      },
+      "elapsed_ms": 43.951,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。\n\n全域未平滑概率均值 8.2231%，最大 88.79%（格点 2314），概率 ≥ 0.05 的格点 1772 个，≥ 0.35 的格点 195 个。有落雷条件下的次数预测，格均 1.475 次，最大 14.65 次。有落雷条件下的最大绝对电流强度预测，格均 319.1 kA，最大 2.443e+04 kA。\n冻结预测 · 1h_24 第 1 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 13:45)，模型阈值约 5.00%。\n走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "1h_24.f32",
+     "1h_24.sha256",
+     "lines.csv",
+     "model_training/experiments/issue10/frozen/manifest.json",
+     "month.json",
+     "towers.csv"
+    ],
+    "answer": "历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。\n\n全域未平滑概率均值 8.2231%，最大 88.79%（格点 2314），概率 ≥ 0.05 的格点 1772 个，≥ 0.35 的格点 195 个。有落雷条件下的次数预测，格均 1.475 次，最大 14.65 次。有落雷条件下的最大绝对电流强度预测，格均 319.1 kA，最大 2.443e+04 kA。\n冻结预测 · 1h_24 第 1 头 · 北京时间 2026-06-15 12:45 起报，[2026-06-15 12:45, 2026-06-15 13:45)，模型阈值约 5.00%。\n走廊按格点去重，查询阈值仅影响格点计数。条件次数不能作为事件总数，最大绝对电流不预测极性。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "grid",
+    "clarification": null,
+    "effective_scope": {
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_24",
+     "head": 1,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T13:45:00+08:00"
+    },
+    "replay_note": "历史回放（SSE） · 北京时间 2026-06-15 12:45 · 当日第 52/96 帧。"
+   }
+  }
+ ]
+}

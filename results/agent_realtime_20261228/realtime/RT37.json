@@ -1,0 +1,180 @@
+{
+ "request": {
+  "message": "当前帧 FDR-05 走廊落雷明细",
+  "context": {},
+  "current_frame": "2026-06-15T00:00:00+08:00",
+  "screen": "following"
+ },
+ "response": {
+  "ok": true,
+  "planner": "rule",
+  "model_attempts": 0,
+  "model_responses": 0,
+  "rendering": "local",
+  "query": "当前帧 FDR-05 走廊落雷明细",
+  "mode": "RulePlanner · 离线规则验证，未调用大模型",
+  "is_mock": false,
+  "iterations": 2,
+  "max_iterations": 6,
+  "status": "answered",
+  "outcome": "answered",
+  "context": {
+   "intent": "lightning",
+   "line_id": "FDR-05",
+   "time": "2026-06-15T00:00:00+08:00",
+   "start_time": "2026-06-15T00:00:00+08:00",
+   "end_time": "2026-06-15T00:15:00+08:00",
+   "detail_order": "time",
+   "detail_size": 10,
+   "detail_page": 1,
+   "detail_sign": null
+  },
+  "plan": [
+   {
+    "step": 1,
+    "subgraph": "实时回放",
+    "tool": "query_lightning",
+    "args": {
+     "start_time": "2026-06-15T00:00:00+08:00",
+     "end_time": "2026-06-15T00:15:00+08:00",
+     "line_id": "FDR-05",
+     "detail_order": "time",
+     "detail_size": 10,
+     "detail_page": 1,
+     "detail_sign": null
+    },
+    "status": "completed"
+   }
+  ],
+  "completed_steps": [
+   1
+  ],
+  "evidence": [
+   {
+    "step": 1,
+    "tool_call_id": "77ffeceee7a3402aafd3f014fe5e148d",
+    "tool": "query_lightning",
+    "sources": [
+     "lightning_points_202606.csv",
+     "lines.csv",
+     "towers.csv"
+    ]
+   }
+  ],
+  "decision": "finish",
+  "trace": [
+   {
+    "step": 1,
+    "iteration": 1,
+    "agent": "实时回放",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "subgraph": "实时回放",
+    "parent_agent": "主智能体",
+    "child_agent": "实时回放",
+    "tool": "query_lightning",
+    "tool_call_id": "77ffeceee7a3402aafd3f014fe5e148d",
+    "args": {
+     "start_time": "2026-06-15T00:00:00+08:00",
+     "end_time": "2026-06-15T00:15:00+08:00",
+     "line_id": "FDR-05",
+     "detail_order": "time",
+     "detail_size": 10,
+     "detail_page": 1,
+     "detail_sign": null
+    },
+    "result": {
+     "ok": true,
+     "tool": "query_lightning",
+     "query": {
+      "start_time": "2026-06-15T00:00:00+08:00",
+      "end_time": "2026-06-15T00:15:00+08:00",
+      "line_id": "FDR-05",
+      "top_n": 5,
+      "allow_empty": false,
+      "detail_order": "time",
+      "detail_size": 10,
+      "detail_page": 1,
+      "detail_sign": null,
+      "only_sign": null
+     },
+     "data": {
+      "requested_time": "2026-06-15T00:00:00+08:00",
+      "frame_time": "2026-06-15T00:00:00+08:00",
+      "product": null,
+      "is_mock": false,
+      "data_version": "csv-v2-202606",
+      "line_id": "FDR-05",
+      "start_time": "2026-06-15T00:00:00+08:00",
+      "end_time": "2026-06-15T00:15:00+08:00",
+      "total_strokes": 0,
+      "active_cells": 0,
+      "max_current_ka": null,
+      "current_unit": "kA",
+      "positive": 0,
+      "negative": 0,
+      "frames": [
+       {
+        "frame_time": "2026-06-15T00:00:00+08:00",
+        "count": 0,
+        "max_abs_ka": null,
+        "positive": 0,
+        "negative": 0
+       }
+      ],
+      "hotspots": [],
+      "mean_abs_ka": null,
+      "positive_peak_ka": null,
+      "negative_peak_ka": null,
+      "detail": {
+       "order": "time",
+       "page": 1,
+       "size": 10,
+       "total": 0,
+       "sign": null,
+       "items": []
+      }
+     },
+     "sources": [
+      "lightning_points_202606.csv",
+      "lines.csv",
+      "towers.csv"
+     ],
+     "caveats": [
+      "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+      "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。"
+     ],
+     "summary": "FDR-05 北京时间 [2026-06-15 00:00:00+08:00, 2026-06-15 00:15:00+08:00)，共15分钟，入格落雷 0 次，活跃格 0 个。正闪 0 次，负闪 0 次。无落雷，无电流峰值。\n\n全部逐点明细 · 按时间从早到晚 · 共 0 条\n\n明细按事件逐条列示，行列从 0 开始。上方统计为该范围内全部极性。"
+    },
+    "elapsed_ms": 17.003,
+    "decision": "finish",
+    "reason": "所需证据已齐",
+    "final_answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n历史回放（SSE）· 发送时快照 · 北京时间 2026-06-15 00:00 · 当日第 1/96 帧。\n\nFDR-05 北京时间 [2026-06-15 00:00:00+08:00, 2026-06-15 00:15:00+08:00)，共15分钟，入格落雷 0 次，活跃格 0 个。正闪 0 次，负闪 0 次。无落雷，无电流峰值。\n\n全部逐点明细 · 按时间从早到晚 · 共 0 条\n\n明细按事件逐条列示，行列从 0 开始。上方统计为该范围内全部极性。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+   }
+  ],
+  "sources": [
+   "lightning_points_202606.csv",
+   "lines.csv",
+   "towers.csv"
+  ],
+  "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n历史回放（SSE）· 发送时快照 · 北京时间 2026-06-15 00:00 · 当日第 1/96 帧。\n\nFDR-05 北京时间 [2026-06-15 00:00:00+08:00, 2026-06-15 00:15:00+08:00)，共15分钟，入格落雷 0 次，活跃格 0 个。正闪 0 次，负闪 0 次。无落雷，无电流峰值。\n\n全部逐点明细 · 按时间从早到晚 · 共 0 条\n\n明细按事件逐条列示，行列从 0 开始。上方统计为该范围内全部极性。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+  "action": "lightning_details",
+  "clarification": null,
+  "effective_scope": {
+   "line_id": "FDR-05",
+   "time": "2026-06-15T00:00:00+08:00",
+   "start_time": "2026-06-15T00:00:00+08:00",
+   "end_time": "2026-06-15T00:15:00+08:00"
+  },
+  "replay_note": "历史回放（SSE）· 发送时快照 · 北京时间 2026-06-15 00:00 · 当日第 1/96 帧。"
+ },
+ "checks": {
+  "答复状态及离线模式": true,
+  "时间与范围": true,
+  "总数、活跃格及极性": true,
+  "绝对峰值": true,
+  "平均强度": true,
+  "热点排序与数量": true,
+  "逐条时刻、位置、电流与极性": true,
+  "排序、页码与筛选": true
+ }
+}

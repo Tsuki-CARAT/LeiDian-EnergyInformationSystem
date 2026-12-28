@@ -86,3 +86,73 @@ test('默认历史页沿用 main 原版底图入口',async()=>{
   expect(app.get('.identity').text()).toContain('雷迹')
  }finally{app.unmount()}
 })
+
+test('问答直达链接保留雷迹四个入口并可回到历史页',async()=>{
+ const previous=location.href
+ window.history.replaceState(null,'','/#ask')
+ const {default:Atlas}=await import('./Atlas.vue')
+ const app=mount(Atlas,{global:{stubs:{Relief:true,Trend:true,AskDesk:true}}})
+ try{
+  expect(app.findAll('.tabs button').map(b=>b.text())).toEqual(['实时监测','历史回放','风险预测','智能研判'])
+  expect(app.get('.tabs .active').text()).toBe('智能研判')
+  expect(app.find('.baseBar').exists()).toBe(false)
+  await app.get('.tabs button:nth-child(2)').trigger('click')
+  expect(app.get('.baseBar').text()).toContain('历史观测')
+  await vi.waitFor(()=>expect(app.find('relief-stub').exists()).toBe(true))
+  expect(app.get('.tabs .active').text()).toBe('历史回放')
+ }finally{app.unmount();window.history.replaceState(null,'',previous)}
+})
+
+test('切页沿用回放连接，锁定后关闭流，继续后断流清空旧值',async()=>{
+ const previous=location.href
+ window.history.replaceState(null,'','/?live=1&day=2026-06-15&start=0')
+ ReplaySource.current=undefined
+ vi.stubGlobal('EventSource',ReplaySource)
+ const {default:Atlas}=await import('./Atlas.vue')
+ const app=mount(Atlas,{global:{stubs:{
+  Relief:true,Trend:true,
+  AskDesk:{name:'AskDesk',props:['currentFrame','screen'],template:'<div data-testid="snapshot">{{screen}} {{currentFrame}}</div>'}
+ }}})
+ try{
+  await vi.waitFor(()=>expect(ReplaySource.current).toBeDefined())
+  const source=ReplaySource.current!
+  const stamp='2026-06-15T00:00:00+08:00'
+  source.dispatchEvent(new MessageEvent('frame',{data:JSON.stringify({
+   mode:'observation_replay',is_mock:false,source_kind:'csv_historical_observation',status:'playing',frame_index:0,frame_time:stamp,
+   observation:{schema_version:'observation.frame.v2',frame_time:stamp,events:[],summary:{in_grid_count:0,out_of_grid_count:0}}
+  })}))
+  await nextTick()
+  await app.get('.mast .tabs button:nth-child(4)').trigger('click')
+  const status=()=>app.get('[data-testid="snapshot"]').text()
+  expect(source.closed).toBe(false)
+  expect(status()).toBe('following '+stamp)
+  const next='2026-06-15T00:15:00+08:00'
+  const advance=(s:ReplaySource)=>s.dispatchEvent(new MessageEvent('frame',{data:JSON.stringify({
+   mode:'observation_replay',is_mock:false,source_kind:'csv_historical_observation',status:'playing',frame_index:1,frame_time:next,
+   observation:{schema_version:'observation.frame.v2',frame_time:next,events:[],summary:{in_grid_count:0,out_of_grid_count:0}}
+  })}))
+  advance(source)
+  await nextTick()
+  expect(status()).toBe('following '+next)
+  const chat=app.getComponent({name:'AskDesk'})
+  chat.vm.$emit('liveControl','lock','')
+  await nextTick()
+  expect(source.closed).toBe(true)
+  expect(status()).toBe('snapshot '+next)
+  chat.vm.$emit('liveControl','resume','')
+  await nextTick()
+  const fresh=ReplaySource.current!
+  expect(fresh).not.toBe(source)
+  expect(status()).toBe('connecting')
+  advance(fresh)
+  await nextTick()
+  expect(status()).toBe('following '+next)
+  ;(fresh as any).onerror()
+  advance(fresh)
+  await nextTick()
+  expect(status()).toBe('disconnected')
+  expect(fresh.closed).toBe(true)
+ }finally{
+  app.unmount();vi.unstubAllGlobals();window.history.replaceState(null,'',previous)
+ }
+})

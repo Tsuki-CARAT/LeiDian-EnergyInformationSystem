@@ -5,6 +5,6 @@ import './styles/tokens.css'
 import './styles/course.css'
 import './atlas/atlas.css'
 
-// Keep the merged PR #16 dashboard as the stable default while Atlas is reviewed.
-// Open /#atlas to inspect the upgraded map workbench.
-createApp(location.hash==='#atlas'?Atlas:App).mount('#app')
+// The classic grid remains available explicitly for comparison.
+const classic=new URLSearchParams(location.search).get('classic')==='1'
+createApp(classic?App:Atlas).mount('#app')

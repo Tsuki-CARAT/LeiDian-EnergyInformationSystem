@@ -1,0 +1,61 @@
+{
+ "id": "E09",
+ "run": "M2",
+ "design": [
+  "P1",
+  "“预测大屏实际落雷对照如何？”",
+  "主→PA→QL/标签",
+  "按预报窗口与标签口径对照；不伪造未覆盖时段"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "预测大屏实际落雷对照如何？",
+    "current_frame": "2026-06-15T04:45:00Z",
+    "replay": {
+     "product": "1h_3h",
+     "head": 2,
+     "sidecar_sha256": "097f111522da1c8fdc1ce2dad29073b886592dd1e27280cc28120fed5c8ba14f"
+    }
+   },
+   "seconds": 0.0,
+   "start": 1798437883.1384797,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "预测大屏实际落雷对照如何？",
+    "mode": "本地处理 · 未调用模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {},
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · 本地处理 · 未调用模型】\n请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "",
+    "clarification": {
+     "kind": "rephrase",
+     "prompt": "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。",
+     "reason": "rephrase",
+     "missing": [],
+     "known": {},
+     "requires_confirmation": false,
+     "timezone": "Asia/Shanghai",
+     "question": "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。"
+    },
+    "resume_context": {},
+    "effective_scope": {}
+   }
+  }
+ ]
+}

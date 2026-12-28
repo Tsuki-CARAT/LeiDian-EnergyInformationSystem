@@ -1,0 +1,116 @@
+{
+ "id": "E13",
+ "run": "M3",
+ "design": [
+  "P1",
+  "带大屏上下文问“当前帧重点线路？”",
+  "主→LA→RRL",
+  "使用大屏当前帧/产品线；不猜；返回排行"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "当前帧重点线路？",
+    "current_frame": "2026-06-15T04:45:00Z",
+    "replay": {
+     "product": "1h_24",
+     "head": 1,
+     "sidecar_sha256": "b5162102bc104cd4da4e438fd0610f1e0537b1b38aa41f234632adda6b771beb"
+    }
+   },
+   "seconds": 0.0,
+   "start": 1798437908.3901153,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "当前帧重点线路？",
+    "mode": "本地处理 · 未调用模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_24",
+     "head": 1,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T13:45:00+08:00",
+     "pending_scope": "line",
+     "start_time": "2026-06-15T12:45:00+08:00",
+     "end_time": "2026-06-15T13:00:00+08:00",
+     "replay_binding": {
+      "product": "1h_24",
+      "head": 1,
+      "frame_time": "2026-06-15T12:45:00+08:00",
+      "sidecar_sha256": "b5162102bc104cd4da4e438fd0610f1e0537b1b38aa41f234632adda6b771beb"
+     }
+    },
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · 本地处理 · 未调用模型】\n请选择要查询的线路，或输入完整线路编号。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": {
+     "kind": "slots",
+     "prompt": "请选择要查询的线路，或输入完整线路编号。",
+     "reason": "missing_fields",
+     "missing": [
+      "line_id"
+     ],
+     "known": {
+      "intent": "lightning",
+      "time": "2026-06-15T12:45:00+08:00",
+      "product": "1h_24",
+      "head": 1
+     },
+     "requires_confirmation": true,
+     "timezone": "Asia/Shanghai",
+     "line_ids": [
+      "FDR-01",
+      "FDR-02",
+      "FDR-03",
+      "FDR-04",
+      "FDR-05",
+      "FDR-06",
+      "FDR-07",
+      "FDR-08",
+      "FDR-09",
+      "FDR-10"
+     ],
+     "line_source": "ledger",
+     "observation_range": {
+      "start": "2026-06-01T00:00:00+08:00",
+      "end_exclusive": "2026-07-01T00:00:00+08:00",
+      "step_minutes": 15,
+      "time_role": "start"
+     },
+     "question": "要统计哪条线路走廊的落雷？",
+     "detail": "2026-06-15 12:45　·　截至 2026-06-15 13:00　·　1h_24 第 1 头",
+     "hint": "输入线路编号，例如 FDR-01",
+     "prompt_id": "668138b69d1041b2a7079c49f4bed480",
+     "expires_in_seconds": 900
+    },
+    "resume_context": {},
+    "effective_scope": {
+     "time": "2026-06-15T12:45:00+08:00",
+     "product": "1h_24",
+     "head": 1,
+     "valid_start": "2026-06-15T12:45:00+08:00",
+     "valid_end": "2026-06-15T13:45:00+08:00",
+     "start_time": "2026-06-15T12:45:00+08:00",
+     "end_time": "2026-06-15T13:00:00+08:00"
+    }
+   }
+  }
+ ]
+}

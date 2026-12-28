@@ -17,7 +17,14 @@ function observation(s:Step){
  const d=s.result.data
  if(!s.result.ok)return s.result.error||'调用失败，未取得结果'
  if(s.tool==='query_lightning'&&Number.isFinite(d?.total_strokes)){
-  const period=d.frame_time&&d.end_time?d.frame_time.slice(11,16)+'–'+d.end_time.slice(11,16)+' ':''
+  const start=d.start_time??d.frame_time
+  const dated=start&&d.end_time&&start.slice(0,10)!==d.end_time.slice(0,10)
+  const stamp=(t:string)=>t.slice(dated?5:11,16).replace('T',' ')
+  const period=start&&d.end_time?stamp(start)+'–'+stamp(d.end_time)+' ':''
+  if(d.detail){
+   const count=d.detail.limited?'列出 '+d.detail.items.length+' 条':'共 '+d.detail.total+' 条'
+   return period+(d.line_id||'全域')+' '+(d.detail.sign||'落雷')+'明细 · '+count
+  }
   return period+(s.args.line_id||'全域')+' 落雷 '+d.total_strokes+' 次'
  }
  if(s.tool==='assess_line_risk'&&Number.isFinite(d?.risk_score)){
@@ -30,7 +37,8 @@ function observation(s:Step){
   return (Number.isFinite(d.prob_mean)?'平均概率 '+(100*d.prob_mean).toFixed(1)+'%，':'')+'峰值 '+(100*d.prob_max).toFixed(1)+'%'+id
  }
  if(s.tool==='rank_risk_lines'&&d?.rank?.length)return '按风险分排序，首位为 '+d.rank[0].line_id
- if(s.tool==='build_report'&&d?.top_line?.line_id)return '汇总报告依据，首位线路为 '+d.top_line.line_id
+ if(s.tool==='search_measures'&&d?.items)return (d.profile?.line||'措施库')+' · '+d.items.length+' 条措施，'+Object.keys(d.cards||{}).length+' 条参考依据'
+ if(s.tool==='build_report'&&d?.top_line?.line_id)return d.line_id?'已生成 '+d.line_id+' 线路预警报告':'全网风险分最高的线路为 '+d.top_line.line_id
  return s.result.summary||'已返回结果，点击核对详情'
 }
 
@@ -42,9 +50,30 @@ watch(ended,()=>open.value=failed.value)
 const titles:Record<string,string>={answered:'研判已完成',refused:'超出数据能力',partial:'部分完成',limit:'达到轮次上限',clarify:'待补充信息',error:'研判失败'}
 const status=computed(()=>failed.value?'bad':ended.value?(['clarify','refused'].includes(t.value.reply!.outcome)?'warn':'ok'):'running')
 const context=computed(()=>t.value.context)
+const batch=computed(()=>t.value.plan.length>1&&t.value.plan.every(j=>j.tool==='query_lightning'))
+const mixed=computed(()=>t.value.plan.some(j=>j.tool==='query_lightning')&&!batch.value)
+const prettyTime=(s:string)=>s.slice(0,16).replace('T',' ')
+function jobLabel(j:Turn['plan'][number]){
+ if(j.args?.detail_order)return '查询落雷明细'
+ if(mixed.value&&j.args){
+  const scope=j.args.line_id||(j.args.cell_id!=null?'格点 '+j.args.cell_id:j.tool==='rank_risk_lines'?'全网':j.tool==='query_lightning'?'全域':'')
+  if(scope)return scope+' '+(labels[j.tool]||j.tool)
+ }
+ if(!batch.value)return labels[j.tool]||j.tool
+ const a=j.args
+ const span=a.start_time&&a.end_time?'（'+a.start_time.slice(5,16).replace('T',' ')+' 至 '+a.end_time.slice(5,16).replace('T',' ')+'）':''
+ return (a.line_id||'全域')+span
+}
 const reviewed=computed(()=>t.value.trace.filter(s=>s.decision))
-const jobs=computed(()=>t.value.plan.map((job,i)=>{
+const visiblePlan=computed(()=>t.value.plan.filter((job,i)=>{
  const row=t.value.trace[i]
+ // Keep the guard in the audit trace while hiding its successful internal
+ // step from the normal user-facing timeline.
+ return !(job.tool==='get_data_capabilities' && row?.result.ok &&
+  t.value.plan.some(other=>other.tool==='build_report'))
+}))
+const jobs=computed(()=>visiblePlan.value.map(job=>{
+ const row=t.value.trace.find(s=>s.step===job.step)
  const active=job.step===t.value.active?.step
  const state=row?(row.result.ok?'ok':'bad'):active?(ended.value?'bad':'running'):'waiting'
  return {job,row,state}
@@ -64,17 +93,24 @@ const jobs=computed(()=>t.value.plan.map((job,i)=>{
    <li v-if="t.phase==='planning'&&!ended"><i class="mark running"/>理解查询需求，制定研判计划</li>
    <template v-if="t.plan.length||Object.keys(context).length">
     <li><i class="mark ok"/>理解查询需求
-     <small>{{[context.line_id,context.time,context.valid_start&&('预测窗口 '+context.valid_start.slice(5,16).replace('T',' ')+' 至 '+context.valid_end?.slice(5,16).replace('T',' '))].filter(Boolean).join('　·　')}}</small>
+     <small v-if="batch">分范围统计实况落雷</small>
+     <small v-else-if="mixed">
+      <template v-for="job in t.plan" :key="job.step">
+       <template v-if="job.tool==='query_lightning'&&job.args?.start_time&&job.args?.end_time">{{job.args.line_id||'全域'}} 实况 {{prettyTime(job.args.start_time)}} 至 {{prettyTime(job.args.end_time)}}　</template>
+      </template>
+      <template v-if="context.valid_start&&context.valid_end">{{context.line_id||(context.cell_id!=null?'格点 '+context.cell_id:'全网')}} 预测 {{prettyTime(context.valid_start)}} 至 {{prettyTime(context.valid_end)}}</template>
+     </small>
+     <small v-else>{{[context.line_id,context.time,context.valid_start&&('预测窗口 '+context.valid_start.slice(5,16).replace('T',' ')+' 至 '+context.valid_end?.slice(5,16).replace('T',' '))].filter(Boolean).join('　·　')}}</small>
     </li>
     <li v-if="t.plan.length"><i class="mark ok"/>制定研判计划
-     <small>{{t.plan.map(j=>labels[j.tool]||j.tool).join(' → ')}}</small>
+     <small>{{visiblePlan.map(jobLabel).join(' → ')}}</small>
     </li>
    </template>
    <li v-for="{job,row,state} in jobs" :key="job.step">
     <i class="mark" :class="state"/>
     <details class="call">
      <summary :class="state">
-      {{job.agent}}子智能体 · {{labels[job.tool]||job.tool}}
+      {{job.agent}}子智能体 · {{job.args?.detail_order?'查询落雷明细':labels[job.tool]||job.tool}}
       <span v-if="row">{{row.elapsed_ms}} ms</span>
       <span v-else>{{ended?(state==='bad'?'执行中断':'未执行'):state==='running'?'执行中':'等待执行'}}</span>
      </summary>

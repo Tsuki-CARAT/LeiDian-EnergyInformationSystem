@@ -1,0 +1,56 @@
+{
+  "id": "A02",
+  "priority": "P0",
+  "input": "查询同一时段 FDR-05 走廊落雷",
+  "expected_route": "主→HA→QL(line_id)",
+  "assertion": "返回走廊次数；与全域结果可区分；标注走廊过滤口径",
+  "environment": "E2 RulePlanner + local data",
+  "actual": {
+    "ok": true,
+    "outcome": "clarify",
+    "planner": "rule",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n请补充落雷查询的起始时间，例如 2026-06-15 11:45。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "plan": [],
+    "trace": [],
+    "clarification": {
+      "kind": "slots",
+      "prompt": "请补充落雷查询的起始时间，例如 2026-06-15 11:45。",
+      "reason": "missing_fields",
+      "missing": [
+        "time"
+      ],
+      "known": {
+        "intent": "lightning",
+        "line_id": "FDR-05"
+      },
+      "requires_confirmation": true,
+      "timezone": "Asia/Shanghai",
+      "observation_range": {
+        "start": "2026-06-01T00:00:00+08:00",
+        "end_exclusive": "2026-07-01T00:00:00+08:00",
+        "step_minutes": 15,
+        "time_role": "start"
+      },
+      "question": "FDR-05 走廊要统计哪个时段的落雷？",
+      "detail": "FDR-05 走廊　·　可填写起止时间，或开始时间和时长",
+      "hint": "输入日期和时间，例如 2026-06-23 18:15"
+    },
+    "effective_scope": {
+      "line_id": "FDR-05"
+    },
+    "sources": []
+  },
+  "tool_names": [],
+  "result": "通过",
+  "checks": {
+    "returned_structured_result": true,
+    "tool_names": [],
+    "declared_tools_found": null,
+    "trace_has_parent_child_fields": false
+  }
+}

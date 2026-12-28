@@ -1,0 +1,10 @@
+{
+  "id": "D14",
+  "priority": "P1",
+  "input": "超长多轮后问关键线路",
+  "expected_route": "主→摘要/LA",
+  "assertion": "上下文压缩后仍保留线路/时刻/产品线；不丢关键约束",
+  "environment": "E2 RulePlanner + local data",
+  "result": "阻塞",
+  "blocker": "设计报告仅提供场景摘要，没有给出可逐字复现的完整多轮输入或 UI/网络操作"
+}

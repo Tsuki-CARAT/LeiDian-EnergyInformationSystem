@@ -1,0 +1,73 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+__________________ test_rebuild_and_download_matching_top_n ___________________
+tests\test_agent_acceptance.py:61: in test_rebuild_and_download_matching_top_n
+    assert result(a)["report_id"] != result(b)["report_id"]
+                                     ^^^^^^^^^
+tests\test_agent_acceptance.py:30: in result
+    assert r["outcome"] == "answered", r["answer"]
+E   AssertionError: 【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+E     请补充起报时刻（北京时间），可从当前可用预测中选择。
+E     本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。
+E   assert 'clarify' == 'answered'
+E     
+E     - answered
+E     + clarify
+___________________________ test_batch_and_timeout ____________________________
+tests\test_agent_acceptance.py:79: in test_batch_and_timeout
+    assert result(c)["lookback_minutes"] == 60
+           ^^^^^^^^^
+tests\test_agent_acceptance.py:30: in result
+    assert r["outcome"] == "answered", r["answer"]
+E   AssertionError: 【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+E     请补充起报时刻（北京时间），可从当前可用预测中选择。
+E     本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。
+E   assert 'clarify' == 'answered'
+E     
+E     - answered
+E     + clarify
+_______________________ test_explicit_all_reuses_window _______________________
+tests\test_agent_realtime.py:157: in test_explicit_all_reuses_window
+    d = data(result)
+        ^^^^^^^^^^^^
+tests\test_agent_realtime.py:30: in data
+    assert reply["outcome"] == "answered", reply["answer"]
+E   AssertionError: 【本地历史 · RulePlanner · 离线规则验证，未调用大模型】
+E     请补充落雷查询的起始时间，例如 2026-06-15 11:45。
+E     本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。
+E   assert 'clarify' == 'answered'
+E     
+E     - answered
+E     + clarify
+____________________________ test_ranking_and_why _____________________________
+tests\test_desk_followups.py:38: in test_ranking_and_why
+    assert line["effective_scope"]["line_id"] == "FDR-91" and "0.6000" in line["answer"]
+E   AssertionError: assert ('FDR-91' == 'FDR-91'
+E     
+E       FDR-91 and '0.6000' in '【本地历史 · 本地处理 · 未调用模型】\n请补充起报时刻（北京时间），可从当前可用预测中选择。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。')
+______________________ test_revalidate_before_publishing ______________________
+tests\test_desk_followups.py:155: in test_revalidate_before_publishing
+    assert (
+E   AssertionError: assert ('clarify' == 'error'
+E     
+E     - error
+E     + clarify)
+_ test_followup_rejects_changed_publication[\u5f53\u524d\u5e27\u5168\u57df\u683c\u70b9\u6982\u7387-\u54ea\u4e9b\u7ebf\u8def\u9700\u8981\u91cd\u70b9\u503c\u5b88\uff1f-threshold] _
+tests\test_history.py:209: in test_followup_rejects_changed_publication
+    assert response.status_code == 503
+E   assert 200 == 503
+E    +  where 200 = <Response [200 OK]>.status_code
+__________ test_binding_survives_multiple_turns_and_explicit_changes __________
+tests\test_history.py:226: in test_binding_survives_multiple_turns_and_explicit_changes
+    assert limited.status_code == 503
+E   assert 200 == 503
+E    +  where 200 = <Response [200 OK]>.status_code
+=========================== short test summary info ===========================
+FAILED tests/test_agent_acceptance.py::test_rebuild_and_download_matching_top_n
+FAILED tests/test_agent_acceptance.py::test_batch_and_timeout - AssertionErro...
+FAILED tests/test_agent_realtime.py::test_explicit_all_reuses_window - Assert...
+FAILED tests/test_desk_followups.py::test_ranking_and_why - AssertionError: a...
+FAILED tests/test_desk_followups.py::test_revalidate_before_publishing - Asse...
+FAILED tests/test_history.py::test_followup_rejects_changed_publication[\u5f53\u524d\u5e27\u5168\u57df\u683c\u70b9\u6982\u7387-\u54ea\u4e9b\u7ebf\u8def\u9700\u8981\u91cd\u70b9\u503c\u5b88\uff1f-threshold]
+FAILED tests/test_history.py::test_binding_survives_multiple_turns_and_explicit_changes
+7 failed in 10.22s

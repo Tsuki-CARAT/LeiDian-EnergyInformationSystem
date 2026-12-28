@@ -1,0 +1,41 @@
+{
+  "id": "E09",
+  "priority": "P1",
+  "input": "“预测大屏实际落雷对照如何？”",
+  "expected_route": "主→PA→QL/标签",
+  "assertion": "按预报窗口与标签口径对照；不伪造未覆盖时段",
+  "environment": "E2 RulePlanner + local data",
+  "actual": {
+    "ok": true,
+    "outcome": "clarify",
+    "planner": "rule",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "plan": [],
+    "trace": [],
+    "clarification": {
+      "kind": "rephrase",
+      "prompt": "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。",
+      "reason": "rephrase",
+      "missing": [],
+      "known": {},
+      "requires_confirmation": false,
+      "timezone": "Asia/Shanghai",
+      "question": "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。"
+    },
+    "effective_scope": {},
+    "sources": []
+  },
+  "tool_names": [],
+  "result": "通过",
+  "checks": {
+    "returned_structured_result": true,
+    "tool_names": [],
+    "declared_tools_found": null,
+    "trace_has_parent_child_fields": false
+  }
+}

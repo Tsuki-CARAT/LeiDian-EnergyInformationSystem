@@ -5,6 +5,7 @@ import json
 import math
 import os
 import struct
+from copy import deepcopy
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -211,6 +212,15 @@ def risk_level(score):
     return "红" if score >= 0.5 else "橙" if score >= 0.35 else "黄" if score >= 0.2 else "蓝"
 
 
+def risk_factors(voltage, faults):
+    return dict(
+        voltage_kv=voltage,
+        historical_fault_count=faults,
+        voltage_factor=voltage / 10,
+        history_factor=1 + min(faults, 5) * 0.04,
+    )
+
+
 def check_risks(rows, probs, src):
     """Reconcile every published row, including towers sharing a cell, before slicing Top-N."""
     lines = local.read_table(
@@ -224,6 +234,7 @@ def check_risks(rows, probs, src):
         read_json(local.MANIFEST),
     )
     by_id = {row.line_id: row for row in rows}
+    factors = {}
     if len(by_id) != len(rows) or by_id.keys() != src.lines.keys():
         raise DataError("风险表重复、缺少线路或与本地台账不符。")
     for line in lines.iter_rows(named=True):
@@ -231,7 +242,8 @@ def check_risks(rows, probs, src):
         voltage, faults = line["voltage_kv"], line["historical_fault_count"]
         values = [probs[c] for c in src.line(row.line_id)["cells"]]
         mean = math.fsum(values) / len(values)
-        score = mean * (voltage / 10) * (1 + min(faults, 5) * 0.04)
+        f = factors[row.line_id] = risk_factors(voltage, faults)
+        score = mean * f["voltage_factor"] * f["history_factor"]
         if (
             not math.isfinite(voltage)
             or voltage <= 0
@@ -244,12 +256,21 @@ def check_risks(rows, probs, src):
             or row.risk_level != risk_level(row.risk_score)
         ):
             raise DataError("风险表与原始概率或全量杆塔复算不符，请核对均值、系数、等级及暴露数。")
-    return [r.model_dump() for r in sorted(rows, key=lambda r: (-r.risk_score, r.line_id))]
+    return [
+        dict(r.model_dump(), factors=factors[r.line_id])
+        for r in sorted(rows, key=lambda r: (-r.risk_score, r.line_id))
+    ]
 
 
 @lru_cache(maxsize=1)
 def frame_validator():
-    return Draft202012Validator(read_json(ROOT / SCHEMA), format_checker=FormatChecker())
+    schema = read_json(ROOT / SCHEMA)
+    # Check the 4,615 numeric leaves in parse_pair instead of walking jsonschema
+    # for each scalar. Keep both array shape checks and any future schema changes.
+    row = schema["properties"]["probability_grid"]["items"]
+    if row["items"] == {"type": "number", "minimum": 0, "maximum": 1}:
+        del row["items"]
+    return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 @lru_cache(maxsize=8)
@@ -262,7 +283,7 @@ def parse_pair(frame_bytes, side_bytes):
     if any(p["cell_id"] != p["row"] * 71 + p["col"] for p in frame["lightning_points"]):
         raise DataError("帧内落雷点与西南原点格点编号不一致。")
     probs = tuple(p for row in frame["probability_grid"] for p in row)
-    if not all(math.isfinite(p) and 0 <= p <= 1 for p in probs):
+    if not all(type(p) in (float, int) and 0 <= p <= 1 for p in probs):
         raise DataError("预测概率非有限值或越界。")
     for grid in (side.conditional_count, side.conditional_peak_ka):
         if grid is not None and (len(grid) != 65 or any(len(row) != 71 for row in grid)):
@@ -375,6 +396,24 @@ def _check_publication(directory, signature):
         raise DataError("本地预测不可用，预测工具已停用。" + "；".join(errors))
     if signature != _publication_signature(directory):
         raise DataError("预测文件在核验期间发生变化，请重新查询。")
+    return ranges
+
+
+def validated_ranges():
+    """Use the same stable publication as prediction tools, without exposing cached lists."""
+    directory = root()
+    if directory is None:
+        return [], []
+    from agent import monthly
+
+    if monthly.enabled(directory):
+        return coverage()
+    try:
+        return deepcopy(_check_publication(directory, _publication_signature(directory))), []
+    except (DataError, ToolInputError) as exc:
+        # Preserve partial coverage for diagnostics. Never enable a damaged publication.
+        ranges, errors = coverage()
+        return ranges, errors or [str(exc)]
 
 
 def require_available():

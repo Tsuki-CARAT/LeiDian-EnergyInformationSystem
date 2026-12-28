@@ -1,0 +1,32 @@
+
+> test
+> node node_modules/vitest/vitest.mjs run
+
+
+ RUN  v3.2.7 D:/电力能源课设/能源信息系统设计综合实践/能源课设_1227/dashboard
+
+ ✓ src/projection.test.ts (4 tests) 83ms
+ ✓ src/strikes.test.ts (4 tests) 42ms
+ ✓ src/atlas/city.test.ts (4 tests) 25ms
+ ✓ src/atlas/atlas.test.ts (6 tests) 89ms
+ ✓ src/course.test.ts (2 tests) 249ms
+ ✓ src/forecast.test.ts (5 tests) 383ms
+ ✓ src/app.test.ts (5 tests) 1103ms
+   ✓ 冻结预测读取连续 +08:00 起报，切换后不保留旧帧且不回退 mock  416ms
+   ✓ 切起报期间保留地图实例、线路与有效格点，并以最新帧更新所选线路  304ms
+ ✓ src/atlas/atlas-page.test.ts (4 tests) 2913ms
+   ✓ 智能研判不继承待回放、正在回放、已停止或服务结束的旧帧  2473ms
+ ✓ src/chat.test.ts (28 tests) 3476ms
+   ✓ 切换到问答时读取参数，默认起报留出所选实况时长  394ms
+   ✓ 传递上下文与当前帧，停播清空帧，新对话重置，缺极性不补零  509ms
+   ✓ 模板只填入，手改内容受保护，替换、追加、取消、清空和快捷键  387ms
+ ✓ src/map.test.ts (6 tests) 5158ms
+   ✓ 逐格落雷按旋转、缩放、复位后的投影选中，拖动不会触发选择  917ms
+   ✓ 3D地形 五层独立显隐，平滑、阈值和透明度不改原值  2665ms
+   ✓ 平面核验 五层独立显隐，平滑、阈值和透明度不改原值  949ms
+
+ Test Files  10 passed (10)
+      Tests  68 passed (68)
+   Start at  14:39:30
+   Duration  12.91s (transform 5.64s, setup 0ms, collect 12.77s, tests 13.52s, environment 16.81s, prepare 8.73s)
+

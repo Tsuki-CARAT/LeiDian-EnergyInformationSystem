@@ -17,7 +17,9 @@ T = "2026-06-01 08:00"
     ],
 )
 def test_chat_progress(client, window, product, head):
-    question = f"结合实况落雷与格点概率，研判 MOCK-LINE-001 线路在 {T} 起的{window}雷电风险。"
+    question = (
+        f"结合前一小时实况落雷与格点概率，研判 MOCK-LINE-001 线路在 {T} 起的{window}雷电风险。"
+    )
     response = client.post(
         "/api/chat", headers={"Accept": "application/x-ndjson"}, json={"message": question}
     )
@@ -168,7 +170,7 @@ def test_ambiguous_scopes_prompt_instead_of_picking_the_first(client, scope):
         (f"{T} 至 2026-06-01 08:15 全域落雷", 1),
         ("2026-06-01T00:00:00Z 至 2026-06-01T00:15:00Z 全域落雷", 1),
         ("当前落雷情况", 1),
-        (f"{T} 全域落雷", 4),
+        (f"{T} 起一小时全域落雷", 4),
     ],
 )
 def test_switch_scope_keeps_actual_window_even_if_playback_advances(client, message, expected):
@@ -191,7 +193,7 @@ def test_switch_scope_keeps_actual_window_even_if_playback_advances(client, mess
 def test_new_time_replaces_old_window_and_ambiguous_context_prompts(client):
     first = chat(client, f"{T} 至 08:15 全域落雷")
     context = first["context"]
-    for message, end in [("2026-06-01 09:00 落雷", "10:00"), ("当前落雷", "09:15")]:
+    for message, end in [("2026-06-01 09:00 起一小时落雷", "10:00"), ("当前落雷", "09:15")]:
         reply = chat(client, message, context=context, current_frame="2026-06-01T01:00:00Z")
         assert reply["context"]["end_time"] == f"2026-06-01T{end}:00+08:00"
     del context["end_time"]

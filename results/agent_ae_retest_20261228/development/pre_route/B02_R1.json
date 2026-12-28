@@ -1,0 +1,82 @@
+{
+ "id": "B02",
+ "run": "R1",
+ "design": [
+  "P0",
+  "查询 11:45 落雷，不传 end",
+  "主→HA→QL",
+  "默认 `[11:45,12:45)`；返回区间说明"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "查询 2026-06-15 11:45 落雷"
+   },
+   "seconds": 0.006,
+   "start": 1798439712.6179755,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "查询 2026-06-15 11:45 落雷",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {
+     "intent": "lightning",
+     "line_id": null,
+     "time": "2026-06-15 11:45",
+     "pending_scope": "area",
+     "start_time": "2026-06-15 11:45"
+    },
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n全域从 2026-06-15 11:45 开始，要统计多久或到几点结束？\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "lightning",
+    "clarification": {
+     "kind": "choice",
+     "reason": "duration",
+     "prompt": "全域从 2026-06-15 11:45 开始，要统计多久或到几点结束？",
+     "question": "全域从 2026-06-15 11:45 开始，要统计多久或到几点结束？",
+     "missing": [],
+     "requires_confirmation": true,
+     "timezone": "Asia/Shanghai",
+     "detail": "北京时间，可选择时长或直接填写结束时间。",
+     "options": [
+      {
+       "label": "1 小时",
+       "detail": "截至 06-15 12:45",
+       "value": "1小时"
+      },
+      {
+       "label": "3 小时",
+       "detail": "截至 06-15 14:45",
+       "value": "3小时"
+      },
+      {
+       "label": "6 小时",
+       "detail": "截至 06-15 17:45",
+       "value": "6小时"
+      }
+     ],
+     "hint": "输入时长或截止时刻，例如 2 天、到次日早上 6 点、到当天 24:00"
+    },
+    "resume_context": {},
+    "effective_scope": {
+     "time": "2026-06-15 11:45",
+     "start_time": "2026-06-15 11:45"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,7011 @@
+[
+ {
+  "request": {
+   "context": {},
+   "message": "查询 2026-06-23 18:15 起3小时全域实况落雷，并统计 2026年6月1号到2026年6月5号FDR-01 走廊落雷。"
+  },
+  "seconds": 0.881,
+  "start": 1798440185.2343812,
+  "response": {
+   "ok": true,
+   "planner": "rule",
+   "model_attempts": 0,
+   "model_responses": 0,
+   "rendering": "local",
+   "query": "查询 2026-06-23 18:15 起3小时全域实况落雷，并统计 2026年6月1号到2026年6月5号FDR-01 走廊落雷。",
+   "mode": "RulePlanner · 离线规则验证，未调用大模型",
+   "is_mock": false,
+   "iterations": 3,
+   "max_iterations": 6,
+   "status": "answered",
+   "outcome": "answered",
+   "context": {
+    "intent": "lightning",
+    "observation_windows": [
+     {
+      "time": "2026-06-23 18:15",
+      "line_id": null,
+      "minutes": 180
+     },
+     {
+      "time": "2026-06-01 00:00",
+      "line_id": "FDR-01",
+      "end_time": "2026-06-06 00:00"
+     }
+    ],
+    "line_id": "FDR-01"
+   },
+   "plan": [
+    {
+     "step": 1,
+     "subgraph": "实况与历史",
+     "tool": "query_lightning",
+     "args": {
+      "start_time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00",
+      "line_id": null
+     },
+     "status": "completed"
+    },
+    {
+     "step": 2,
+     "subgraph": "实况与历史",
+     "tool": "query_lightning",
+     "args": {
+      "start_time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-06T00:00:00+08:00",
+      "line_id": "FDR-01"
+     },
+     "status": "completed"
+    }
+   ],
+   "completed_steps": [
+    1,
+    2
+   ],
+   "evidence": [
+    {
+     "step": 1,
+     "tool_call_id": "48c7fe9539ff47d497e25267ca517260",
+     "tool": "query_lightning",
+     "sources": [
+      "lightning_points_202606.csv"
+     ]
+    },
+    {
+     "step": 2,
+     "tool_call_id": "1eca12f730484a16b76431f934a99f56",
+     "tool": "query_lightning",
+     "sources": [
+      "lightning_points_202606.csv",
+      "lines.csv",
+      "towers.csv"
+     ]
+    }
+   ],
+   "decision": "finish",
+   "trace": [
+    {
+     "step": 1,
+     "iteration": 1,
+     "agent": "实况与历史",
+     "mode": "RulePlanner · 离线规则验证，未调用大模型",
+     "subgraph": "实况与历史",
+     "parent_agent": "主智能体",
+     "child_agent": "实况与历史",
+     "tool": "query_lightning",
+     "tool_call_id": "48c7fe9539ff47d497e25267ca517260",
+     "args": {
+      "start_time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00",
+      "line_id": null
+     },
+     "result": {
+      "ok": true,
+      "tool": "query_lightning",
+      "query": {
+       "start_time": "2026-06-23T18:15:00+08:00",
+       "end_time": "2026-06-23T21:15:00+08:00",
+       "line_id": null,
+       "top_n": 5,
+       "allow_empty": false
+      },
+      "data": {
+       "requested_time": "2026-06-23T18:15:00+08:00",
+       "frame_time": "2026-06-23T18:15:00+08:00",
+       "product": null,
+       "is_mock": false,
+       "data_version": "csv-v2-202606",
+       "line_id": null,
+       "start_time": "2026-06-23T18:15:00+08:00",
+       "end_time": "2026-06-23T21:15:00+08:00",
+       "total_strokes": 498,
+       "active_cells": 278,
+       "max_current_ka": 183.7,
+       "current_unit": "kA",
+       "positive": 298,
+       "negative": 200,
+       "frames": [
+        {
+         "frame_time": "2026-06-23T18:15:00+08:00",
+         "count": 203,
+         "max_abs_ka": 183.7,
+         "positive": 115,
+         "negative": 88
+        },
+        {
+         "frame_time": "2026-06-23T18:30:00+08:00",
+         "count": 163,
+         "max_abs_ka": 27.1,
+         "positive": 103,
+         "negative": 60
+        },
+        {
+         "frame_time": "2026-06-23T18:45:00+08:00",
+         "count": 38,
+         "max_abs_ka": 18.5,
+         "positive": 22,
+         "negative": 16
+        },
+        {
+         "frame_time": "2026-06-23T19:00:00+08:00",
+         "count": 20,
+         "max_abs_ka": 25.6,
+         "positive": 11,
+         "negative": 9
+        },
+        {
+         "frame_time": "2026-06-23T19:15:00+08:00",
+         "count": 20,
+         "max_abs_ka": 123.0,
+         "positive": 19,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-23T19:30:00+08:00",
+         "count": 14,
+         "max_abs_ka": 10.0,
+         "positive": 10,
+         "negative": 4
+        },
+        {
+         "frame_time": "2026-06-23T19:45:00+08:00",
+         "count": 11,
+         "max_abs_ka": 45.4,
+         "positive": 5,
+         "negative": 6
+        },
+        {
+         "frame_time": "2026-06-23T20:00:00+08:00",
+         "count": 4,
+         "max_abs_ka": 29.1,
+         "positive": 2,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-23T20:15:00+08:00",
+         "count": 9,
+         "max_abs_ka": 103.3,
+         "positive": 4,
+         "negative": 5
+        },
+        {
+         "frame_time": "2026-06-23T20:30:00+08:00",
+         "count": 6,
+         "max_abs_ka": 38.8,
+         "positive": 5,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-23T20:45:00+08:00",
+         "count": 1,
+         "max_abs_ka": 6.7,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-23T21:00:00+08:00",
+         "count": 9,
+         "max_abs_ka": 43.5,
+         "positive": 2,
+         "negative": 7
+        }
+       ],
+       "hotspots": [
+        {
+         "cell_id": 1029,
+         "count": 11
+        },
+        {
+         "cell_id": 2568,
+         "count": 11
+        },
+        {
+         "cell_id": 2214,
+         "count": 9
+        },
+        {
+         "cell_id": 2570,
+         "count": 9
+        },
+        {
+         "cell_id": 2571,
+         "count": 9
+        }
+       ],
+       "positive_peak_ka": 123.0,
+       "negative_peak_ka": 183.7
+      },
+      "sources": [
+       "lightning_points_202606.csv"
+      ],
+      "caveats": [
+       "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+       "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+       "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+      ],
+      "summary": "全域 北京时间 [2026-06-23 18:15:00+08:00, 2026-06-23 21:15:00+08:00)，共3小时，入格落雷 498 次，活跃格 278 个。正闪 298 次，负闪 200 次。最大绝对电流 183.7 kA。分极性绝对峰值为正闪 123 kA、负闪 183.7 kA。\n热点格点（按落雷次数取前 5 个）为 1029（11 次）、2568（11 次）、2214（9 次）、2570（9 次）、2571（9 次）。\n前 5 个格点共 49 次（占 9.8%），其余 273 个格点共 449 次，合计 498 次。"
+     },
+     "elapsed_ms": 10.519,
+     "decision": "continue",
+     "reason": "继续取证"
+    },
+    {
+     "step": 2,
+     "iteration": 2,
+     "agent": "实况与历史",
+     "mode": "RulePlanner · 离线规则验证，未调用大模型",
+     "subgraph": "实况与历史",
+     "parent_agent": "主智能体",
+     "child_agent": "实况与历史",
+     "tool": "query_lightning",
+     "tool_call_id": "1eca12f730484a16b76431f934a99f56",
+     "args": {
+      "start_time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-06T00:00:00+08:00",
+      "line_id": "FDR-01"
+     },
+     "result": {
+      "ok": true,
+      "tool": "query_lightning",
+      "query": {
+       "start_time": "2026-06-01T00:00:00+08:00",
+       "end_time": "2026-06-06T00:00:00+08:00",
+       "line_id": "FDR-01",
+       "top_n": 5,
+       "allow_empty": false
+      },
+      "data": {
+       "requested_time": "2026-06-01T00:00:00+08:00",
+       "frame_time": "2026-06-01T00:00:00+08:00",
+       "product": null,
+       "is_mock": false,
+       "data_version": "csv-v2-202606",
+       "line_id": "FDR-01",
+       "start_time": "2026-06-01T00:00:00+08:00",
+       "end_time": "2026-06-06T00:00:00+08:00",
+       "total_strokes": 385,
+       "active_cells": 7,
+       "max_current_ka": 60.5,
+       "current_unit": "kA",
+       "positive": 208,
+       "negative": 177,
+       "frames": [
+        {
+         "frame_time": "2026-06-01T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:45:00+08:00",
+         "count": 1,
+         "max_abs_ka": 6.5,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T14:00:00+08:00",
+         "count": 6,
+         "max_abs_ka": 60.5,
+         "positive": 3,
+         "negative": 3
+        },
+        {
+         "frame_time": "2026-06-01T14:15:00+08:00",
+         "count": 2,
+         "max_abs_ka": 8.8,
+         "positive": 1,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T14:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 7.4,
+         "positive": 1,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-01T14:45:00+08:00",
+         "count": 4,
+         "max_abs_ka": 5.7,
+         "positive": 0,
+         "negative": 4
+        },
+        {
+         "frame_time": "2026-06-01T15:00:00+08:00",
+         "count": 1,
+         "max_abs_ka": 11.6,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T15:30:00+08:00",
+         "count": 6,
+         "max_abs_ka": 10.5,
+         "positive": 2,
+         "negative": 4
+        },
+        {
+         "frame_time": "2026-06-01T15:45:00+08:00",
+         "count": 5,
+         "max_abs_ka": 8.1,
+         "positive": 4,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:00:00+08:00",
+         "count": 3,
+         "max_abs_ka": 9.7,
+         "positive": 2,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:15:00+08:00",
+         "count": 5,
+         "max_abs_ka": 26.6,
+         "positive": 4,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 9.3,
+         "positive": 2,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:45:00+08:00",
+         "count": 1,
+         "max_abs_ka": 5.1,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:15:00+08:00",
+         "count": 2,
+         "max_abs_ka": 16.0,
+         "positive": 2,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:45:00+08:00",
+         "count": 10,
+         "max_abs_ka": 6.3,
+         "positive": 10,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T11:00:00+08:00",
+         "count": 55,
+         "max_abs_ka": 7.5,
+         "positive": 54,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T11:15:00+08:00",
+         "count": 18,
+         "max_abs_ka": 7.4,
+         "positive": 18,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T11:30:00+08:00",
+         "count": 18,
+         "max_abs_ka": 13.2,
+         "positive": 16,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-02T11:45:00+08:00",
+         "count": 4,
+         "max_abs_ka": 34.2,
+         "positive": 4,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T12:00:00+08:00",
+         "count": 4,
+         "max_abs_ka": 5.9,
+         "positive": 3,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T12:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 4.0,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T12:30:00+08:00",
+         "count": 6,
+         "max_abs_ka": 23.5,
+         "positive": 3,
+         "negative": 3
+        },
+        {
+         "frame_time": "2026-06-02T12:45:00+08:00",
+         "count": 2,
+         "max_abs_ka": 11.3,
+         "positive": 1,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T13:00:00+08:00",
+         "count": 2,
+         "max_abs_ka": 11.5,
+         "positive": 1,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T13:15:00+08:00",
+         "count": 4,
+         "max_abs_ka": 10.4,
+         "positive": 3,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T13:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 10.8,
+         "positive": 1,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-02T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T14:00:00+08:00",
+         "count": 1,
+         "max_abs_ka": 4.6,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T14:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 12.3,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T14:30:00+08:00",
+         "count": 1,
+         "max_abs_ka": 4.7,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T17:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 26.3,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T17:30:00+08:00",
+         "count": 1,
+         "max_abs_ka": 6.3,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T12:00:00+08:00",
+         "count": 15,
+         "max_abs_ka": 38.8,
+         "positive": 2,
+         "negative": 13
+        },
+        {
+         "frame_time": "2026-06-04T12:15:00+08:00",
+         "count": 97,
+         "max_abs_ka": 58.2,
+         "positive": 28,
+         "negative": 69
+        },
+        {
+         "frame_time": "2026-06-04T12:30:00+08:00",
+         "count": 68,
+         "max_abs_ka": 53.0,
+         "positive": 23,
+         "negative": 45
+        },
+        {
+         "frame_time": "2026-06-04T12:45:00+08:00",
+         "count": 22,
+         "max_abs_ka": 19.9,
+         "positive": 10,
+         "negative": 12
+        },
+        {
+         "frame_time": "2026-06-04T13:00:00+08:00",
+         "count": 4,
+         "max_abs_ka": 6.9,
+         "positive": 2,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-04T13:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 5.3,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T13:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 6.6,
+         "positive": 3,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 10.1,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T12:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T12:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T12:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T12:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T13:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T13:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T13:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T14:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T14:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T14:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        }
+       ],
+       "hotspots": [
+        {
+         "cell_id": 1603,
+         "count": 125
+        },
+        {
+         "cell_id": 1604,
+         "count": 78
+        },
+        {
+         "cell_id": 1533,
+         "count": 58
+        },
+        {
+         "cell_id": 1605,
+         "count": 39
+        },
+        {
+         "cell_id": 1534,
+         "count": 33
+        }
+       ],
+       "positive_peak_ka": 60.5,
+       "negative_peak_ka": 58.2
+      },
+      "sources": [
+       "lightning_points_202606.csv",
+       "lines.csv",
+       "towers.csv"
+      ],
+      "caveats": [
+       "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+       "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+       "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+      ],
+      "summary": "FDR-01 北京时间 [2026-06-01 00:00:00+08:00, 2026-06-06 00:00:00+08:00)，共120小时，入格落雷 385 次，活跃格 7 个。正闪 208 次，负闪 177 次。最大绝对电流 60.5 kA。分极性绝对峰值为正闪 60.5 kA、负闪 58.2 kA。\n热点格点（按落雷次数取前 5 个）为 1603（125 次）、1604（78 次）、1533（58 次）、1605（39 次）、1534（33 次）。\n前 5 个格点共 333 次（占 86.5%），其余 2 个格点共 52 次，合计 385 次。"
+     },
+     "elapsed_ms": 866.613,
+     "decision": "finish",
+     "reason": "所需证据已齐",
+     "final_answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n全域 北京时间 [2026-06-23 18:15:00+08:00, 2026-06-23 21:15:00+08:00)，共3小时，入格落雷 498 次，活跃格 278 个。正闪 298 次，负闪 200 次。最大绝对电流 183.7 kA。分极性绝对峰值为正闪 123 kA、负闪 183.7 kA。\n热点格点（按落雷次数取前 5 个）为 1029（11 次）、2568（11 次）、2214（9 次）、2570（9 次）、2571（9 次）。\n前 5 个格点共 49 次（占 9.8%），其余 273 个格点共 449 次，合计 498 次。\nFDR-01 北京时间 [2026-06-01 00:00:00+08:00, 2026-06-06 00:00:00+08:00)，共120小时，入格落雷 385 次，活跃格 7 个。正闪 208 次，负闪 177 次。最大绝对电流 60.5 kA。分极性绝对峰值为正闪 60.5 kA、负闪 58.2 kA。\n热点格点（按落雷次数取前 5 个）为 1603（125 次）、1604（78 次）、1533（58 次）、1605（39 次）、1534（33 次）。\n前 5 个格点共 333 次（占 86.5%），其余 2 个格点共 52 次，合计 385 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+    }
+   ],
+   "sources": [
+    "lightning_points_202606.csv",
+    "lines.csv",
+    "towers.csv"
+   ],
+   "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n全域 北京时间 [2026-06-23 18:15:00+08:00, 2026-06-23 21:15:00+08:00)，共3小时，入格落雷 498 次，活跃格 278 个。正闪 298 次，负闪 200 次。最大绝对电流 183.7 kA。分极性绝对峰值为正闪 123 kA、负闪 183.7 kA。\n热点格点（按落雷次数取前 5 个）为 1029（11 次）、2568（11 次）、2214（9 次）、2570（9 次）、2571（9 次）。\n前 5 个格点共 49 次（占 9.8%），其余 273 个格点共 449 次，合计 498 次。\nFDR-01 北京时间 [2026-06-01 00:00:00+08:00, 2026-06-06 00:00:00+08:00)，共120小时，入格落雷 385 次，活跃格 7 个。正闪 208 次，负闪 177 次。最大绝对电流 60.5 kA。分极性绝对峰值为正闪 60.5 kA、负闪 58.2 kA。\n热点格点（按落雷次数取前 5 个）为 1603（125 次）、1604（78 次）、1533（58 次）、1605（39 次）、1534（33 次）。\n前 5 个格点共 333 次（占 86.5%），其余 2 个格点共 52 次，合计 385 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+   "action": "lightning",
+   "clarification": null,
+   "effective_scope": {
+    "line_id": "FDR-01",
+    "observation_windows": [
+     {
+      "line_id": null,
+      "start_time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00"
+     },
+     {
+      "line_id": "FDR-01",
+      "start_time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-06T00:00:00+08:00"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "request": {
+   "context": {
+    "intent": "lightning",
+    "observation_windows": [
+     {
+      "time": "2026-06-23 18:15",
+      "line_id": null,
+      "minutes": 180
+     },
+     {
+      "time": "2026-06-01 00:00",
+      "line_id": "FDR-01",
+      "end_time": "2026-06-06 00:00"
+     }
+    ],
+    "line_id": "FDR-01"
+   },
+   "message": "可不可以将上面的统计改成FDR-01 走廊落雷到6月5号早上8点"
+  },
+  "seconds": 0.978,
+  "start": 1798440186.1154373,
+  "response": {
+   "ok": true,
+   "planner": "rule",
+   "model_attempts": 0,
+   "model_responses": 0,
+   "rendering": "local",
+   "query": "可不可以将上面的统计改成FDR-01 走廊落雷到6月5号早上8点",
+   "mode": "RulePlanner · 离线规则验证，未调用大模型",
+   "is_mock": false,
+   "iterations": 3,
+   "max_iterations": 6,
+   "status": "answered",
+   "outcome": "answered",
+   "context": {
+    "intent": "lightning",
+    "observation_windows": [
+     {
+      "line_id": null,
+      "time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00"
+     },
+     {
+      "line_id": "FDR-01",
+      "time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-05 08:00"
+     }
+    ],
+    "line_id": "FDR-01"
+   },
+   "plan": [
+    {
+     "step": 1,
+     "subgraph": "实况与历史",
+     "tool": "query_lightning",
+     "args": {
+      "start_time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00",
+      "line_id": null
+     },
+     "status": "completed"
+    },
+    {
+     "step": 2,
+     "subgraph": "实况与历史",
+     "tool": "query_lightning",
+     "args": {
+      "start_time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-05T08:00:00+08:00",
+      "line_id": "FDR-01"
+     },
+     "status": "completed"
+    }
+   ],
+   "completed_steps": [
+    1,
+    2
+   ],
+   "evidence": [
+    {
+     "step": 1,
+     "tool_call_id": "c4f06c49fa484b4fbbb41449ac3ef8ef",
+     "tool": "query_lightning",
+     "sources": [
+      "lightning_points_202606.csv"
+     ]
+    },
+    {
+     "step": 2,
+     "tool_call_id": "8506e1322d2841adabb5fc10cd5a96ba",
+     "tool": "query_lightning",
+     "sources": [
+      "lightning_points_202606.csv",
+      "lines.csv",
+      "towers.csv"
+     ]
+    }
+   ],
+   "decision": "finish",
+   "trace": [
+    {
+     "step": 1,
+     "iteration": 1,
+     "agent": "实况与历史",
+     "mode": "RulePlanner · 离线规则验证，未调用大模型",
+     "subgraph": "实况与历史",
+     "parent_agent": "主智能体",
+     "child_agent": "实况与历史",
+     "tool": "query_lightning",
+     "tool_call_id": "c4f06c49fa484b4fbbb41449ac3ef8ef",
+     "args": {
+      "start_time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00",
+      "line_id": null
+     },
+     "result": {
+      "ok": true,
+      "tool": "query_lightning",
+      "query": {
+       "start_time": "2026-06-23T18:15:00+08:00",
+       "end_time": "2026-06-23T21:15:00+08:00",
+       "line_id": null,
+       "top_n": 5,
+       "allow_empty": false
+      },
+      "data": {
+       "requested_time": "2026-06-23T18:15:00+08:00",
+       "frame_time": "2026-06-23T18:15:00+08:00",
+       "product": null,
+       "is_mock": false,
+       "data_version": "csv-v2-202606",
+       "line_id": null,
+       "start_time": "2026-06-23T18:15:00+08:00",
+       "end_time": "2026-06-23T21:15:00+08:00",
+       "total_strokes": 498,
+       "active_cells": 278,
+       "max_current_ka": 183.7,
+       "current_unit": "kA",
+       "positive": 298,
+       "negative": 200,
+       "frames": [
+        {
+         "frame_time": "2026-06-23T18:15:00+08:00",
+         "count": 203,
+         "max_abs_ka": 183.7,
+         "positive": 115,
+         "negative": 88
+        },
+        {
+         "frame_time": "2026-06-23T18:30:00+08:00",
+         "count": 163,
+         "max_abs_ka": 27.1,
+         "positive": 103,
+         "negative": 60
+        },
+        {
+         "frame_time": "2026-06-23T18:45:00+08:00",
+         "count": 38,
+         "max_abs_ka": 18.5,
+         "positive": 22,
+         "negative": 16
+        },
+        {
+         "frame_time": "2026-06-23T19:00:00+08:00",
+         "count": 20,
+         "max_abs_ka": 25.6,
+         "positive": 11,
+         "negative": 9
+        },
+        {
+         "frame_time": "2026-06-23T19:15:00+08:00",
+         "count": 20,
+         "max_abs_ka": 123.0,
+         "positive": 19,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-23T19:30:00+08:00",
+         "count": 14,
+         "max_abs_ka": 10.0,
+         "positive": 10,
+         "negative": 4
+        },
+        {
+         "frame_time": "2026-06-23T19:45:00+08:00",
+         "count": 11,
+         "max_abs_ka": 45.4,
+         "positive": 5,
+         "negative": 6
+        },
+        {
+         "frame_time": "2026-06-23T20:00:00+08:00",
+         "count": 4,
+         "max_abs_ka": 29.1,
+         "positive": 2,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-23T20:15:00+08:00",
+         "count": 9,
+         "max_abs_ka": 103.3,
+         "positive": 4,
+         "negative": 5
+        },
+        {
+         "frame_time": "2026-06-23T20:30:00+08:00",
+         "count": 6,
+         "max_abs_ka": 38.8,
+         "positive": 5,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-23T20:45:00+08:00",
+         "count": 1,
+         "max_abs_ka": 6.7,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-23T21:00:00+08:00",
+         "count": 9,
+         "max_abs_ka": 43.5,
+         "positive": 2,
+         "negative": 7
+        }
+       ],
+       "hotspots": [
+        {
+         "cell_id": 1029,
+         "count": 11
+        },
+        {
+         "cell_id": 2568,
+         "count": 11
+        },
+        {
+         "cell_id": 2214,
+         "count": 9
+        },
+        {
+         "cell_id": 2570,
+         "count": 9
+        },
+        {
+         "cell_id": 2571,
+         "count": 9
+        }
+       ],
+       "positive_peak_ka": 123.0,
+       "negative_peak_ka": 183.7
+      },
+      "sources": [
+       "lightning_points_202606.csv"
+      ],
+      "caveats": [
+       "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+       "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+       "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+      ],
+      "summary": "全域 北京时间 [2026-06-23 18:15:00+08:00, 2026-06-23 21:15:00+08:00)，共3小时，入格落雷 498 次，活跃格 278 个。正闪 298 次，负闪 200 次。最大绝对电流 183.7 kA。分极性绝对峰值为正闪 123 kA、负闪 183.7 kA。\n热点格点（按落雷次数取前 5 个）为 1029（11 次）、2568（11 次）、2214（9 次）、2570（9 次）、2571（9 次）。\n前 5 个格点共 49 次（占 9.8%），其余 273 个格点共 449 次，合计 498 次。"
+     },
+     "elapsed_ms": 16.758,
+     "decision": "continue",
+     "reason": "继续取证"
+    },
+    {
+     "step": 2,
+     "iteration": 2,
+     "agent": "实况与历史",
+     "mode": "RulePlanner · 离线规则验证，未调用大模型",
+     "subgraph": "实况与历史",
+     "parent_agent": "主智能体",
+     "child_agent": "实况与历史",
+     "tool": "query_lightning",
+     "tool_call_id": "8506e1322d2841adabb5fc10cd5a96ba",
+     "args": {
+      "start_time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-05T08:00:00+08:00",
+      "line_id": "FDR-01"
+     },
+     "result": {
+      "ok": true,
+      "tool": "query_lightning",
+      "query": {
+       "start_time": "2026-06-01T00:00:00+08:00",
+       "end_time": "2026-06-05T08:00:00+08:00",
+       "line_id": "FDR-01",
+       "top_n": 5,
+       "allow_empty": false
+      },
+      "data": {
+       "requested_time": "2026-06-01T00:00:00+08:00",
+       "frame_time": "2026-06-01T00:00:00+08:00",
+       "product": null,
+       "is_mock": false,
+       "data_version": "csv-v2-202606",
+       "line_id": "FDR-01",
+       "start_time": "2026-06-01T00:00:00+08:00",
+       "end_time": "2026-06-05T08:00:00+08:00",
+       "total_strokes": 385,
+       "active_cells": 7,
+       "max_current_ka": 60.5,
+       "current_unit": "kA",
+       "positive": 208,
+       "negative": 177,
+       "frames": [
+        {
+         "frame_time": "2026-06-01T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T12:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T13:45:00+08:00",
+         "count": 1,
+         "max_abs_ka": 6.5,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T14:00:00+08:00",
+         "count": 6,
+         "max_abs_ka": 60.5,
+         "positive": 3,
+         "negative": 3
+        },
+        {
+         "frame_time": "2026-06-01T14:15:00+08:00",
+         "count": 2,
+         "max_abs_ka": 8.8,
+         "positive": 1,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T14:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 7.4,
+         "positive": 1,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-01T14:45:00+08:00",
+         "count": 4,
+         "max_abs_ka": 5.7,
+         "positive": 0,
+         "negative": 4
+        },
+        {
+         "frame_time": "2026-06-01T15:00:00+08:00",
+         "count": 1,
+         "max_abs_ka": 11.6,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T15:30:00+08:00",
+         "count": 6,
+         "max_abs_ka": 10.5,
+         "positive": 2,
+         "negative": 4
+        },
+        {
+         "frame_time": "2026-06-01T15:45:00+08:00",
+         "count": 5,
+         "max_abs_ka": 8.1,
+         "positive": 4,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:00:00+08:00",
+         "count": 3,
+         "max_abs_ka": 9.7,
+         "positive": 2,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:15:00+08:00",
+         "count": 5,
+         "max_abs_ka": 26.6,
+         "positive": 4,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 9.3,
+         "positive": 2,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-01T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-01T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T00:45:00+08:00",
+         "count": 1,
+         "max_abs_ka": 5.1,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:15:00+08:00",
+         "count": 2,
+         "max_abs_ka": 16.0,
+         "positive": 2,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T10:45:00+08:00",
+         "count": 10,
+         "max_abs_ka": 6.3,
+         "positive": 10,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T11:00:00+08:00",
+         "count": 55,
+         "max_abs_ka": 7.5,
+         "positive": 54,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T11:15:00+08:00",
+         "count": 18,
+         "max_abs_ka": 7.4,
+         "positive": 18,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T11:30:00+08:00",
+         "count": 18,
+         "max_abs_ka": 13.2,
+         "positive": 16,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-02T11:45:00+08:00",
+         "count": 4,
+         "max_abs_ka": 34.2,
+         "positive": 4,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T12:00:00+08:00",
+         "count": 4,
+         "max_abs_ka": 5.9,
+         "positive": 3,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T12:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 4.0,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T12:30:00+08:00",
+         "count": 6,
+         "max_abs_ka": 23.5,
+         "positive": 3,
+         "negative": 3
+        },
+        {
+         "frame_time": "2026-06-02T12:45:00+08:00",
+         "count": 2,
+         "max_abs_ka": 11.3,
+         "positive": 1,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T13:00:00+08:00",
+         "count": 2,
+         "max_abs_ka": 11.5,
+         "positive": 1,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T13:15:00+08:00",
+         "count": 4,
+         "max_abs_ka": 10.4,
+         "positive": 3,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T13:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 10.8,
+         "positive": 1,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-02T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T14:00:00+08:00",
+         "count": 1,
+         "max_abs_ka": 4.6,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T14:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 12.3,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T14:30:00+08:00",
+         "count": 1,
+         "max_abs_ka": 4.7,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T17:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 26.3,
+         "positive": 0,
+         "negative": 1
+        },
+        {
+         "frame_time": "2026-06-02T17:30:00+08:00",
+         "count": 1,
+         "max_abs_ka": 6.3,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-02T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T12:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-03T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T08:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T09:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T10:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T11:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T12:00:00+08:00",
+         "count": 15,
+         "max_abs_ka": 38.8,
+         "positive": 2,
+         "negative": 13
+        },
+        {
+         "frame_time": "2026-06-04T12:15:00+08:00",
+         "count": 97,
+         "max_abs_ka": 58.2,
+         "positive": 28,
+         "negative": 69
+        },
+        {
+         "frame_time": "2026-06-04T12:30:00+08:00",
+         "count": 68,
+         "max_abs_ka": 53.0,
+         "positive": 23,
+         "negative": 45
+        },
+        {
+         "frame_time": "2026-06-04T12:45:00+08:00",
+         "count": 22,
+         "max_abs_ka": 19.9,
+         "positive": 10,
+         "negative": 12
+        },
+        {
+         "frame_time": "2026-06-04T13:00:00+08:00",
+         "count": 4,
+         "max_abs_ka": 6.9,
+         "positive": 2,
+         "negative": 2
+        },
+        {
+         "frame_time": "2026-06-04T13:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 5.3,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T13:30:00+08:00",
+         "count": 3,
+         "max_abs_ka": 6.6,
+         "positive": 3,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T13:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T14:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T15:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T16:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T17:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T18:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T19:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T20:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T21:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T22:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-04T23:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T00:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T01:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T02:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:15:00+08:00",
+         "count": 1,
+         "max_abs_ka": 10.1,
+         "positive": 1,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T03:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T04:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T05:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T06:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:00:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:15:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:30:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        },
+        {
+         "frame_time": "2026-06-05T07:45:00+08:00",
+         "count": 0,
+         "max_abs_ka": null,
+         "positive": 0,
+         "negative": 0
+        }
+       ],
+       "hotspots": [
+        {
+         "cell_id": 1603,
+         "count": 125
+        },
+        {
+         "cell_id": 1604,
+         "count": 78
+        },
+        {
+         "cell_id": 1533,
+         "count": 58
+        },
+        {
+         "cell_id": 1605,
+         "count": 39
+        },
+        {
+         "cell_id": 1534,
+         "count": 33
+        }
+       ],
+       "positive_peak_ka": 60.5,
+       "negative_peak_ka": 58.2
+      },
+      "sources": [
+       "lightning_points_202606.csv",
+       "lines.csv",
+       "towers.csv"
+      ],
+      "caveats": [
+       "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+       "统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。",
+       "格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。"
+      ],
+      "summary": "FDR-01 北京时间 [2026-06-01 00:00:00+08:00, 2026-06-05 08:00:00+08:00)，共104小时，入格落雷 385 次，活跃格 7 个。正闪 208 次，负闪 177 次。最大绝对电流 60.5 kA。分极性绝对峰值为正闪 60.5 kA、负闪 58.2 kA。\n热点格点（按落雷次数取前 5 个）为 1603（125 次）、1604（78 次）、1533（58 次）、1605（39 次）、1534（33 次）。\n前 5 个格点共 333 次（占 86.5%），其余 2 个格点共 52 次，合计 385 次。"
+     },
+     "elapsed_ms": 926.562,
+     "decision": "finish",
+     "reason": "所需证据已齐",
+     "final_answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n全域 北京时间 [2026-06-23 18:15:00+08:00, 2026-06-23 21:15:00+08:00)，共3小时，入格落雷 498 次，活跃格 278 个。正闪 298 次，负闪 200 次。最大绝对电流 183.7 kA。分极性绝对峰值为正闪 123 kA、负闪 183.7 kA。\n热点格点（按落雷次数取前 5 个）为 1029（11 次）、2568（11 次）、2214（9 次）、2570（9 次）、2571（9 次）。\n前 5 个格点共 49 次（占 9.8%），其余 273 个格点共 449 次，合计 498 次。\nFDR-01 北京时间 [2026-06-01 00:00:00+08:00, 2026-06-05 08:00:00+08:00)，共104小时，入格落雷 385 次，活跃格 7 个。正闪 208 次，负闪 177 次。最大绝对电流 60.5 kA。分极性绝对峰值为正闪 60.5 kA、负闪 58.2 kA。\n热点格点（按落雷次数取前 5 个）为 1603（125 次）、1604（78 次）、1533（58 次）、1605（39 次）、1534（33 次）。\n前 5 个格点共 333 次（占 86.5%），其余 2 个格点共 52 次，合计 385 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+    }
+   ],
+   "sources": [
+    "lightning_points_202606.csv",
+    "lines.csv",
+    "towers.csv"
+   ],
+   "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n全域 北京时间 [2026-06-23 18:15:00+08:00, 2026-06-23 21:15:00+08:00)，共3小时，入格落雷 498 次，活跃格 278 个。正闪 298 次，负闪 200 次。最大绝对电流 183.7 kA。分极性绝对峰值为正闪 123 kA、负闪 183.7 kA。\n热点格点（按落雷次数取前 5 个）为 1029（11 次）、2568（11 次）、2214（9 次）、2570（9 次）、2571（9 次）。\n前 5 个格点共 49 次（占 9.8%），其余 273 个格点共 449 次，合计 498 次。\nFDR-01 北京时间 [2026-06-01 00:00:00+08:00, 2026-06-05 08:00:00+08:00)，共104小时，入格落雷 385 次，活跃格 7 个。正闪 208 次，负闪 177 次。最大绝对电流 60.5 kA。分极性绝对峰值为正闪 60.5 kA、负闪 58.2 kA。\n热点格点（按落雷次数取前 5 个）为 1603（125 次）、1604（78 次）、1533（58 次）、1605（39 次）、1534（33 次）。\n前 5 个格点共 333 次（占 86.5%），其余 2 个格点共 52 次，合计 385 次。\n统计包含起始时刻，不含截止时刻。走廊按杆塔所在格去重。\n格点按落雷次数从高到低排列，次数相同时按格点编号从小到大排列。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+   "action": "lightning",
+   "clarification": null,
+   "effective_scope": {
+    "line_id": "FDR-01",
+    "observation_windows": [
+     {
+      "line_id": null,
+      "start_time": "2026-06-23T18:15:00+08:00",
+      "end_time": "2026-06-23T21:15:00+08:00"
+     },
+     {
+      "line_id": "FDR-01",
+      "start_time": "2026-06-01T00:00:00+08:00",
+      "end_time": "2026-06-05T08:00:00+08:00"
+     }
+    ]
+   }
+  }
+ }
+]

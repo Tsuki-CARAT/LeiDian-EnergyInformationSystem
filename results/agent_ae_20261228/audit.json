@@ -1,0 +1,4025 @@
+{
+ "cases": {
+  "A01": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 2.317
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.577
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.912
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.364
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.045
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A02": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 3.38
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.85
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.262
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.40499999999999997
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.066
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A03": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.7809999999999997
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 3.073
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 1.9540000000000002
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.10600000000000001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.06
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A04": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.67
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.4649999999999999
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.307
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.11599999999999999
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.066
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A05": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.7640000000000002
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.6669999999999998
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.6300000000000001
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.08700000000000001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.059
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A06": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.517
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.365
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.877
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.085
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.073
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A07": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.424
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.357
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.9490000000000001
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.073
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.041
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A08": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 3,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.608
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 3,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 1.9809999999999999
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 3,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.494
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.14100000000000001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.093
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A09": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.16
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.774
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.125
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.011
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.012
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A10": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.505
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.87
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.925
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.03
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.02
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A11": {
+   "M1": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 2.371
+   },
+   "M2": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 2.126
+   },
+   "M3": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 2.0189999999999997
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.359
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.294
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "A12": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.033
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.003
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.034
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.017
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B01": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.013000000000000001
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.034
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.10500000000000001
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.022000000000000002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.017
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B02": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.007
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.007
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.007
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.005
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B03": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.222
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.063
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.904
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.033
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.02
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B04": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.998
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.119
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.982
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.031
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.017
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B05": {
+   "M1": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "error"
+    ],
+    "seconds": 0.503
+   },
+   "M2": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "error"
+    ],
+    "seconds": 0.55
+   },
+   "M3": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "error"
+    ],
+    "seconds": 0.541
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "error"
+    ],
+    "seconds": 0.01
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "error"
+    ],
+    "seconds": 0.022
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B06": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.585
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.542
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.115
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.084
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.082
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B07": {
+   "M1": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "error"
+    ],
+    "seconds": 0.781
+   },
+   "M2": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "error"
+    ],
+    "seconds": 0.712
+   },
+   "M3": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "error"
+    ],
+    "seconds": 0.481
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "error"
+    ],
+    "seconds": 0.004
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "error"
+    ],
+    "seconds": 0.002
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B08": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.023
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.02
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B09": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.025
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.017
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.022000000000000002
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.003
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B10": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.007
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.017
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B11": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.008
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.013
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "B12": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.022
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.008
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.05
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.011
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.006
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C01": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.334
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.1239999999999999
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.959
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.046
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.05
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C02": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.831
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.25
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.055
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.12
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.109
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C03": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.605
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.897
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.91
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.066
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.059
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C04": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.996
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.24
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.348
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.056
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.069
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C05": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.0309999999999997
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.4589999999999996
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 3.036
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.07300000000000001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.077
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C06": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.012
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.01
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.011
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.015
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.01
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C07": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.4949999999999999
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.0879999999999999
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.602
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.123
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.114
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C08": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.020999999999999998
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.023
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.005
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.005
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C09": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.795
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.054
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 2.833
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.095
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.11499999999999999
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C10": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.2409999999999999
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.166
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.156
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.064
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.076
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C11": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "refused",
+     "answered"
+    ],
+    "seconds": 1.309
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "refused",
+     "answered"
+    ],
+    "seconds": 1.936
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "refused",
+     "answered"
+    ],
+    "seconds": 1.0299999999999998
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "refused",
+     "answered"
+    ],
+    "seconds": 0.093
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "refused",
+     "answered"
+    ],
+    "seconds": 0.134
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "C12": {
+   "M1": {
+    "attempts": 6,
+    "responses": 6,
+    "turns": 3,
+    "tools": 3,
+    "outcomes": [
+     "answered",
+     "answered",
+     "answered"
+    ],
+    "seconds": 4.372
+   },
+   "M2": {
+    "attempts": 6,
+    "responses": 6,
+    "turns": 3,
+    "tools": 3,
+    "outcomes": [
+     "answered",
+     "answered",
+     "answered"
+    ],
+    "seconds": 3.515
+   },
+   "M3": {
+    "attempts": 6,
+    "responses": 6,
+    "turns": 3,
+    "tools": 3,
+    "outcomes": [
+     "answered",
+     "answered",
+     "answered"
+    ],
+    "seconds": 3.7739999999999996
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 3,
+    "outcomes": [
+     "answered",
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.10600000000000001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 3,
+    "tools": 3,
+    "outcomes": [
+     "answered",
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.21700000000000003
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D01": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.984
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.094
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.944
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.019
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.027
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D02": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.492
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.273
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.185
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.036000000000000004
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.03
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D03": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.188
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.011
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.488
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.081
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.079
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D04": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.568
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.9470000000000001
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.8170000000000001
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.084
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.065
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D05": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.377
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.851
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.074
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.009
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.012
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D06": {
+   "M1": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.728
+   },
+   "M2": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.619
+   },
+   "M3": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 2.461
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.316
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 2,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.273
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D07": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.017
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.052
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.015
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.015
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "refused"
+    ],
+    "seconds": 0.01
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D08": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.034
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.020999999999999998
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.004
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D09": {
+   "M1": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "partial"
+    ],
+    "seconds": 2.15
+   },
+   "M2": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "partial"
+    ],
+    "seconds": 1.612
+   },
+   "M3": {
+    "attempts": 3,
+    "responses": 3,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "partial"
+    ],
+    "seconds": 1.982
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "partial"
+    ],
+    "seconds": 0.096
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "partial"
+    ],
+    "seconds": 0.177
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D10": {
+   "M1": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "limit"
+    ],
+    "seconds": 0.791
+   },
+   "M2": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "limit"
+    ],
+    "seconds": 0.651
+   },
+   "M3": {
+    "attempts": 1,
+    "responses": 1,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "limit"
+    ],
+    "seconds": 0.573
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "limit"
+    ],
+    "seconds": 0.018000000000000002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "limit"
+    ],
+    "seconds": 0.016
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D11": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.988
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 2.234
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 2.37
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.149
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 3,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.213
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D12": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.005
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.001
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.004
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D13": {
+   "M1": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 4,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify"
+    ],
+    "seconds": 2.434
+   },
+   "M2": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 4,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify"
+    ],
+    "seconds": 2.438
+   },
+   "M3": {
+    "attempts": 4,
+    "responses": 4,
+    "turns": 4,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify"
+    ],
+    "seconds": 2.5700000000000003
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 4,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.18
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 4,
+    "tools": 2,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.273
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "D14": {
+   "M1": {
+    "attempts": 24,
+    "responses": 24,
+    "turns": 22,
+    "tools": 12,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 15.879000000000001
+   },
+   "M2": {
+    "attempts": 24,
+    "responses": 24,
+    "turns": 22,
+    "tools": 12,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 13.931999999999997
+   },
+   "M3": {
+    "attempts": 24,
+    "responses": 24,
+    "turns": 22,
+    "tools": 12,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 16.896
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 22,
+    "tools": 12,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.4830000000000002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 22,
+    "tools": 12,
+    "outcomes": [
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "clarify",
+     "answered",
+     "answered"
+    ],
+    "seconds": 0.6640000000000001
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E01": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.095
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.86
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.094
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.017
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.03
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E02": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.277
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.885
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.565
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.027
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.033
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E03": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.345
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.086
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.079
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.028999999999999998
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.022
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E04": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.059
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.301
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 1.117
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.027999999999999997
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "clarify",
+     "answered"
+    ],
+    "seconds": 0.011
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E05": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.009
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.129
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 1.284
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.032
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 1,
+    "outcomes": [
+     "answered"
+    ],
+    "seconds": 0.03
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E06": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.013
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.008
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.012
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E07": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.027
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.01
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.004
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E08": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.019
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.017
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.006
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.015
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.023
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E09": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.009
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.012
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.004
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E10": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.017
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.006
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.011
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.002
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.014
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E11": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.01
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.015
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.003
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 0,
+    "outcomes": [
+     "clarify",
+     "clarify"
+    ],
+    "seconds": 0.006
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E12": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.006
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.005
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.001
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.001
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E13": {
+   "M1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.016
+   },
+   "M2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.015
+   },
+   "M3": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.0
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.005
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 1,
+    "tools": 0,
+    "outcomes": [
+     "clarify"
+    ],
+    "seconds": 0.011
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E14": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.7819999999999998
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.25
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.553
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.03
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.039
+   },
+   "stable": true,
+   "rule_identical": true
+  },
+  "E15": {
+   "M1": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.17
+   },
+   "M2": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.483
+   },
+   "M3": {
+    "attempts": 2,
+    "responses": 2,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 1.104
+   },
+   "R1": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.027
+   },
+   "R2": {
+    "attempts": 0,
+    "responses": 0,
+    "turns": 2,
+    "tools": 1,
+    "outcomes": [
+     "answered",
+     "clarify"
+    ],
+    "seconds": 0.036
+   },
+   "stable": true,
+   "rule_identical": true
+  }
+ },
+ "checks": {
+  "校验逐格实况": 3,
+  "校验指标": 21,
+  "线路复算": 30,
+  "轮次": 663,
+  "工具白名单": 380,
+  "执行记录": 380,
+  "实况字段": 130,
+  "逐帧": 130,
+  "落雷正文": 125,
+  "格点概率": 35,
+  "概率正文": 35,
+  "风险字段": 190,
+  "风险正文": 190,
+  "措施及引用": 30,
+  "回答与底稿逐字相同（诊断）": 10,
+  "报告措施证据": 10,
+  "报告底稿证据": 10,
+  "聊天正文证据标号": 10,
+  "报告主要事实": 10,
+  "报告措施": 10,
+  "拒答路由": 15,
+  "并发隔离": 5
+ },
+ "mismatches": [
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "A11",
+    "M1",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "A11",
+    "M1",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "A11",
+    "M2",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "A11",
+    "M2",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "A11",
+    "M3",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "A11",
+    "M3",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "A11",
+    "R1",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "A11",
+    "R1",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "A11",
+    "R2",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "A11",
+    "R2",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "D06",
+    "M1",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "D06",
+    "M1",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "D06",
+    "M2",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "D06",
+    "M2",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "D06",
+    "M3",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "D06",
+    "M3",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "D06",
+    "R1",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "D06",
+    "R1",
+    1
+   ]
+  ],
+  [
+   "回答与底稿逐字相同（诊断）",
+   [
+    "D06",
+    "R2",
+    1
+   ]
+  ],
+  [
+   "聊天正文证据标号",
+   [
+    "D06",
+    "R2",
+    1
+   ]
+  ]
+ ]
+}

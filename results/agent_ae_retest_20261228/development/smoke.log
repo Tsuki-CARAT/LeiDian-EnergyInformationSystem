@@ -1,0 +1,30 @@
+..............................F......................................... [ 41%]
+........................................................................ [ 82%]
+..............................                                           [100%]
+================================== FAILURES ===================================
+_________________________ test_invalid_queries[args2] _________________________
+
+source = WindowsPath('C:/Users/lenovo/AppData/Local/Temp/pytest-of-lenovo/pytest-28/test_invalid_queries_args2_0')
+args = {'end_time': '2026-06-15 11:45'}
+
+    @pytest.mark.parametrize(
+        "args",
+        [
+            {"start_time": "2026-05-31 23:59"},
+            {"start_time": "2026-06-30 23:01"},
+            {"end_time": START},
+            {"end_time": "2026-07-01 00:00:00.001"},
+            {"line_id": "FDR-99"},
+            {"start_time": "2026-06-15 11:450"},
+            {"top_n": 0},
+        ],
+    )
+    def test_invalid_queries(source, args):
+        reply = query(**args)
+>       assert not reply["ok"] and set(reply) == {"ok", "tool", "error"}
+E       assert (not True)
+
+tests\test_local_observations.py:151: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_local_observations.py::test_invalid_queries[args2] - assert...
+1 failed, 173 passed in 110.17s (0:01:50)

@@ -1,0 +1,20 @@
+locator.waitFor: Timeout 22000ms exceeded.
+Call log:
+  - waiting for locator('.eventRow').first() to be visible
+
+    at run (D:\电力能源课设\能源信息系统设计综合实践\能源课设_1227\results\agent_realtime_20261228\screen.cjs:36:32) {
+  log: [ "  - waiting for locator('.eventRow').first() to be visible" ],
+  name: 'TimeoutError'
+}
+[]
+diagnosis 雷迹
+配电网雷电态势感知
+实时监测
+历史回放
+风险预测
+智能研判
+历史流回放
+—
+正在读取历史记录…
+10 kV 配电网　 /　 65 × 71 网格　 /　 历史观测 · 北京时间
+2026 年 6 月　 ·　 15 分钟 / 帧　　

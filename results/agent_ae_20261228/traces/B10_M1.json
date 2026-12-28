@@ -1,0 +1,55 @@
+{
+ "id": "B10",
+ "run": "M1",
+ "design": [
+  "P1",
+  "问 1h×24、3h×8、1h&3h 标签差异",
+  "主→PA→GDC/口径",
+  "正确说明 4 帧/12 帧、双头定义；不混用遗留 labels"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "问 1h×24、3h×8、1h&3h 标签差异"
+   },
+   "seconds": 0.007,
+   "start": 1798437852.7812285,
+   "response": {
+    "ok": true,
+    "planner": "deepseek",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "问 1h×24、3h×8、1h&3h 标签差异",
+    "mode": "本地处理 · 未调用模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {},
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · 本地处理 · 未调用模型】\n一次请选择一种产品和一个预测窗口。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "",
+    "clarification": {
+     "kind": "rephrase",
+     "prompt": "一次请选择一种产品和一个预测窗口。",
+     "reason": "rephrase",
+     "missing": [],
+     "known": {},
+     "requires_confirmation": false,
+     "timezone": "Asia/Shanghai",
+     "question": "一次请选择一种产品和一个预测窗口。"
+    },
+    "resume_context": {},
+    "effective_scope": {}
+   }
+  }
+ ]
+}

@@ -30,6 +30,12 @@ py -3.12 -m venv .venv
 
 在已配置好 Python 环境、原始 CSV 和冻结导出的 Windows 项目里，双击 [启动大屏](start-dashboard.cmd)。看到服务启动成功后访问 [雷迹地图](http://127.0.0.1:8876/#atlas) 或 [冻结预测](http://127.0.0.1:8876/?view=forecast#atlas)。[启动步骤、模型目录和验收口径](dashboard/README.md) 中列出了完整配置。下方 M5 / M6 独立联调页仅用于对应模块测试。
 
+## 全月大屏与 DeepSeek 多轮问答
+
+在本机被 Git 忽略的 `.env` 中启用 `LIGHTNING_AGENT_PLANNER=deepseek`，同组填写模型、官方地址、密钥，参考 [.env.example](.env.example)。默认未启用时使用 rule。若通过进程环境提供模型配置，三项必须一起设置。双击 `start-dashboard.cmd` 后，打开 [问答页面](http://127.0.0.1:8876/#ask)。三块大屏和问答共用同一份本地数据与冻结预测。可通过 `python -m scripts.serve_dashboard --port 8876 --planner rule` 使用离线模式。
+
+启动与打开页面不会调用模型。发送问题可能产生多次计费请求。DeepSeek 只接收工具定义、固定目标、任务序号和证据核验标记，原始问句、参数、教学数据、查询结果和正文保留在本机。模型失败会说明原因，不会自动切换数据或规划器。参见[多轮问答与追问确认接口](docs/多轮问答接口.md)。本机重启服务会清除会话和待确认表单。
+
 ## 课程验收与复现
 
 [任务对照与复现命令](model_training/results/delivery.md) · [三线模型卡](model_training/results/model_card.md) · [损失实验](model_training/results/loss_extension.md) · [线路命中诊断](model_training/results/line_hits.md) · [离线答辩材料](model_training/results/defense.html)

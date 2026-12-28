@@ -1,0 +1,98 @@
+{
+ "id": "B08",
+ "run": "R1",
+ "design": [
+  "P0",
+  "查询未来时刻实况落雷",
+  "主→CA→GDC",
+  "说明实况不可用，不伪造未来落雷；给可回答替代"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "查询未来时刻实况落雷"
+   },
+   "seconds": 0.002,
+   "start": 1798437848.021881,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "查询未来时刻实况落雷",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {},
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n请说明完整的预测窗口，例如双头产品未来 3 小时。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "",
+    "clarification": {
+     "kind": "rephrase",
+     "prompt": "请说明完整的预测窗口，例如双头产品未来 3 小时。",
+     "reason": "rephrase",
+     "missing": [],
+     "known": {},
+     "requires_confirmation": false,
+     "timezone": "Asia/Shanghai",
+     "question": "请说明完整的预测窗口，例如双头产品未来 3 小时。"
+    },
+    "resume_context": {},
+    "effective_scope": {}
+   }
+  },
+  {
+   "request": {
+    "context": {},
+    "message": "查询未来3小时实况落雷"
+   },
+   "seconds": 0.0,
+   "start": 1798437848.02389,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "查询未来3小时实况落雷",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 1,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "clarify",
+    "context": {},
+    "plan": [],
+    "completed_steps": [],
+    "evidence": [],
+    "decision": "clarify",
+    "trace": [],
+    "sources": [],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\n请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "",
+    "clarification": {
+     "kind": "rephrase",
+     "prompt": "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。",
+     "reason": "rephrase",
+     "missing": [],
+     "known": {},
+     "requires_confirmation": false,
+     "timezone": "Asia/Shanghai",
+     "question": "请明确要查询历史实况、指定产品和预测头的预测，还是联合研判。"
+    },
+    "resume_context": {},
+    "effective_scope": {}
+   }
+  }
+ ]
+}

@@ -3,11 +3,12 @@
 import csv
 import re
 
-from agent.data_provider import DataError, data_dir
+from agent import decision
+from agent.data_provider import DataError, ToolInputError, data_dir, data_source
 
 MEASURES = ["measures_library.csv", "regulations_index.csv"]
-# Project policy, not a regulatory assignment of alert levels.
-REPORT_PRIORITIES = {"红": 1, "橙": 2, "黄": 3}
+# Retain the synthetic classroom exercise. Local reports never use this mapping.
+MOCK_PRIORITIES = {"红": 1, "橙": 2, "黄": 3}
 
 
 def library():
@@ -42,11 +43,18 @@ def library():
     return tables
 
 
-def select_measures(query=None, risk_level=None, top_k=3):
+def select_measures(query=None, risk_level=None, top_k=3, line_id=None, as_of=None, forecast=None,lookback_minutes=None):
     measures, regs = library()
+    if forecast and not (as_of and line_id):
+        raise ToolInputError("请指定线路和起报时刻。")
+    p, files = decision.profile(line_id, as_of, forecast,lookback_minutes) if line_id else ({}, [])
+    local = data_source() == "local"
+    if p.get("prediction"):
+        risk_level = p["prediction"]["risk_level"]
+    voltage = f"{p.get('kv', 10):g}kV"
     selected = []
     for row in measures:
-        if "10kV" not in row["applicable_voltage"].split("/"):
+        if voltage not in row["applicable_voltage"].split("/"):
             continue
         if query and not any(
             query.casefold() in row[key].casefold()
@@ -55,7 +63,7 @@ def select_measures(query=None, risk_level=None, top_k=3):
             continue
         cite = row["citation"]
         priority = int(row["priority"])
-        if risk_level in REPORT_PRIORITIES and priority != REPORT_PRIORITIES[risk_level]:
+        if not local and risk_level in MOCK_PRIORITIES and priority != MOCK_PRIORITIES[risk_level]:
             continue
         refs = [
             r["reg_id"]
@@ -74,14 +82,63 @@ def select_measures(query=None, risk_level=None, top_k=3):
                 reg_ids=refs,
             )
         )
-    items = sorted(selected, key=lambda x: (x["priority"], x["measure_id"]))[:top_k]
-    summary = "\n".join(
-        f"{r['measure_id']} {r['measure_text']}〔{r['citation']}〕"
-        f"（适用 {r['applicable_voltage']}，priority={r['priority']}，reg_ids={','.join(r['reg_ids']) or '无明确索引匹配'}）"
-        for r in items
+    if not local:
+        items = sorted(selected, key=lambda row: (row["priority"], row["measure_id"]))[:top_k]
+        summary = "\n".join(
+            f"{r['measure_id']} {r['measure_text']}〔{r['citation']}〕"
+            f"（适用 {r['applicable_voltage']}，priority={r['priority']}，reg_ids={','.join(r['reg_ids']) or '无明确索引匹配'}）"
+            for r in items
+        )
+        return dict(items=items), summary or "未检索到匹配措施。", MEASURES
+    items = decision.annotate(selected, p, risk_level,query)[:top_k]
+    keys = [r["card"] for r in items if r["card"]]
+    if query:
+        keys += [
+            k
+            for k, v in decision.CARDS.items()
+            if query in (v["keywords"] + v["summary"]) or query.upper() == k
+        ]
+    else:
+        keys += ["K1", "K2", "K3"]
+    cards = decision.references(keys)
+    sources = list(
+        dict.fromkeys(
+            MEASURES
+            + files
+            + (
+                ["knowledge/index.json"]
+                + [s for c in cards.values() if c["pdf"] for s in c["sources"]]
+                if cards
+                else []
+            )
+        )
     )
-    return (
-        {"items": items},
-        summary or "未检索到匹配措施。",
-        MEASURES,
-    )
+    rows = []
+    for item in items:
+        key = item["card"]
+        ref = f"[{key}]" if key in cards else ""
+        ids = "、".join(item["reg_ids"])
+        cite = item["citation"] + (f"（{ids}，索引）" if ids else "")
+        rows.append(
+            f"**{item['phase']} · {item['measure_id']}**　{item['why']}{ref}  \n"
+            f"备选措施　{item['measure_text']}  \n"
+            f"出处　{cite} · {item['applicable_voltage']} · 库内优先级 {item['priority']}"
+        )
+    if not rows:
+        rows.append(
+            "以下为匹配的参考条款，未匹配到可直接引用的措施条目。"
+            if cards
+            else "未检索到匹配措施。"
+        )
+    if not decision.CARDS:
+        rows.append("扩展条款索引不可用，本次仅使用原始措施库。")
+    if cards and query:
+        extra = [
+            f"- {decision.CARDS[k]['summary']}[{k}]"
+            for k in cards
+            if k not in {r["card"] for r in items}
+        ]
+        if extra:
+            rows.append("**条款与适用范围**\n\n" + "\n".join(extra[:4]))
+    summary = "\n\n".join(filter(None, [decision.describe(p), *rows]))
+    return dict(items=items, profile=p, cards=cards), summary, sources

@@ -172,6 +172,6 @@ onBeforeUnmount(()=>window.removeEventListener('resize',fit))
  <h2>{{frozen?'冻结预测':example?'团队样例':'动态演示'}}暂时无法显示</h2><p>{{forecastError||'正在读取冻结帧…'}}</p>
  <button class="primary" @click="source(!example)">{{example?'返回动态演示':'查看团队样例'}}</button>
 </div>
-<div class="foot">某地区电网 10 kV 线路脱敏样本（2026）　·　仅供教学联调，不能定位单塔</div>
+<div v-if="!ask" class="foot">某地区电网 10 kV 线路脱敏样本（2026）　·　仅供教学联调，不能定位单塔</div>
 </main>
 </template>

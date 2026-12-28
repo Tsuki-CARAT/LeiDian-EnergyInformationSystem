@@ -1,0 +1,55 @@
+
+> test
+> node node_modules/vitest/vitest.mjs run
+
+
+ RUN  v3.2.7 D:/电力能源课设/能源信息系统设计综合实践/能源课设_1227/dashboard
+
+ ✓ src/projection.test.ts (4 tests) 97ms
+ ✓ src/strikes.test.ts (4 tests) 36ms
+ ✓ src/forecast.test.ts (5 tests) 326ms
+ ✓ src/course.test.ts (2 tests) 219ms
+ ✓ src/atlas/city.test.ts (4 tests) 24ms
+ ✓ src/atlas/atlas.test.ts (6 tests) 69ms
+ ✓ src/app.test.ts (5 tests) 855ms
+   ✓ 冻结预测读取连续 +08:00 起报，切换后不保留旧帧且不回退 mock  310ms
+ ❯ src/atlas/atlas-page.test.ts (4 tests | 1 failed) 2263ms
+   ✓ 智能研判不继承待回放、正在回放、已停止或服务结束的旧帧  1889ms
+   ✓ 默认历史页沿用 main 原版底图入口 102ms
+   ✓ 问答直达链接保留雷迹四个入口并可回到历史页 112ms
+   × 播放中切到问答保留最后收到的有效帧并关闭流 154ms
+     → expected false to be true // Object.is equality
+ ✓ src/chat.test.ts (28 tests) 2579ms
+   ✓ 传递上下文与当前帧，停播清空帧，新对话重置，缺极性不补零  301ms
+ ✓ src/map.test.ts (6 tests) 3707ms
+   ✓ 逐格落雷按旋转、缩放、复位后的投影选中，拖动不会触发选择  613ms
+   ✓ 3D地形 五层独立显隐，平滑、阈值和透明度不改原值  1981ms
+   ✓ 平面核验 五层独立显隐，平滑、阈值和透明度不改原值  686ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/atlas/atlas-page.test.ts > 播放中切到问答保留最后收到的有效帧并关闭流
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/atlas/atlas-page.test.ts:126:25
+    124|   await nextTick()
+    125|   await app.get('.mast .tabs button:nth-child(4)').trigger('click')
+    126|   expect(source.closed).toBe(true)
+       |                         ^
+    127|   expect(app.get('[data-testid="snapshot"]').text()).toBe('snapshot '+…
+    128|  }finally{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 67 passed (68)
+   Start at  15:16:56
+   Duration  10.72s (transform 4.76s, setup 0ms, collect 11.72s, tests 10.17s, environment 13.71s, prepare 7.87s)
+

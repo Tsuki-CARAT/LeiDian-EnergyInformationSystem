@@ -2,6 +2,16 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "课设｜DeepSeek 智能问答（本地教学数据）",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.deepseek_desk",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
             "name": "课设｜Issue 21 历史回放与当前帧问答",
             "type": "debugpy",
             "request": "launch",

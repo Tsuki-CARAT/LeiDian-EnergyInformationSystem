@@ -1,0 +1,10 @@
+{
+  "id": "E05",
+  "priority": "P0",
+  "input": "“历史回放现在进度多少、能暂停吗？”",
+  "expected_route": "主→HA/回放状态",
+  "assertion": "返回进度、当前帧时间、回放模式；不把历史时间改写为当前",
+  "environment": "E2 RulePlanner + local data",
+  "result": "阻塞",
+  "blocker": "设计报告仅提供场景摘要，没有给出可逐字复现的完整多轮输入或 UI/网络操作"
+}

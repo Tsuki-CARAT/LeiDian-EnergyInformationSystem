@@ -1,0 +1,150 @@
+{
+ "id": "A09",
+ "run": "R2",
+ "design": [
+  "P0",
+  "FDR-01 有哪些防雷措施建议",
+  "主→MA→SM",
+  "逐条返回 `measure_id`、措施文本、`citation`、优先级；引用⊆库"
+ ],
+ "turns": [
+  {
+   "request": {
+    "context": {},
+    "message": "FDR-01 有哪些防雷措施建议"
+   },
+   "seconds": 0.034,
+   "start": 1798442641.2505379,
+   "response": {
+    "ok": true,
+    "planner": "rule",
+    "model_attempts": 0,
+    "model_responses": 0,
+    "rendering": "local",
+    "query": "FDR-01 有哪些防雷措施建议",
+    "mode": "RulePlanner · 离线规则验证，未调用大模型",
+    "is_mock": false,
+    "iterations": 2,
+    "max_iterations": 6,
+    "status": "answered",
+    "outcome": "answered",
+    "context": {
+     "intent": "measures",
+     "line_id": "FDR-01",
+     "time": null
+    },
+    "plan": [
+     {
+      "step": 1,
+      "subgraph": "措施与报告",
+      "tool": "search_measures",
+      "args": {
+       "line_id": "FDR-01",
+       "query": null
+      },
+      "status": "completed"
+     }
+    ],
+    "completed_steps": [
+     1
+    ],
+    "evidence": [
+     {
+      "step": 1,
+      "tool_call_id": "46acf8c828dc45ff94465ff966321ec7",
+      "tool": "search_measures",
+      "sources": [
+       "measures_library.csv",
+       "regulations_index.csv"
+      ]
+     }
+    ],
+    "decision": "finish",
+    "trace": [
+     {
+      "step": 1,
+      "iteration": 1,
+      "agent": "措施与报告",
+      "mode": "RulePlanner · 离线规则验证，未调用大模型",
+      "subgraph": "措施与报告",
+      "parent_agent": "主智能体",
+      "child_agent": "措施与报告",
+      "tool": "search_measures",
+      "tool_call_id": "46acf8c828dc45ff94465ff966321ec7",
+      "args": {
+       "line_id": "FDR-01",
+       "query": null
+      },
+      "result": {
+       "ok": true,
+       "tool": "search_measures",
+       "query": {
+        "query": null,
+        "risk_level": null,
+        "line_id": "FDR-01",
+        "top_k": 3
+       },
+       "data": {
+        "items": [
+         {
+          "measure_id": "M001",
+          "measure_text": "在雷害频发区段加装固定间隙过电压保护器，并按规程整定放电间隙。",
+          "citation": "Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》",
+          "applicable_voltage": "10kV",
+          "priority": 1,
+          "reg_ids": [
+           "R004"
+          ]
+         },
+         {
+          "measure_id": "M002",
+          "measure_text": "加装或更换线路避雷器，优先覆盖高暴露、历史雷击故障杆塔。",
+          "citation": "DL/T 620《交流电气装置的过电压保护和绝缘配合》",
+          "applicable_voltage": "10kV/35kV",
+          "priority": 1,
+          "reg_ids": [
+           "R003"
+          ]
+         },
+         {
+          "measure_id": "M003",
+          "measure_text": "测量并降低杆塔接地电阻，补种接地极，检查接地引下线连接可靠性。",
+          "citation": "DL/T 620《交流电气装置的过电压保护和绝缘配合》",
+          "applicable_voltage": "10kV/35kV",
+          "priority": 1,
+          "reg_ids": [
+           "R003"
+          ]
+         }
+        ]
+       },
+       "sources": [
+        "measures_library.csv",
+        "regulations_index.csv"
+       ],
+       "caveats": [
+        "本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+        "本地教学措施，按优先级筛选，须专业复核。"
+       ],
+       "summary": "M001 在雷害频发区段加装固定间隙过电压保护器，并按规程整定放电间隙。〔Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》〕（适用 10kV，priority=1，reg_ids=R004）\nM002 加装或更换线路避雷器，优先覆盖高暴露、历史雷击故障杆塔。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）\nM003 测量并降低杆塔接地电阻，补种接地极，检查接地引下线连接可靠性。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）"
+      },
+      "elapsed_ms": 23.461,
+      "decision": "finish",
+      "reason": "所需证据已齐",
+      "final_answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\nM001 在雷害频发区段加装固定间隙过电压保护器，并按规程整定放电间隙。〔Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》〕（适用 10kV，priority=1，reg_ids=R004）\nM002 加装或更换线路避雷器，优先覆盖高暴露、历史雷击故障杆塔。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）\nM003 测量并降低杆塔接地电阻，补种接地极，检查接地引下线连接可靠性。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）\n本地教学措施，按优先级筛选，须专业复核。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。"
+     }
+    ],
+    "sources": [
+     "measures_library.csv",
+     "regulations_index.csv"
+    ],
+    "answer": "【本地历史 · RulePlanner · 离线规则验证，未调用大模型】\nM001 在雷害频发区段加装固定间隙过电压保护器，并按规程整定放电间隙。〔Q/GDW 10813-2023《10kV架空绝缘线路防雷技术规范》〕（适用 10kV，priority=1，reg_ids=R004）\nM002 加装或更换线路避雷器，优先覆盖高暴露、历史雷击故障杆塔。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）\nM003 测量并降低杆塔接地电阻，补种接地极，检查接地引下线连接可靠性。〔DL/T 620《交流电气装置的过电压保护和绝缘配合》〕（适用 10kV/35kV，priority=1，reg_ids=R003）\n本地教学措施，按优先级筛选，须专业复核。\n本地历史观测，非实时监测。2 km 格点仅供教学，不能定位单塔或用于生产。",
+    "action": "measures",
+    "clarification": null,
+    "effective_scope": {
+     "line_id": "FDR-01"
+    }
+   }
+  }
+ ]
+}

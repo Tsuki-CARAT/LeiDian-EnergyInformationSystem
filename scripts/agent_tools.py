@@ -7,8 +7,9 @@ from typing import Annotated, Literal, get_type_hints
 
 from pydantic import ConfigDict, Field, ValidationError, create_model
 
-from agent import local_forecasts, summaries
+from agent import local_forecasts, monthly, summaries
 from agent.data_provider import (
+    HISTORY_MINUTES,
     MAX_CELL_ID,
     SAMPLE,
     TOWERS,
@@ -24,7 +25,7 @@ from agent.data_provider import (
 from agent.evidence import PREDICTIONS, valid_result
 from agent.forecast import HEAD_COUNTS, Selection, validity
 from agent.lightning import aggregate
-from agent.measures import MEASURES, REPORT_PRIORITIES, library, select_measures
+from agent.measures import MEASURES, MOCK_PRIORITIES, library, select_measures
 
 Top = Annotated[int, Field(ge=1, le=20)]
 Text = Annotated[str, Field(min_length=1, max_length=100)]
@@ -77,6 +78,7 @@ def register(outputs):
                     "time": "请提供有效起报时间。",
                     "start_time": "请提供起始时间。",
                     "end_time": "请提供有效结束时间。",
+                    "lookback_minutes": "请明确起报前实况回看时长（须在可用历史范围内）。",
                     "line_id": "请提供有效线路编号。",
                     "risk_level": "等级仅支持红、橙、黄、蓝。",
                 }
@@ -125,6 +127,8 @@ def execute_tool(tool: str, args: dict) -> dict:
         return result
     except (ToolInputError, DataError) as exc:
         return {"ok": False, "tool": tool, "error": str(exc)}
+    except TimeoutError:
+        return {"ok": False, "tool": tool, "error": "工具响应超时，请稍后重试。"}
     except Exception:
         return {"ok": False, "tool": tool, "error": "工具执行失败，请检查本地数据和配置。"}
 
@@ -172,10 +176,32 @@ def prediction(time, forecast):
     }
 )
 def query_lightning(
-    start_time: Text, end_time: Text | None = None, line_id: Text | None = None, top_n: Top = 5
+    start_time: Text,
+    end_time: Text,
+    line_id: Text | None = None,
+    top_n: Top = 5,
+    allow_empty: bool = False,
+    detail_order: Literal["time", "peak", "latest"] | None = None,
+    detail_limited: bool = False,
+    detail_size: Top = 10,
+    detail_page: Annotated[int, Field(ge=1, le=100000)] = 1,
+    detail_sign: Literal["正闪", "负闪"] | None = None,
+    only_sign: Literal["正闪", "负闪"] | None = None,
 ):
-    """查询左闭右开事件窗口，默认一小时，可按线路走廊去重筛选。"""
-    data, sources = aggregate(start_time, end_time, line_id, top_n)
+    """查询指定起止时间的左闭右开事件窗口，可按线路走廊去重筛选。"""
+    data, sources = aggregate(
+        start_time,
+        end_time,
+        line_id,
+        top_n,
+        allow_empty,
+        detail_order=detail_order,
+        detail_limited=detail_limited,
+        detail_size=detail_size,
+        detail_page=detail_page,
+        detail_sign=detail_sign,
+        only_sign=only_sign,
+    )
     return data, summaries.lightning(data), sources
 
 
@@ -290,11 +316,12 @@ def search_measures(
     risk_level: Level | None = None,
     line_id: Text | None = None,
     top_k: Top = 3,
+    as_of: Text | None = None,
+    forecast: Selection | None = None,
+    lookback_minutes: Annotated[int, Field(ge=1,le=HISTORY_MINUTES)] | None = None,
 ):
-    """从本地措施库检索 10 kV 通用建议，保留原文出处，仅关联可核对的规程。"""
-    if line_id:
-        observations().line(line_id)
-    return select_measures(query, risk_level, top_k)
+    """按线路档案和可选起报时刻、预测产品筛选措施，保留条款适用范围。"""
+    return select_measures(query, risk_level, top_k, line_id, as_of, forecast,lookback_minutes)
 
 
 @register(
@@ -322,7 +349,7 @@ def get_data_capabilities():
         "单塔定位",
         "真实在线监测",
     ]
-    ranges, errors = ([], []) if src.is_mock else local_forecasts.coverage()
+    ranges, errors = ([], []) if src.is_mock else local_forecasts.validated_ranges()
     products = [] if errors else sorted({r["product"] for r in ranges})
     if src.is_mock:
         tools.extend(
@@ -330,6 +357,9 @@ def get_data_capabilities():
         )
     elif ranges and not errors:
         unsupported.remove("真实预测头或累计预报时段")
+        if {r["head"] for r in ranges if r["product"] == "1h_24"} == set(range(1, 25)):
+            unsupported.remove("24 小时逐小时预报")
+            supported.append("逐小时产品（每次查询一个预测头）")
         supported.extend(["本地格点预测", "线路风险", "线路排行", "本地预警报告"])
         tools.extend(
             [
@@ -363,47 +393,77 @@ def get_data_capabilities():
         unsupported=unsupported,
     )
     summary = summaries.capabilities(data)
+    index = monthly.MANIFEST if monthly.enabled(local_forecasts.root()) else local_forecasts.INDEX
     return (
         data,
         summary,
-        list(src.sources)
-        + (MEASURES if available else [])
-        + ([local_forecasts.INDEX] if ranges else []),
+        list(src.sources) + (MEASURES if available else []) + ([index] if ranges else []),
     )
 
 
 @register({"markdown": "string", "evidence": "array", "top_line": "object"})
 def build_report(
-    time: Text, top_n: Top = 3, forecast: Selection | None = None, line_id: Text | None = None
+    time: Text,
+    lookback_minutes: Annotated[int, Field(ge=1, le=HISTORY_MINUTES)],
+    top_n: Top = 3,
+    forecast: Selection | None = None,
+    line_id: Text | None = None,
 ):
     """使用工具观测生成五段式预警，缺失知识库时保留缺项。"""
     meta, _, _ = prediction(time, forecast)
     dt = align(parse_time(time))
     source = provider() if data_source() == "mock" else observations()
-    if dt - source.start < timedelta(hours=1):
-        raise ToolInputError("起报前一小时数据不足，请选择 01:00 或之后的时刻。")
+    start = dt - timedelta(minutes=lookback_minutes)
+    if start < source.start:
+        raise ToolInputError("起报前实况数据不足，请缩短回溯时长或选择稍晚的起报时间。")
+    meta = dict(meta, lookback_minutes=lookback_minutes, top_n=top_n)
     grid = query_grid_probability(time, forecast=forecast)
-    rank = rank_risk_lines(time, top_n, forecast=forecast)
-    strikes = query_lightning((dt - timedelta(hours=1)).isoformat(), dt.isoformat())
+    rank = rank_risk_lines(time, 20 if line_id else top_n, forecast=forecast)
+    strikes = query_lightning(start.isoformat(), dt.isoformat())
     results = [grid, rank, strikes]
     if line_id:
         results.append(assess_line_risk(line_id, time, forecast=forecast))
-    for level in REPORT_PRIORITIES:
-        result = execute_tool("search_measures", {"risk_level": level, "top_k": 1})
-        if not result["ok"]:
-            # Only a genuinely unavailable library allows a report without measures.
+        results.append(query_grid_probability(time, line_id=line_id, forecast=forecast))
+        results.append(query_lightning(start.isoformat(), dt.isoformat(), line_id))
+    focus = results[3]["data"] if line_id else rank["data"]["rank"][0]
+    requests = (
+        [dict(risk_level=lv, top_k=1) for lv in MOCK_PRIORITIES]
+        if meta["is_mock"]
+        else [
+            dict(
+                line_id=focus["line_id"],
+                as_of=dt.isoformat(),
+                risk_level=focus["risk_level"],forecast=forecast,lookback_minutes=lookback_minutes,
+                top_k=3,
+            )
+        ]
+    )
+    for request in requests:
+        recommendation = execute_tool("search_measures", request)
+        if recommendation["ok"]:
+            results.append(recommendation)
+        else:
             try:
                 library()
             except DataError:
                 break
             raise DataError("措施证据校验失败，已停止生成报告。")
-        results.append(result)
     evidence = [{"id": f"E{i}", **result} for i, result in enumerate(results, 1)]
     sources = sorted({src for ev in evidence for src in ev["sources"]})
     md = summaries.report_markdown(meta, evidence)
+    from agent.warning_report import fingerprint, make_report
+
+    view = make_report(dict(meta, line_id=line_id), evidence)
     return (
         dict(
-            meta, line_id=line_id, markdown=md, evidence=evidence, top_line=rank["data"]["rank"][0]
+            meta,
+            line_id=line_id,
+            markdown=md,
+            evidence=evidence,
+            top_line=rank["data"]["rank"][0],
+            report_id=fingerprint(view),
+            references=view["refs"],
+            citations=view["citations"],
         ),
         md,
         sources,

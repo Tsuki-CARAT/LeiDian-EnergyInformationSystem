@@ -1,0 +1,428 @@
+{
+ "1h_3h": {
+  "window": [
+   "2026-06-15 12:45:00",
+   "2026-06-15 15:45:00"
+  ],
+  "head": 2,
+  "threshold": 0.05999999865889549,
+  "mean": 0.07717195206061654,
+  "peak": 0.3333333432674408,
+  "above": 1967,
+  "metrics": {
+   "tp": 1099,
+   "fp": 868,
+   "fn": 4,
+   "tn": 2644,
+   "POD": 0.9963735267452403,
+   "FAR": 0.4412811387900356,
+   "CSI": 0.5575849822425165
+  },
+  "grades": {
+   "probability": {
+    "cuts": [
+     0.2,
+     0.35,
+     0.5
+    ],
+    "all": [
+     3991,
+     624,
+     0,
+     0
+    ],
+    "active": [
+     608,
+     495,
+     0,
+     0
+    ]
+   },
+   "conditional_count": {
+    "cuts": [
+     2,
+     5,
+     10
+    ],
+    "all": [
+     3040,
+     1495,
+     70,
+     10
+    ],
+    "active": [
+     218,
+     811,
+     64,
+     10
+    ]
+   },
+   "conditional_peak_ka": {
+    "cuts": [
+     10,
+     30,
+     60
+    ],
+    "all": [
+     4069,
+     482,
+     56,
+     8
+    ],
+    "active": [
+     946,
+     141,
+     12,
+     4
+    ]
+   }
+  },
+  "risks": {
+   "FDR-01": {
+    "risk_score": 0.1690391662936719,
+    "exposed_towers": 0,
+    "tower_count": 244,
+    "risk_level": "蓝"
+   },
+   "FDR-02": {
+    "risk_score": 0.1362154447340375,
+    "exposed_towers": 0,
+    "tower_count": 323,
+    "risk_level": "蓝"
+   },
+   "FDR-03": {
+    "risk_score": 0.1718499941590068,
+    "exposed_towers": 0,
+    "tower_count": 455,
+    "risk_level": "蓝"
+   },
+   "FDR-04": {
+    "risk_score": 0.13316597136694033,
+    "exposed_towers": 0,
+    "tower_count": 296,
+    "risk_level": "蓝"
+   },
+   "FDR-05": {
+    "risk_score": 0.20844963370339345,
+    "exposed_towers": 0,
+    "tower_count": 295,
+    "risk_level": "黄"
+   },
+   "FDR-06": {
+    "risk_score": 0.20772309852180199,
+    "exposed_towers": 0,
+    "tower_count": 268,
+    "risk_level": "黄"
+   },
+   "FDR-07": {
+    "risk_score": 0.3733333444595337,
+    "exposed_towers": 0,
+    "tower_count": 65,
+    "risk_level": "橙"
+   },
+   "FDR-08": {
+    "risk_score": 0.33098902014585646,
+    "exposed_towers": 0,
+    "tower_count": 39,
+    "risk_level": "黄"
+   },
+   "FDR-09": {
+    "risk_score": 0.10612916368862679,
+    "exposed_towers": 0,
+    "tower_count": 58,
+    "risk_level": "蓝"
+   },
+   "FDR-10": {
+    "risk_score": 0.17193616605742013,
+    "exposed_towers": 0,
+    "tower_count": 229,
+    "risk_level": "蓝"
+   }
+  },
+  "events": 7594
+ },
+ "1h_24": {
+  "window": [
+   "2026-06-15 12:45:00",
+   "2026-06-15 13:45:00"
+  ],
+  "head": 1,
+  "threshold": 0.05000000074505806,
+  "mean": 0.08223137662342248,
+  "peak": 0.8879189491271973,
+  "above": 1772,
+  "metrics": {
+   "tp": 979,
+   "fp": 793,
+   "fn": 18,
+   "tn": 2825,
+   "POD": 0.9819458375125376,
+   "FAR": 0.44751693002257337,
+   "CSI": 0.5469273743016759
+  },
+  "grades": {
+   "probability": {
+    "cuts": [
+     0.2,
+     0.35,
+     0.5
+    ],
+    "all": [
+     3913,
+     507,
+     102,
+     93
+    ],
+    "active": [
+     446,
+     363,
+     97,
+     91
+    ]
+   },
+   "conditional_count": {
+    "cuts": [
+     2,
+     5,
+     10
+    ],
+    "all": [
+     3636,
+     935,
+     40,
+     4
+    ],
+    "active": [
+     687,
+     270,
+     36,
+     4
+    ]
+   },
+   "conditional_peak_ka": {
+    "cuts": [
+     10,
+     30,
+     60
+    ],
+    "all": [
+     1736,
+     805,
+     335,
+     1739
+    ],
+    "active": [
+     793,
+     204,
+     0,
+     0
+    ]
+   }
+  },
+  "risks": {
+   "FDR-01": {
+    "risk_score": 0.16365813219889266,
+    "exposed_towers": 0,
+    "tower_count": 244,
+    "risk_level": "蓝"
+   },
+   "FDR-02": {
+    "risk_score": 0.07023362368160727,
+    "exposed_towers": 0,
+    "tower_count": 323,
+    "risk_level": "蓝"
+   },
+   "FDR-03": {
+    "risk_score": 0.197823113326188,
+    "exposed_towers": 0,
+    "tower_count": 455,
+    "risk_level": "蓝"
+   },
+   "FDR-04": {
+    "risk_score": 0.10674565778793516,
+    "exposed_towers": 0,
+    "tower_count": 296,
+    "risk_level": "蓝"
+   },
+   "FDR-05": {
+    "risk_score": 0.5220444277828024,
+    "exposed_towers": 291,
+    "tower_count": 295,
+    "risk_level": "红"
+   },
+   "FDR-06": {
+    "risk_score": 0.2135542555486978,
+    "exposed_towers": 0,
+    "tower_count": 268,
+    "risk_level": "黄"
+   },
+   "FDR-07": {
+    "risk_score": 0.994469223022461,
+    "exposed_towers": 65,
+    "tower_count": 65,
+    "risk_level": "红"
+   },
+   "FDR-08": {
+    "risk_score": 0.5611196081454938,
+    "exposed_towers": 31,
+    "tower_count": 39,
+    "risk_level": "红"
+   },
+   "FDR-09": {
+    "risk_score": 0.04464574245543316,
+    "exposed_towers": 0,
+    "tower_count": 58,
+    "risk_level": "蓝"
+   },
+   "FDR-10": {
+    "risk_score": 0.18223738238280518,
+    "exposed_towers": 0,
+    "tower_count": 229,
+    "risk_level": "蓝"
+   }
+  },
+  "events": 6532
+ },
+ "3h_8": {
+  "window": [
+   "2026-06-15 12:45:00",
+   "2026-06-15 15:45:00"
+  ],
+  "head": 1,
+  "threshold": 0.05999999865889549,
+  "mean": 0.11016598195512653,
+  "peak": 0.8322218656539917,
+  "above": 1779,
+  "metrics": {
+   "tp": 1069,
+   "fp": 710,
+   "fn": 34,
+   "tn": 2802,
+   "POD": 0.9691749773345422,
+   "FAR": 0.3991006183249016,
+   "CSI": 0.5896304467733039
+  },
+  "grades": {
+   "probability": {
+    "cuts": [
+     0.2,
+     0.35,
+     0.5
+    ],
+    "all": [
+     3471,
+     578,
+     453,
+     113
+    ],
+    "active": [
+     289,
+     371,
+     340,
+     103
+    ]
+   },
+   "conditional_count": {
+    "cuts": [
+     2,
+     5,
+     10
+    ],
+    "all": [
+     1283,
+     2475,
+     553,
+     304
+    ],
+    "active": [
+     48,
+     820,
+     188,
+     47
+    ]
+   },
+   "conditional_peak_ka": {
+    "cuts": [
+     10,
+     30,
+     60
+    ],
+    "all": [
+     480,
+     1885,
+     319,
+     1931
+    ],
+    "active": [
+     228,
+     862,
+     11,
+     2
+    ]
+   }
+  },
+  "risks": {
+   "FDR-01": {
+    "risk_score": 0.4073408870130289,
+    "exposed_towers": 150,
+    "tower_count": 244,
+    "risk_level": "橙"
+   },
+   "FDR-02": {
+    "risk_score": 0.13969195773727017,
+    "exposed_towers": 0,
+    "tower_count": 323,
+    "risk_level": "蓝"
+   },
+   "FDR-03": {
+    "risk_score": 0.4022090831169715,
+    "exposed_towers": 348,
+    "tower_count": 455,
+    "risk_level": "橙"
+   },
+   "FDR-04": {
+    "risk_score": 0.20180486184519691,
+    "exposed_towers": 0,
+    "tower_count": 296,
+    "risk_level": "黄"
+   },
+   "FDR-05": {
+    "risk_score": 0.5118560433832265,
+    "exposed_towers": 294,
+    "tower_count": 295,
+    "risk_level": "红"
+   },
+   "FDR-06": {
+    "risk_score": 0.3669285819445973,
+    "exposed_towers": 129,
+    "tower_count": 268,
+    "risk_level": "橙"
+   },
+   "FDR-07": {
+    "risk_score": 0.7720623970031739,
+    "exposed_towers": 65,
+    "tower_count": 65,
+    "risk_level": "红"
+   },
+   "FDR-08": {
+    "risk_score": 0.5688797340026269,
+    "exposed_towers": 39,
+    "tower_count": 39,
+    "risk_level": "红"
+   },
+   "FDR-09": {
+    "risk_score": 0.21962067491021653,
+    "exposed_towers": 0,
+    "tower_count": 58,
+    "risk_level": "黄"
+   },
+   "FDR-10": {
+    "risk_score": 0.4408708960832987,
+    "exposed_towers": 204,
+    "tower_count": 229,
+    "risk_level": "橙"
+   }
+  },
+  "events": 7594
+ }
+}

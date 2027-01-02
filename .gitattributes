@@ -2,6 +2,7 @@
 /results/forecast_exports/** -text
 /june_artifacts/*.zpart filter=lfs diff=lfs merge=lfs -text
 /02_原始数据/** -text
+/02_原始数据/*.csv filter=lfs diff=lfs merge=lfs -text
 /model_training/local_outputs/** -text
 /dashboard/dist/** -text
 /results/forecast_history/june-2026/** -text
@@ -11,3 +12,4 @@
 /results/*.txt -text
 results/**/*.f32 filter=lfs diff=lfs merge=lfs -text
 .venv/Lib/site-packages/_polars_runtime_32/*.pyd filter=lfs diff=lfs merge=lfs -text
+/realtime/kafka-flink/lib/flink-sql-connector-kafka-3.3.0-1.20.jar filter=lfs diff=lfs merge=lfs -text

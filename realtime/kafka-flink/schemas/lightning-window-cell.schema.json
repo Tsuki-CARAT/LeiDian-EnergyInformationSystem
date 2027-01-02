@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/lightning-window-cell.schema.json",
+  "title": "Logical keyed row for a non-empty Flink lightning window cell",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "window_start", "window_end", "cell_id", "data_version", "source_sha256", "event_count", "max_abs_current_ka", "window_complete"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "window_start": {"type": "string", "format": "date-time"},
+    "window_end": {"type": "string", "format": "date-time"},
+    "cell_id": {"type": "integer", "minimum": 0, "maximum": 4614},
+    "data_version": {"const": "csv-v2-202606"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "event_count": {"type": "integer", "minimum": 1},
+    "max_abs_current_ka": {"type": "number", "minimum": 0},
+    "window_complete": {"const": false}
+  }
+}

@@ -1368,6 +1368,29 @@ def _plan(q, previous, current_frame):
         return Plan(context, [], "请说明要查询的内容。")
     if len(dates) > 1 and intent != "lightning":
         return Plan({}, [], "该查询需要一个起报时刻，请指定一个时间。")
+    # A single explicit issue time can use the published June short-range
+    # product for operational summaries. Partial selections still need clarification.
+    if (
+        local and len(dates) == 1 and when and not live
+        and (
+            (intent == "rank" and not line and not tasks)
+            or (intent == "joint" and line and "格点概率" in q and "实况" in q and not tasks)
+            or (intent == "report" and not line_id and not context.get("pending_scope")
+                and "预警报告" in q and "measures" not in tasks)
+        )
+        and not previous.get("batch_lines")
+        and not context.get("product") and context.get("head") is None
+        and not selected and not previous.get("pending_lookback")
+        and not re.search(r"逐小时|逐段|指定产品|预测头|第.{1,3}头|未来|往后|半小时", q)
+    ):
+        from agent.local_forecasts import root
+
+        from agent.monthly import enabled
+
+        if enabled(root()):
+            context.update(product="1h_3h", head=2)
+            if intent in ("joint", "report"):
+                context.setdefault("observation_minutes", -60)
     product, head = context.get("product"), context.get("head")
     if intent == "grid" and aggregate and forecast_query:
         return Plan(

@@ -1,5 +1,7 @@
 # Local Python environments and caches
 .venv/
+.defense_build/
+_worktrees/
 .uv-cache/
 .pytest_cache/
 .ruff_cache/
@@ -35,3 +37,7 @@ forecast_exports/
 *.pth
 *.onnx
 *.safetensors
+.venv/
+model_training/local_outputs/
+results/agent_*/
+results/forecast_history/2026-06-23/

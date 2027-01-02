@@ -1,0 +1,110 @@
+name: lightning-stream
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: lightning-kafka
+    hostname: kafka
+    restart: unless-stopped
+    mem_limit: 1073741824
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,HOST://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_LOG_SEGMENT_BYTES: 67108864
+      KAFKA_MESSAGE_MAX_BYTES: 4194304
+      KAFKA_REPLICA_FETCH_MAX_BYTES: 5242880
+    ports:
+      - '127.0.0.1:29092:29092'
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks:
+      - stream
+    healthcheck:
+      test: ['CMD', '/opt/kafka/bin/kafka-topics.sh', '--bootstrap-server', 'localhost:9092', '--list']
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 25s
+
+  jobmanager:
+    image: flink:1.20.2-scala_2.12-java17
+    container_name: lightning-flink-jm
+    hostname: jobmanager
+    restart: unless-stopped
+    mem_limit: 1073741824
+    command: jobmanager
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      JOB_MANAGER_RPC_ADDRESS: jobmanager
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 768m
+        rest.address: jobmanager
+        parallelism.default: 2
+        execution.checkpointing.interval: 30 s
+        execution.checkpointing.timeout: 2 min
+        execution.checkpointing.min-pause: 10 s
+        execution.checkpointing.max-concurrent-checkpoints: 1
+        state.checkpoints.dir: file:///checkpoints
+        state.savepoints.dir: file:///checkpoints/savepoints
+    ports:
+      - '127.0.0.1:28081:8081'
+    volumes:
+      - flink-checkpoints:/checkpoints
+      - ./lib/flink-sql-connector-kafka-3.3.0-1.20.jar:/opt/flink/lib/flink-sql-connector-kafka.jar:ro
+    networks:
+      - stream
+
+  taskmanager:
+    image: flink:1.20.2-scala_2.12-java17
+    container_name: lightning-flink-tm
+    restart: unless-stopped
+    mem_limit: 1610612736
+    command: taskmanager
+    depends_on:
+      jobmanager:
+        condition: service_started
+    environment:
+      JOB_MANAGER_RPC_ADDRESS: jobmanager
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.memory.process.size: 1200m
+        taskmanager.numberOfTaskSlots: 2
+        parallelism.default: 2
+        execution.checkpointing.interval: 30 s
+        execution.checkpointing.timeout: 2 min
+        execution.checkpointing.min-pause: 10 s
+        execution.checkpointing.max-concurrent-checkpoints: 1
+        state.checkpoints.dir: file:///checkpoints
+        state.savepoints.dir: file:///checkpoints/savepoints
+    volumes:
+      - flink-checkpoints:/checkpoints
+      - ./lib/flink-sql-connector-kafka-3.3.0-1.20.jar:/opt/flink/lib/flink-sql-connector-kafka.jar:ro
+    networks:
+      - stream
+
+networks:
+  stream:
+    name: lightning-stream-network
+    driver: bridge
+volumes:
+  kafka-data:
+    name: lightning-stream-kafka-data
+  flink-checkpoints:
+    name: lightning-stream-flink-checkpoints
+

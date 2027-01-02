@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/lightning-window-step6.schema.json",
+  "title": "Step 6 sparse cells and completion records",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "type", "run_id"],
+  "properties": {
+    "key": {"type": "string", "minLength": 1},
+    "type": {"enum": ["CELL", "WINDOW_COMPLETE", "RUN_COMPLETE"]},
+    "run_id": {"type": "string", "minLength": 1},
+    "schema_version": {"const": "step6-v1"},
+    "window_index": {"type": "integer", "minimum": 0, "maximum": 95},
+    "window_start": {"type": "string", "format": "date-time"},
+    "window_end": {"type": "string", "format": "date-time"},
+    "data_version": {"type": "string", "minLength": 1},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "cell_id": {"type": "integer", "minimum": 0, "maximum": 4614},
+    "event_count": {"type": "integer", "minimum": 0},
+    "max_abs_current_ka": {"type": ["number", "null"], "minimum": 0},
+    "window_complete": {"type": "boolean"},
+    "nonempty_cells": {"type": "integer", "minimum": 0, "maximum": 4615},
+    "cells_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "grid_rows": {"const": 65},
+    "grid_cols": {"const": 71},
+    "zero_cell_count": {"type": "integer", "minimum": 0, "maximum": 4615},
+    "zero_cell_peak": {"const": "null"},
+    "windows": {"const": 96},
+    "counters": {"type": "object", "required": ["unique", "accepted", "outside", "duplicate", "conflict", "late", "disorderAccepted", "ended", "sourceSha", "dataVersion"], "properties": {"ended": {"const": true}}}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"enum": ["CELL", "WINDOW_COMPLETE"]}}},
+     "then": {"required": ["schema_version", "window_index", "window_start", "window_end", "data_version", "source_sha256", "event_count", "window_complete"]}},
+    {"if": {"properties": {"type": {"const": "CELL"}}},
+     "then": {"required": ["cell_id", "max_abs_current_ka"], "properties": {"event_count": {"minimum": 1}, "window_complete": {"const": false}}}},
+    {"if": {"properties": {"type": {"const": "WINDOW_COMPLETE"}}},
+     "then": {"required": ["nonempty_cells", "cells_sha256", "grid_rows", "grid_cols", "zero_cell_count", "zero_cell_peak"], "properties": {"window_complete": {"const": true}}}},
+    {"if": {"properties": {"type": {"const": "RUN_COMPLETE"}}},
+     "then": {"required": ["windows", "counters"]}}
+  ]
+}

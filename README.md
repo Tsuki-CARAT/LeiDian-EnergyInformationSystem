@@ -2,11 +2,11 @@
 
 ## 完整项目分支
 
-本分支 `feat/full-project-20261228` 包含项目源码、前端构建、课程数据、测试结果和训练环境文件。大文件通过 Git LFS 和无损分块归档保存。克隆时请使用 Git LFS，完整恢复建议预留 20 GB 空间。GitHub 的 ZIP 下载可能只含 LFS 指针。
+本分支 `codex/full-project-complete-20261230` 包含项目源码、任务书、八份课程 CSV、可运行的大屏与实时回放服务、测试和验收资料。冻结预测与训练特征使用 Git LFS 和经过 SHA-256 核验的无损分块归档。请先安装 Git LFS。完整恢复建议预留 20 GB 空间。GitHub 的 ZIP 下载可能只含 LFS 指针。Python 虚拟环境、密钥和本机临时训练目录不纳入仓库，请按下方清单安装依赖。
 
 ~~~powershell
 git lfs install
-git clone --single-branch --branch feat/full-project-20261228 https://github.com/Tsuki-CARAT/LeiDian-EnergyInformationSystem.git
+git clone --single-branch --branch codex/full-project-complete-20261230 https://github.com/Tsuki-CARAT/LeiDian-EnergyInformationSystem.git
 cd LeiDian-EnergyInformationSystem
 git lfs pull
 py -3.12 scripts/june_artifacts.py

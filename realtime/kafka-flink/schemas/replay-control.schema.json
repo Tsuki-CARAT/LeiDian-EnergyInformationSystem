@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/replay-control.schema.json",
+  "title": "Kafka replay control marker",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_type", "run_id", "replay_ts", "is_mock"],
+  "properties": {
+    "schema_version": {"const": "replay-1.0"},
+    "message_type": {"enum": ["BEGIN", "END"]},
+    "run_id": {"type": "string", "minLength": 1},
+    "replay_ts": {"type": "string", "format": "date-time"},
+    "event_start": {"type": "string", "format": "date-time"},
+    "event_end": {"type": "string", "format": "date-time"},
+    "speed": {"type": "number", "exclusiveMinimum": 0},
+    "observation_count": {"type": "integer", "minimum": 0},
+    "prediction_count": {"type": "integer", "minimum": 0},
+    "products": {"type": "array", "items": {"enum": ["1h_24", "3h_8", "1h_3h"]}},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "data_version": {"const": "csv-v2-202606"},
+    "index_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "freeze_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "is_mock": {"const": false}
+  }
+}

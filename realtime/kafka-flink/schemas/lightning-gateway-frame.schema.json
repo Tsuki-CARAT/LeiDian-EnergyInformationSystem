@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/lightning-gateway-frame.schema.json",
+  "title": "Independent gateway complete observation frame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["window_index", "window_start", "window_end", "run_id", "data_version", "source_sha256", "window_complete", "nonempty_cells", "event_count", "count_grid", "peak_grid"],
+  "properties": {
+    "window_index": {"type": "integer", "minimum": 0, "maximum": 95},
+    "window_start": {"type": "string", "format": "date-time"},
+    "window_end": {"type": "string", "format": "date-time"},
+    "run_id": {"type": "string", "minLength": 1},
+    "data_version": {"const": "csv-v2-202606"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "window_complete": {"const": true},
+    "nonempty_cells": {"type": "integer", "minimum": 0, "maximum": 4615},
+    "event_count": {"type": "integer", "minimum": 0},
+    "count_grid": {"type": "array", "minItems": 4615, "maxItems": 4615, "items": {"type": "integer", "minimum": 0}},
+    "peak_grid": {"type": "array", "minItems": 4615, "maxItems": 4615, "items": {"type": ["number", "null"], "minimum": 0}}
+  }
+}

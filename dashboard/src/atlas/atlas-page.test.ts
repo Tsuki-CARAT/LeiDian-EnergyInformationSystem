@@ -19,7 +19,7 @@ vi.mock('./data',async importOriginal=>{
 class ReplaySource extends EventTarget{
  static current:ReplaySource|undefined
  closed=false
- constructor(){super();ReplaySource.current=this}
+ constructor(public url:string){super();ReplaySource.current=this}
  close(){this.closed=true}
 }
 
@@ -103,9 +103,9 @@ test('问答直达链接保留雷迹四个入口并可回到历史页',async()=>
  }finally{app.unmount();window.history.replaceState(null,'',previous)}
 })
 
-test('切页沿用回放连接，锁定后关闭流，继续后断流清空旧值',async()=>{
+test.each(['local','kafka_flink'])('%s 切页沿用回放连接，锁定后关闭流，继续后断流清空旧值',async sourceMode=>{
  const previous=location.href
- window.history.replaceState(null,'','/?live=1&day=2026-06-15&start=0')
+ window.history.replaceState(null,'','/?live=1&day=2026-06-15&start=0&source='+sourceMode)
  ReplaySource.current=undefined
  vi.stubGlobal('EventSource',ReplaySource)
  const {default:Atlas}=await import('./Atlas.vue')
@@ -115,8 +115,14 @@ test('切页沿用回放连接，锁定后关闭流，继续后断流清空旧�
  }}})
  try{
   await vi.waitFor(()=>expect(ReplaySource.current).toBeDefined())
+  const initial=ReplaySource.current!
+  expect(initial.url).toContain('day=2026-06-15')
+  await app.get('select[aria-label="观测日期"]').setValue('30')
+  await vi.waitFor(()=>expect(ReplaySource.current?.url).toContain('day=2026-06-30'))
+  expect(initial.closed).toBe(true)
   const source=ReplaySource.current!
-  const stamp='2026-06-15T00:00:00+08:00'
+  expect(source.url).toContain(sourceMode==='kafka_flink'?'/api/dashboard/kafka-replay?':'/api/observations/replay?')
+  const stamp='2026-06-30T00:00:00+08:00'
   source.dispatchEvent(new MessageEvent('frame',{data:JSON.stringify({
    mode:'observation_replay',is_mock:false,source_kind:'csv_historical_observation',status:'playing',frame_index:0,frame_time:stamp,
    observation:{schema_version:'observation.frame.v2',frame_time:stamp,events:[],summary:{in_grid_count:0,out_of_grid_count:0}}
@@ -126,7 +132,7 @@ test('切页沿用回放连接，锁定后关闭流，继续后断流清空旧�
   const status=()=>app.get('[data-testid="snapshot"]').text()
   expect(source.closed).toBe(false)
   expect(status()).toBe('following '+stamp)
-  const next='2026-06-15T00:15:00+08:00'
+  const next='2026-06-30T00:15:00+08:00'
   const advance=(s:ReplaySource)=>s.dispatchEvent(new MessageEvent('frame',{data:JSON.stringify({
    mode:'observation_replay',is_mock:false,source_kind:'csv_historical_observation',status:'playing',frame_index:1,frame_time:next,
    observation:{schema_version:'observation.frame.v2',frame_time:next,events:[],summary:{in_grid_count:0,out_of_grid_count:0}}
@@ -143,6 +149,8 @@ test('切页沿用回放连接，锁定后关闭流，继续后断流清空旧�
   await nextTick()
   const fresh=ReplaySource.current!
   expect(fresh).not.toBe(source)
+  expect(fresh.url).toContain(sourceMode==='kafka_flink'?'/api/dashboard/kafka-replay?':'/api/observations/replay?')
+  expect(fresh.url).toContain('start=1')
   expect(status()).toBe('connecting')
   advance(fresh)
   await nextTick()

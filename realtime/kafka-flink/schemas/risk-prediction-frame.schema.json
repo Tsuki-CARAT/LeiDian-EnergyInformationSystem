@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/risk-prediction-frame.schema.json",
+  "title": "Frozen lightning risk prediction grid frame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "product", "head", "frame_time", "valid_start", "valid_end", "window_frames", "grid_rows", "grid_cols", "probability_grid", "conditional_count_grid", "conditional_peak_ka_grid", "model_version", "data_version", "calibration_method", "calibration_parameter_sha256", "threshold", "artifact_frame_sha256", "frame_sha256", "sidecar_sha256", "freeze_id", "manifest_sha256", "is_mock"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "product": {"enum": ["1h_3h", "3h_8", "1h_24"]},
+    "head": {"type": "integer", "minimum": 1},
+    "frame_time": {"type": "string", "format": "date-time"},
+    "valid_start": {"type": "string", "format": "date-time"},
+    "valid_end": {"type": "string", "format": "date-time"},
+    "window_frames": {"type": "integer", "minimum": 1},
+    "grid_rows": {"const": 65},
+    "grid_cols": {"const": 71},
+    "probability_grid": {"$ref": "#/$defs/grid", "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "conditional_count_grid": {"$ref": "#/$defs/grid", "items": {"type": "number", "minimum": 0}},
+    "conditional_peak_ka_grid": {"$ref": "#/$defs/grid", "items": {"type": "number", "minimum": 0}},
+    "model_version": {"type": "string", "minLength": 1},
+    "data_version": {"const": "csv-v2-202606"},
+    "calibration_method": {"enum": ["raw", "temperature", "platt", "isotonic"]},
+    "calibration_parameter_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "threshold": {"type": "number", "minimum": 0, "maximum": 1},
+    "artifact_frame_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "frame_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sidecar_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "freeze_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "is_mock": {"const": false}
+  },
+  "$defs": {
+    "grid": {"type": "array", "minItems": 4615, "maxItems": 4615}
+  }
+}

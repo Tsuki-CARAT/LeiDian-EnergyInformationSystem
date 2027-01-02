@@ -12,8 +12,9 @@ import {CITY_SCENE} from './city'
 import type {Hit} from './surface'
 const params=new URLSearchParams(location.search)
 const live=params.get('live')==='1'
+const kafkaFlink=params.get('source')==='kafka_flink'
 const mode=ref(location.hash==='#ask'?3:live?0:1),tabs=['实时监测','历史回放','风险预测','智能研判']
-const initDay=Number(params.get('day')?.replace('2026-06-',''))
+const initDay=Number(params.get('day')?.replace('2026-06-','')||(kafkaFlink?15:0))
 const day=ref(initDay>=1&&initDay<=30&&Number.isInteger(initDay)?initDay:23)
 const origin=Number(params.get('start')??(live?0:73))
 const index=ref(Number.isInteger(origin)&&origin>=0&&origin<96?origin:0)
@@ -176,7 +177,8 @@ function run(){
  if(!streaming.value){schedule();return}
  if(mode.value===3)clearLive('connecting')
  message.value='正在校验观测源…'
- const s=stream=new EventSource('/api/observations/replay?day='+date(day.value)+'&start='+index.value+'&speed='+speed.value+'&loop='+Number(loop.value))
+ const endpoint=kafkaFlink?'/api/dashboard/kafka-replay':'/api/observations/replay'
+ const s=stream=new EventSource(endpoint+'?day='+date(day.value)+'&start='+index.value+'&speed='+speed.value+'&loop='+Number(loop.value))
  s.addEventListener('frame',e=>{
   if(s!==stream)return
   try{
@@ -299,7 +301,7 @@ const comparison=computed(()=>{
  <div class="mast">
   <div class="identity"><svg viewBox="0 0 54 54"><path d="M26 4A23 23 0 0 0 6 36M28 50a23 23 0 0 0 20-32" fill="none" stroke="currentColor" stroke-width="3.7"/><path d="M36 1 10 30h15l-6 23 26-32H30z" fill="currentColor"/></svg><strong>雷迹</strong><i/>配电网雷电态势感知</div>
   <div class="tabs"><button v-for="(tab,i) in tabs" :class="{active:mode===i}" @click="switchMode(i)"><I :name="['live','history','predict','ask'][i]"/>{{tab}}</button></div>
-  <div class="system"><span class="status">{{instant||liveChat?'历史流回放':predict?'冻结预测':mode===3&&chatScreen==='snapshot'?'锁定快照':'课程数据'}}</span><span class="stamp">{{mode===3?(chatFrame?.slice(0,16).replace('T',' ')||'—'):isReady?stamp:'—'}}</span><button title="数据口径" @click="info=true"><I name="info"/></button></div>
+ <div class="system"><span class="status">{{streaming?(kafkaFlink?'Kafka/Flink 回放':'历史流回放'):predict?'冻结预测':mode===3&&chatScreen==='snapshot'?'锁定快照':'课程数据'}}</span><span class="stamp">{{mode===3?(chatFrame?.slice(0,16).replace('T',' ')||'—'):isReady?stamp:'—'}}</span><button title="数据口径" @click="info=true"><I name="info"/></button></div>
  </div>
  <div v-show="mode===3" class="workspace assistant"><AskDesk local :visible="mode===3" :stamp="stamp" :line="active||picked?.id||cat?.lines[0]?.id||''" :cell="selection?.id??null" :current-frame="mode===3?chatFrame:currentFrame" :screen="chatScreen" :forecast="chatForecast" :live-problem="liveProblem" :live-speed="speed" @live-control="liveControl"/></div>
  <template v-if="mode!==3">

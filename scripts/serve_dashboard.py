@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import sys
 import webbrowser
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
@@ -14,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def configure_planner(override=None):
@@ -80,23 +83,47 @@ class DashboardServer(uvicorn.Server):
     async def startup(self, sockets=None):
         await super().startup(sockets=sockets)
         if self.started:
-            webbrowser.open(f"http://127.0.0.1:{self.config.port}/")
+            webbrowser.open(self.open_url)
 
 
 def main(*, default_port=8876, planner=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--planner", choices=("rule", "deepseek"), default=planner)
+    parser.add_argument(
+        "--data-source",
+        choices=("local", "kafka_flink"),
+        default="local",
+        help="Atlas 展示数据源。Agent 始终使用本地数据源。",
+    )
+    parser.add_argument(
+        "--kafka-gateway-url",
+        default="http://127.0.0.1:28877",
+        help="kafka_flink 模式使用的独立网关地址。",
+    )
     parser.add_argument("--open", action="store_true", help="就绪后打开完整大屏，已启动则复用")
     args = parser.parse_args()
     mode = configure_planner(args.planner)
     url = f"http://127.0.0.1:{args.port}/"
-    if args.open and running_dashboard(url, mode):
+    if args.open and args.data_source == "local" and running_dashboard(url, mode):
         webbrowser.open(url)
         return
+    os.environ["LIGHTNING_ATLAS_DATA_SOURCE"] = args.data_source
+    os.environ["LIGHTNING_KAFKA_GATEWAY_URL"] = args.kafka_gateway_url.rstrip("/")
+    # Agent tools and chat remain on the verified local source in both modes.
     os.environ["LIGHTNING_DATA_SOURCE"] = "local"
     os.environ.setdefault("LIGHTNING_DATA_DIR", "02_原始数据")
     monthly = ROOT / "results/forecast_history/june-2026"
+    key = "LIGHTNING_FORECAST_DIR"
+    configured = (os.getenv(key) or dotenv_values(ROOT / ".env", interpolate=False).get(key) or "").strip()
+    # The bundled Agent sample index contains just two origins. Both Atlas launchers
+    # should use the full published month when it is available.
+    if (not configured or (ROOT / configured).resolve() == (ROOT / "results/forecast_exports").resolve()) and (
+        (monthly / "month.json").is_file() or (ROOT / "june_artifacts/manifest.json").is_file()
+    ):
+        os.environ.pop(key, None)
+    elif configured:
+        os.environ[key] = configured
     # A fresh clone contains the lossless LFS parts, not multi-GiB Git blobs.
     if (
         "LIGHTNING_FORECAST_DIR" not in os.environ
@@ -108,8 +135,14 @@ def main(*, default_port=8876, planner=None):
         restore(dashboard=True)
     default = monthly if (monthly / "month.json").is_file() else monthly.parent / "2026-06-23"
     os.environ.setdefault("LIGHTNING_FORECAST_DIR", str(default))
+    print(f"大屏预测目录 {os.environ[key]}", flush=True)
     os.environ["LIGHTNING_DASHBOARD"] = "1"
     from realtime.replay_gateway import app
+
+    if args.data_source == "kafka_flink":
+        from realtime.atlas_kafka import install
+
+        install(app, os.environ["LIGHTNING_KAFKA_GATEWAY_URL"])
 
     if mode == "deepseek":
         protect_browser(app, args.port)
@@ -146,6 +179,10 @@ def main(*, default_port=8876, planner=None):
     print(f"雷迹 · 完整大屏 {url}", flush=True)
     config = uvicorn.Config(app, host="127.0.0.1", port=args.port, access_log=mode != "deepseek")
     server = DashboardServer(config) if args.open else uvicorn.Server(config)
+    if args.open:
+        server.open_url = url + (
+            "?source=kafka_flink&live=1#atlas" if args.data_source == "kafka_flink" else ""
+        )
     server.run()
 
 
